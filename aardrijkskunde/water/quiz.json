@@ -1,0 +1,37 @@
+{
+  "title": "Water-Quiz",
+  "fullName": "Wereldzaken thema 4: Water",
+  "pageTitle": "Water-Quiz met Drupje",
+  "subject": "Aardrijkskunde",
+  "theme": "Thema 4: Water",
+  "description": "Een quiz met 200 vragen in vier niveaus over water voor groep 5: duinen en dijken, rivieren, kanalen, sluizen, drinkwater en waterzuivering.",
+  "intro": "Duik erin! Drupje de waterdruppel test je met {count} vragen in vier niveaus over duinen en dijken, rivieren, kanalen, sluizen, drinkwater en waterzuivering.",
+  "source": "Gebaseerd op Wereldzaken, groep 5, thema 4: Water.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "💧",
+  "skyline": "🌊⛵🌬️🚢🏖️🌉🚰🐟🌊💧",
+  "confetti": ["💧", "⭐", "🌊", "🎉", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Drupje",
+    "description": "een vrolijke lichtblauwe waterdruppel met armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Waterkampioen! Wat een topscore!",
+    "Waterexpert! Super gedaan!",
+    "Goed gezwommen, waterrat!",
+    "Goed geprobeerd! Oefenen laat je boven water komen!"
+  ],
+  "phrases": {
+    "think": ["{mascot} druppelt even na...", "{mascot} laat het antwoord stromen!"],
+    "right": ["{mascot} spettert van blijdschap!", "Plons! Goed gedaan!", "{mascot} maakt een golf van enthousiasme!"],
+    "wrong": ["Oeps! {mascot} is weggespoeld!", "Plons! {mascot} viel in een plas.", "Bijna! Op naar de volgende golf!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

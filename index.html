@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefen-quizzen</title>
+<meta name="description" content="Oefen-quizzen voor school, met punten, bonussen en een vrolijke mascotte.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+.group{margin-top:22px}
+.group h2{margin:0 0 10px;font-size:clamp(1.3rem,3.4vw,1.8rem)}
+.quiz-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.quiz-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;height:100%;
+  color:var(--ink);text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:16px;min-height:120px;box-shadow:var(--shadow);transition:transform .08s;
+}
+.quiz-card:hover{transform:translateY(-3px) rotate(-1deg)}
+.quiz-card:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.qc-emoji{font-size:2.2rem;line-height:1}
+.qc-title{font-weight:800;font-size:1.3rem}
+.qc-sub{font-size:1rem}
+.intro{text-align:center;margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🎓</span> Oefen-quizzen</h1>
+</header>
+
+<main id="main">
+  <div class="card">
+    <p class="intro">Kies een quiz en test wat je weet. Goed antwoord = punten, en hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten!</p>
+  </div>
+  <section class="group" aria-labelledby="g-aardrijkskunde">
+    <h2 id="g-aardrijkskunde">Aardrijkskunde</h2>
+    <ul class="quiz-list">
+      <li><a class="quiz-card" href="aardrijkskunde/aan-het-werk/index.html"><span class="qc-emoji" aria-hidden="true">👷</span><span class="qc-title">Aan het werk-Quiz</span><span class="qc-sub">Thema 3: Aan het werk! · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="aardrijkskunde/de-wijk/index.html"><span class="qc-emoji" aria-hidden="true">🏘️</span><span class="qc-title">De Wijk-Quiz</span><span class="qc-sub">Thema 1: De wijk · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="aardrijkskunde/op-vakantie/index.html"><span class="qc-emoji" aria-hidden="true">🧳</span><span class="qc-title">Op vakantie-Quiz</span><span class="qc-sub">Thema 5: Op vakantie · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="aardrijkskunde/stad-dorp-en-platteland/index.html"><span class="qc-emoji" aria-hidden="true">🎈</span><span class="qc-title">Stad, Dorp en Platteland-Quiz</span><span class="qc-sub">Thema 2: Stad, dorp en platteland · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="aardrijkskunde/water/index.html"><span class="qc-emoji" aria-hidden="true">💧</span><span class="qc-title">Water-Quiz</span><span class="qc-sub">Thema 4: Water · 200 vragen</span></a></li>
+    </ul>
+  </section>
+  <section class="group" aria-labelledby="g-geschiedenis">
+    <h2 id="g-geschiedenis">Geschiedenis</h2>
+    <ul class="quiz-list">
+      <li><a class="quiz-card" href="geschiedenis/grieken-en-romeinen/index.html"><span class="qc-emoji" aria-hidden="true">🏛️</span><span class="qc-title">Grieken en Romeinen-Quiz</span><span class="qc-sub">Thema 5.2: Grieken en Romeinen · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="geschiedenis/monniken-en-ridders/index.html"><span class="qc-emoji" aria-hidden="true">🛡️</span><span class="qc-title">Monniken en ridders-Quiz</span><span class="qc-sub">Thema 5.3: Monniken en ridders · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="geschiedenis/steden-en-staten/index.html"><span class="qc-emoji" aria-hidden="true">🏰</span><span class="qc-title">Steden en staten-Quiz</span><span class="qc-sub">Thema 5.4: Steden en staten · 200 vragen</span></a></li>
+    </ul>
+  </section>
+  <section class="group" aria-labelledby="g-natuur-en-techniek">
+    <h2 id="g-natuur-en-techniek">Natuur en techniek</h2>
+    <ul class="quiz-list">
+      <li><a class="quiz-card" href="natuur-en-techniek/handige-techniek/index.html"><span class="qc-emoji" aria-hidden="true">⚙️</span><span class="qc-title">Handige techniek-Quiz</span><span class="qc-sub">Thema 5.4: Handige techniek · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="natuur-en-techniek/het-wonderlijke-lichaam/index.html"><span class="qc-emoji" aria-hidden="true">❤️</span><span class="qc-title">Het wonderlijke lichaam-Quiz</span><span class="qc-sub">Thema 5.3: Het wonderlijke lichaam · 200 vragen</span></a></li>
+      <li><a class="quiz-card" href="natuur-en-techniek/in-weer-en-wind/index.html"><span class="qc-emoji" aria-hidden="true">⛅</span><span class="qc-title">In weer en wind-Quiz</span><span class="qc-sub">Thema 5.2: In weer en wind · 230 vragen</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Kies een quiz en veel plezier!</footer>
+</body>
+</html>

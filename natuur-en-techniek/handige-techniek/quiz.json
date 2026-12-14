@@ -1,0 +1,37 @@
+{
+  "title": "Handige techniek-Quiz",
+  "fullName": "Natuur en techniek thema 5.4: Handige techniek",
+  "pageTitle": "Handige techniek-Quiz met Tijn",
+  "subject": "Natuur en techniek",
+  "theme": "Thema 5.4: Handige techniek",
+  "description": "Een quiz met 200 vragen in vier niveaus over techniek voor groep 5: uitvindingen, techniek afkijken van dieren, apparaten, onderdelen, elektriciteit en materialen.",
+  "intro": "Tijd om te knutselen! Tijn het tandwiel test je met {count} vragen in vier niveaus over uitvindingen, techniek afkijken van dieren, apparaten, onderdelen, elektriciteit en materialen.",
+  "source": "Gebaseerd op Natuur en techniek, groep 5, thema 5.4: Handige techniek.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "⚙️",
+  "skyline": "🔧🔌💡🚲🐕🦘🧥🔩🛠️⚙️",
+  "confetti": ["⚙️", "⭐", "💡", "🎉", "✨", "🔧", "🌟"],
+  "mascot": {
+    "name": "Tijn",
+    "description": "een vrolijk grijs-oranje tandwiel met een veiligheidsbril, armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Supertechnicus! Wat een topscore!",
+    "Techniekexpert! Super gedaan!",
+    "Goed gedraaid, uitvinder!",
+    "Goed geprobeerd! Oefenen maakt je een meester in techniek!"
+  ],
+  "phrases": {
+    "think": ["{mascot} draait even na...", "{mascot} zoekt het juiste onderdeel!"],
+    "right": ["{mascot} draait een rondje van blijdschap!", "Klik! Alles past. {mascot} is trots.", "Wat een slimme uitvinding!"],
+    "wrong": ["Oeps! {mascot} liep vast!", "Krak! Er schoot een tandje uit bij {mascot}.", "Bijna! Op naar de volgende klus!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

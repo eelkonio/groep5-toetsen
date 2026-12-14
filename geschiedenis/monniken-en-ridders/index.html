@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monniken en ridders-Quiz met Rik</title>
+<meta name="description" content="Een quiz met 200 vragen in vier niveaus over monniken en ridders voor groep 5: boeren en heren, ridders, Karel de Grote, Bonifatius en de Vikingen.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🛡️</span> Monniken en ridders-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Rik, een vrolijke ridder met een zilveren helm met blauwe pluim en een houten schild"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Rik!</h2>
+      <p>Op stap in de middeleeuwen! Rik de ridder test je met <strong id="total-questions">200</strong> vragen in vier niveaus over boeren en heren, ridders, Karel de Grote, Bonifatius en de Vikingen.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Rik denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Rik viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🏰🛡️⚔️🐴⛪🌾🛶🗡️📜🏰</div>
+<footer>Gebaseerd op Geschiedenis, groep 5, thema 5.3: Monniken en ridders.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Hoe heet de tijd tussen 500 en 1000 ook wel?","a":"De vroege middeleeuwen","w":["De late middeleeuwen","De tijd van de Romeinen","De ijstijd"],"i":"boer-modder","e":"De tijd van monniken en ridders heet ook wel de vroege middeleeuwen.","l":1},
+    {"n":2,"q":"Hoe lang duurde de tijd van monniken en ridders?","a":"500 jaar","w":["50 jaar","5000 jaar","5 jaar"],"i":"boer-modder","e":"Van 500 tot 1000: 500 jaar.","l":1},
+    {"n":3,"q":"Waarom was er in die tijd zoveel modder?","a":"Er waren geen wegen en geen steden","w":["Het regende altijd","Er waren geen boeren","Er was te veel geld"],"i":"boer-modder","e":"Er waren geen wegen en geen steden.","l":1},
+    {"n":4,"q":"Wat was er niet in de tijd van monniken en ridders?","a":"Geld en handel","w":["Boeren","Modder","Ridders"],"i":"boer-modder","e":"Er was geen geld en geen handel.","l":1},
+    {"n":5,"q":"Wat was bijna iedereen in die tijd?","a":"Boer","w":["Ridder","Monnik","Koning"],"i":"boer-modder","e":"Bijna iedereen was boer.","l":1},
+    {"n":6,"q":"Hoe was het leven van de boeren?","a":"Moeilijk en armoedig","w":["Rijk en makkelijk","Spannend en luxe","Alleen feest"],"i":"boer-modder","e":"De boeren hadden een moeilijk en armoedig leven.","l":1},
+    {"n":7,"q":"Bij wie zochten boeren bescherming?","a":"Bij een heer","w":["Bij een gladiator","Bij een Viking","Bij een toerist"],"i":"heer","e":"Boeren zochten bescherming bij een heer.","l":1},
+    {"n":8,"q":"Wat is een heer?","a":"Iemand met een eigen stuk land waar horigen woonden","w":["Een arme boer","Een monnik","Een schildknaap"],"i":"heer","e":"Een heer had een eigen stuk land en liet horigen daar wonen.","l":1},
+    {"n":9,"q":"Wat is een domein?","a":"Het terrein van de heer waar de heer en zijn boeren samenleefden","w":["Een stad met hoge muren","Het gebouw waar monniken wonen","De plek waar schildknapen leren"],"i":"domein","e":"Op het domein woonden de heer en zijn boeren.","l":1},
+    {"n":10,"q":"Wat stond er op het domein van de heer?","a":"Een grote boerderij met een houten muur","w":["Een wolkenkrabber","Een vliegveld","Een stad"],"i":"domein","e":"De heer had een grote boerderij met een houten muur.","l":1},
+    {"n":11,"q":"Hoe woonden de boeren op het domein?","a":"In kleine hutjes","w":["In paleizen","In flats","In kastelen"],"i":"domein","e":"De boeren woonden in kleine hutjes.","l":1},
+    {"n":12,"q":"Wat is een horige?","a":"Een arme boer zonder eigen grond die voor de heer werkte","w":["Een rijke ridder","Een monnik","Een koning"],"i":"horige","e":"Een horige werkte en woonde op het domein van de heer.","l":1},
+    {"n":13,"q":"Wat deden horigen in ruil voor bescherming?","a":"Heel hard werken op het land van de heer","w":["Zwaarden maken","Schilderijen schilderen","Niets"],"i":"horige","e":"Ze moesten heel hard werken op het land van de heer.","l":1},
+    {"n":14,"q":"Wat is een ridder?","a":"Een ruiter met wapens en beschermende kleding","w":["Een arme boer","Een monnik","Een koopman"],"i":"ridder","e":"Een ridder woonde bij zijn heer.","l":1},
+    {"n":15,"q":"Wanneer kon je ridder worden?","a":"Als je vader ook een ridder was","w":["Als je rijk was","Als je goed kon zingen","Als je lang was"],"i":"ridder","e":"Je werd als ridder geboren.","l":1},
+    {"n":16,"q":"Wat is een schildknaap?","a":"Het hulpje van een ridder","w":["De baas van de ridder","Het zwaard van de ridder","Een horige van de heer"],"i":"schildknaap","e":"Later werd de schildknaap zelf ook een ridder.","l":1},
+    {"n":17,"q":"Wat leerde een schildknaap?","a":"Vechten en zorgen voor de paarden","w":["Brood bakken en kaas maken","Boten bouwen en zeilen","Muziek maken"],"i":"schildknaap","e":"Een schildknaap leerde vechten en zorgde voor de paarden.","l":1},
+    {"n":18,"q":"Wat moest een schildknaap doen om ridder te worden?","a":"Een proeve afleggen","w":["Een boek schrijven","Een huis bouwen","Een schip varen"],"i":"schildknaap","e":"Deed hij de proeve goed, dan werd hij ridder.","l":1},
+    {"n":19,"q":"Wat is een proeve?","a":"Een test die schildknapen moeten doen","w":["Het kleed van de koning","De muur om het kasteel","De wapens van de Vikingen"],"i":"schildknaap","e":"Met de proeve zie je of een schildknaap ridder kan worden.","l":1},
+    {"n":20,"q":"Wat is de ridderslag?","a":"Een tikje van de koning waarna iemand ridder was","w":["Een gevecht met een zwaard","Het schild van de ridder","De naam van zijn paard"],"i":"ridderslag","e":"De koning gaf een tikje op de wang of schouder.","l":1},
+    {"n":21,"q":"Wat beloofde iemand bij de ridderslag?","a":"De koning te steunen en hem trouw te zijn","w":["Nooit meer te vechten","Alleen met boeren te praten","Een kasteel te bouwen"],"i":"ridderslag","e":"Hij moest beloven de koning te steunen en altijd trouw te zijn.","l":1},
+    {"n":22,"q":"Wat droeg een ridder tussen 500 en 1000 als bescherming?","a":"Een maliënkolder","w":["Een harnas van plaatstaal","Een jas van wol","Een regenjas"],"i":"malienkolder","e":"Een ridder in die tijd droeg een maliënkolder, geen harnas.","l":1},
+    {"n":23,"q":"Wat is een maliënkolder?","a":"Een hemd van ijzer","w":["Een metalen pak","De hoed van een monnik","Het zwaard van een ridder"],"i":"malienkolder","e":"Een maliënkolder is een hemd van ijzer.","l":1},
+    {"n":24,"q":"Wat is een harnas?","a":"Een metalen pak van een ridder","w":["Een hemd van wol","Het schild van een ridder","De mantel van een monnik"],"i":"harnas","e":"Een harnas is een metalen pak.","l":1},
+    {"n":25,"q":"Wie was Karel de Grote?","a":"Bestuurder van een groot rijk in West- en Midden-Europa","w":["Een Viking","Een Romeinse soldaat","Een boer"],"i":"karel-de-grote","e":"Karel de Grote bestuurde een groot rijk.","l":1},
+    {"n":26,"q":"Wat is een bestuurder?","a":"Iemand die bepaalt en regelt wat er moet gebeuren in een rijk, land of plaats","w":["Iemand die bouwt","Iemand die vecht","Iemand die schrijft"],"i":"karel-de-grote","e":"Een bestuurder regelt wat er moet gebeuren.","l":1},
+    {"n":27,"q":"Wat kregen ridders van Karel als beloning voor hun hulp?","a":"Een domein","w":["Een schip","Een school","Een boek"],"i":"karel-de-grote","e":"Ze kregen een domein als beloning.","l":1},
+    {"n":28,"q":"Wat deed de paus voor Karel?","a":"Hij kroonde hem tot keizer","w":["Hij vermoordde hem","Hij verjoeg hem","Hij bouwde zijn kasteel"],"i":"paus","e":"De paus kroonde Karel tot keizer.","l":1},
+    {"n":29,"q":"Wat stichtte Karel de Grote?","a":"Scholen","w":["Steden","Havens","Windmolens"],"i":"school","e":"Karel stichtte scholen.","l":1},
+    {"n":30,"q":"Waarom stichtte Karel scholen?","a":"Mensen die konden lezen en schrijven konden hem helpen besturen","w":["Hij hield niet van kinderen","Hij wilde een leger","Hij wilde meer boeren"],"i":"school","e":"Zo kon hij zijn rijk beter besturen.","l":1},
+    {"n":31,"q":"Wat is de adel?","a":"Mensen geboren in een belangrijke familie met meer rechten","w":["Alle boeren","Alle monniken","Alle schildknapen"],"i":"ridder","e":"Een ridder hoorde ook bij de adel.","l":1},
+    {"n":32,"q":"Wat is de geestelijkheid?","a":"Mensen die voor de kerk werken, van paus tot monnik en priester","w":["Mensen die in het leger werken","Mensen die op het land werken","Mensen die schepen bouwen"],"i":"kerk","e":"De geestelijkheid werkt voor de kerk.","l":1},
+    {"n":33,"q":"Wat is een monnik?","a":"Een man die in een klooster woont om voor God te leven","w":["Een soldaat","Een boer","Een koopman"],"i":"monnik","e":"Een monnik woont in een klooster.","l":1},
+    {"n":34,"q":"Waar of niet waar: de vroege middeleeuwen waren een onveilige tijd.","a":"Waar","w":["Niet waar"],"i":"domein","e":"Daarom zochten boeren bescherming.","l":1},
+    {"n":35,"q":"Waar of niet waar: bijna iedereen was boer.","a":"Waar","w":["Niet waar"],"i":"boer-modder","e":"Bijna iedereen was boer.","l":1},
+    {"n":36,"q":"Waar of niet waar: horigen hadden hun eigen grond.","a":"Niet waar","w":["Waar"],"i":"horige","e":"Een horige had geen eigen grond.","l":1},
+    {"n":37,"q":"Waar of niet waar: een ridder tussen 500 en 1000 droeg een maliënkolder.","a":"Waar","w":["Niet waar"],"i":"malienkolder","e":"Dat klopt.","l":1},
+    {"n":38,"q":"Waar of niet waar: een schildknaap is het hulpje van een ridder.","a":"Waar","w":["Niet waar"],"i":"schildknaap","e":"Dat klopt.","l":1},
+    {"n":39,"q":"Waar of niet waar: Karel de Grote veroverde een groot rijk.","a":"Waar","w":["Niet waar"],"i":"karel-de-grote","e":"Dat klopt.","l":1},
+    {"n":40,"q":"Waar of niet waar: de paus kroonde Karel tot keizer.","a":"Waar","w":["Niet waar"],"i":"paus","e":"Dat klopt.","l":1},
+    {"n":41,"q":"Waar of niet waar: een monnik woont in een klooster.","a":"Waar","w":["Niet waar"],"i":"klooster","e":"Dat klopt.","l":1},
+    {"n":42,"q":"Waar of niet waar: een missionaris overhaalt mensen om christen te worden.","a":"Waar","w":["Niet waar"],"i":"bonifatius","e":"Dat klopt.","l":1},
+    {"n":43,"q":"Waar of niet waar: Bonifatius werd in 754 bij Dokkum vermoord.","a":"Waar","w":["Niet waar"],"i":"bonifatius","e":"Boze Friezen vermoordden hem.","l":1},
+    {"n":44,"q":"Waar of niet waar: de Vikingen kwamen uit Zuid-Europa.","a":"Niet waar","w":["Waar"],"i":"vikingen","e":"Ze kwamen uit Noord-Europa.","l":1},
+    {"n":45,"q":"Waar of niet waar: de Vikingen voeren zelfs naar Amerika.","a":"Waar","w":["Niet waar"],"i":"amerika","e":"Ze hadden mooie schepen.","l":1},
+    {"n":46,"q":"Rik de ridder werd als ridder geboren. Wat was zijn vader?","a":"Ook een ridder","w":["Een monnik","Een boer","Een koopman"],"i":"mascot-blij","e":"Je kon alleen ridder worden als je vader ook ridder was.","l":1},
+    {"n":47,"q":"Rik wil schildknaap worden. Wat leert hij?","a":"Vechten en zorgen voor paarden","w":["Brood bakken","Boten bouwen","Alleen lezen en schrijven"],"i":"schildknaap","e":"Dat leert een schildknaap.","l":1},
+    {"n":48,"q":"Rik draagt een maliënkolder. Waarvan is die gemaakt?","a":"Van ijzer","w":["Van wol","Van hout","Van papier"],"i":"malienkolder","e":"Een maliënkolder is een hemd van ijzer.","l":1},
+    {"n":49,"q":"Rik krijgt van de koning een tikje op zijn schouder. Wat wordt hij?","a":"Een ridder","w":["Een monnik","Een Viking","Een horige"],"i":"ridderslag","e":"Na de ridderslag is hij ridder.","l":1},
+    {"n":50,"q":"Rik hoort een verhaal over de Vikingen. Waar kwamen zij vandaan?","a":"Uit Noord-Europa","w":["Uit Rome","Uit Afrika","Uit Amerika"],"i":"vikingen","e":"De Vikingen kwamen uit Noord-Europa.","l":1},
+    {"n":51,"q":"Waarom zochten boeren bescherming bij een heer?","a":"Ze voelden zich niet veilig","w":["Ze wilden rijk worden","Ze wilden ridder worden","Ze wilden naar Amerika"],"i":"heer","e":"De boeren voelden zich niet veilig.","l":2},
+    {"n":52,"q":"Wat kreeg een horige van de heer?","a":"Bescherming","w":["Een kasteel","Een zwaard","Een school"],"i":"horige","e":"Bescherming in ruil voor werk.","l":2},
+    {"n":53,"q":"Wat kreeg de heer van de horigen?","a":"Hun werk op zijn land","w":["Hun geld","Hun paarden","Hun schepen"],"i":"horige","e":"De horigen werkten op zijn land.","l":2},
+    {"n":54,"q":"Wie woonden er op een domein?","a":"De heer en zijn boeren","w":["Ridders zonder boeren","Monniken en Vikingen","Een koning met zijn soldaten"],"i":"domein","e":"Op het domein leefden de heer en zijn boeren samen.","l":2},
+    {"n":55,"q":"Hoe zag het huis van de heer eruit?","a":"Een groot huis","w":["Een kleine hut","Een tent","Een schip"],"i":"domein","e":"De heer had een groot huis.","l":2},
+    {"n":56,"q":"Waar woonde een ridder tussen 500 en 1000?","a":"Bij een heer","w":["In een klooster","In een stad","Op een schip"],"i":"ridder","e":"Hij woonde in bij een heer.","l":2},
+    {"n":57,"q":"Wat deed een ridder voor de heer?","a":"Hij hielp hem bij het voeren van oorlog","w":["Hij bakte brood","Hij ploegde het land","Hij gaf les"],"i":"ridder","e":"Hij hielp de heer bij oorlogen.","l":2},
+    {"n":58,"q":"Wat hoopte een ridder te krijgen in ruil voor zijn hulp?","a":"Een versterkt huis of land","w":["Een school","Een schip","Een boek"],"i":"ridder","e":"Hij hoopte een versterkt huis of land te krijgen.","l":2},
+    {"n":59,"q":"Waarom moest een schildknaap een proeve afleggen?","a":"Om te laten zien dat hij ridder kon worden","w":["Om te mogen eten","Om naar school te mogen","Om een heer te worden"],"i":"schildknaap","e":"Met de proeve zie je of hij ridder kan worden.","l":2},
+    {"n":60,"q":"Wie kon iemand tot ridder slaan?","a":"De koning","w":["De monnik","De boer","De Viking"],"i":"ridderslag","e":"De koning kon iemand tot ridder slaan.","l":2},
+    {"n":61,"q":"Wat gebeurde er bij de ridderslag?","a":"Een tikje op de wang of schouder","w":["Een bad","Een gevecht","Een maaltijd"],"i":"ridderslag","e":"De koning gaf een tikje.","l":2},
+    {"n":62,"q":"Wat moest iemand bij de ridderslag beloven?","a":"De koning te steunen en altijd trouw te zijn","w":["Nooit meer te vechten","Altijd te zwemmen","Geen boer te worden"],"i":"ridderslag","e":"Hij moest de koning steunen en trouw zijn.","l":2},
+    {"n":63,"q":"Wie hielp Karel de Grote bij zijn oorlogen?","a":"Ridders en de paus","w":["Boeren en horigen","De Vikingen","Friezen en Germanen"],"i":"karel-de-grote","e":"Ridders en de paus hielpen Karel.","l":2},
+    {"n":64,"q":"Waarom kroonde de paus Karel tot keizer?","a":"Karel beschermde hem en bekeerde veel mensen tot het christendom","w":["Karel was zijn zoon","Karel was zijn boer","Karel was zijn schildknaap"],"i":"paus","e":"Daarom kroonde hij Karel tot keizer.","l":2},
+    {"n":65,"q":"Wat deden ridders met het domein dat ze van Karel kregen?","a":"Ze bestuurden het in naam van Karel","w":["Ze verkochten het","Ze lieten het leeg","Ze gaven het aan de Vikingen"],"i":"karel-de-grote","e":"Ze bestuurden de domeinen in naam van Karel.","l":2},
+    {"n":66,"q":"Wie gaven les op scholen?","a":"Sommige monniken","w":["De ridders","De boeren","De Vikingen"],"i":"school","e":"Sommige monniken gaven les.","l":2},
+    {"n":67,"q":"Wie kon lezen en schrijven?","a":"De geestelijkheid","w":["De horigen","De schildknapen alleen","Alle boeren"],"i":"monnik","e":"De geestelijkheid kon lezen en schrijven.","l":2},
+    {"n":68,"q":"Waarom was Karel de Grote bijzonder?","a":"Hij veroverde een heel groot rijk, ook Nederland","w":["Hij veroverde Amerika","Hij bouwde Rome","Hij was een Viking"],"i":"rijk","e":"Hij veroverde een groot rijk.","l":2},
+    {"n":69,"q":"Waar lag het rijk van Karel de Grote?","a":"In West- en Midden-Europa","w":["In Azië","In Afrika","Op Antarctica"],"i":"rijk","e":"Het besloeg het merendeel van West- en Midden-Europa.","l":2},
+    {"n":70,"q":"Wat deed Bonifatius?","a":"Hij probeerde mensen te bekeren tot het christendom","w":["Hij veroverde Rome","Hij bouwde kastelen","Hij voer naar Amerika"],"i":"bonifatius","e":"Bonifatius was een monnik en missionaris.","l":2},
+    {"n":71,"q":"Waarin geloofden de Germanen?","a":"In meerdere goden","w":["In één god","In geen goden","In de paus"],"i":"heilige-boom","e":"De Germanen geloofden in meerdere goden.","l":2},
+    {"n":72,"q":"Wat vereerden de Friezen?","a":"Een heilige boom","w":["Een heilige steen","Een heilige koe","Een heilig schip"],"i":"heilige-boom","e":"De Friezen vereerden een heilige boom.","l":2},
+    {"n":73,"q":"Wat deed Bonifatius met de heilige boom?","a":"Hij liet hem omhakken","w":["Hij plantte hem","Hij verbrandde hem","Hij verkocht hem"],"i":"bonifatius","e":"Bonifatius liet de boom omhakken.","l":2},
+    {"n":74,"q":"Waarom bekeerden veel mensen zich toen?","a":"De goden werden niet boos toen de boom werd omgehakt","w":["Ze waren bang voor Karel","Ze kregen geld","Ze verhuisden naar Rome"],"i":"bonifatius","e":"Toen de goden niet boos werden, bekeerden veel mensen zich.","l":2},
+    {"n":75,"q":"Hoe bekeerden missionarissen mensen?","a":"Met verhalen, beloningen en soms door ze bang te maken","w":["Door ze geld te geven","Alleen met zwaarden","Door ze ridder te maken"],"i":"kerk","e":"Op drie manieren.","l":2},
+    {"n":76,"q":"Waar of niet waar: een horige was een arme boer.","a":"Waar","w":["Niet waar"],"i":"horige","e":"Dat klopt.","l":2},
+    {"n":77,"q":"Waar of niet waar: de heer woonde in een kleine hut.","a":"Niet waar","w":["Waar"],"i":"heer","e":"Hij had een groot huis.","l":2},
+    {"n":78,"q":"Waar of niet waar: een schildknaap kon ridder worden na een proeve.","a":"Waar","w":["Niet waar"],"i":"schildknaap","e":"Dat klopt.","l":2},
+    {"n":79,"q":"Waar of niet waar: een ridder uit die tijd droeg een harnas.","a":"Niet waar","w":["Waar"],"i":"malienkolder","e":"Hij droeg een maliënkolder.","l":2},
+    {"n":80,"q":"Waar of niet waar: Karel de Grote stichtte scholen.","a":"Waar","w":["Niet waar"],"i":"school","e":"Dat klopt.","l":2},
+    {"n":81,"q":"Waar of niet waar: ridders hoorden bij de adel.","a":"Waar","w":["Niet waar"],"i":"ridder","e":"Dat klopt.","l":2},
+    {"n":82,"q":"Waar of niet waar: een bestuurder is iemand die iets regelt in een land.","a":"Waar","w":["Niet waar"],"i":"karel-de-grote","e":"Dat klopt.","l":2},
+    {"n":83,"q":"Waar of niet waar: missionarissen bekeerden mensen soms door ze bang te maken.","a":"Waar","w":["Niet waar"],"i":"kerk","e":"Dat klopt.","l":2},
+    {"n":84,"q":"Waar of niet waar: iedereen in Nederland werd meteen christen.","a":"Niet waar","w":["Waar"],"i":"kerk","e":"Uiteindelijk werd iedereen christen, maar niet meteen.","l":2},
+    {"n":85,"q":"Waar of niet waar: de Friezen waren een Germaans volk.","a":"Waar","w":["Niet waar"],"i":"heilige-boom","e":"Dat klopt.","l":2},
+    {"n":86,"q":"Waar of niet waar: Bonifatius was een Viking.","a":"Niet waar","w":["Waar"],"i":"bonifatius","e":"Bonifatius was een monnik.","l":2},
+    {"n":87,"q":"Waar of niet waar: christenen geloven in meerdere goden.","a":"Niet waar","w":["Waar"],"i":"kerk","e":"Christenen geloven nog maar in één god.","l":2},
+    {"n":88,"q":"Welke streek in Frankrijk is genoemd naar de Noormannen?","a":"Normandië","w":["Bretagne","Provence","Elzas"],"i":"amerika","e":"Normandië komt van het woord Noormannen.","l":2},
+    {"n":89,"q":"Wat zijn Noormannen?","a":"De hele bevolkingsgroep uit Scandinavië","w":["De zeevaarders die plunderden","Een volk uit Friesland","Een groep ridders"],"i":"vikingen","e":"De thuisblijvers en de zeevaarders samen.","l":2},
+    {"n":90,"q":"Wat zijn Vikingen?","a":"Zeevaarders uit Scandinavië","w":["Boeren uit Rome","Ridders uit Nederland","Monniken uit Frankrijk"],"i":"vikingen","e":"Vikingen zijn de zeevaarders.","l":2},
+    {"n":91,"q":"Uit welke landen kwamen de Vikingen?","a":"Noorwegen, Zweden en Denemarken","w":["Italië, Spanje en Griekenland","Nederland, België en Duitsland","China, Japan en India"],"i":"vikingen","e":"Uit Noorwegen, Zweden en Denemarken.","l":2},
+    {"n":92,"q":"Waarom trokken de Vikingen rond?","a":"In hun land was te weinig vruchtbare grond","w":["Ze wilden toeristen zijn","Ze wilden naar school","Ze wilden monnik worden"],"i":"vikingschip","e":"Ze zochten voedsel.","l":2},
+    {"n":93,"q":"Waarmee trokken de Vikingen rond?","a":"Met boten","w":["Met treinen","Met vliegtuigen","Met auto's"],"i":"vikingschip","e":"Ze trokken in boten rond.","l":2},
+    {"n":94,"q":"Wat deden de Vikingen vaak op hun tochten?","a":"Ze gebruikten geweld en namen kostbare spullen mee","w":["Ze bouwden scholen","Ze deelden cadeaus uit","Ze genazen zieken"],"i":"vikingen","e":"Ze namen ook mensen mee.","l":2},
+    {"n":95,"q":"Waar voeren de Vikingen zelfs naartoe?","a":"Naar Amerika","w":["Naar de maan","Naar de Zuidpool","Naar de Noordpool"],"i":"amerika","e":"Ze voeren naar Amerika.","l":2},
+    {"n":96,"q":"Wat deden de Vikingen soms in plaats van plunderen?","a":"Handelen of blijven wonen","w":["Scholen bouwen","Vliegen","Schilderen"],"i":"vikingschip","e":"Soms handelden ze en soms bleven ze wonen.","l":2},
+    {"n":97,"q":"Welk woord past niet in het rijtje: heer, horige, domein, Viking?","a":"Viking","w":["heer","horige","domein"],"i":"domein","e":"Heer, horige en domein horen bij elkaar.","l":2},
+    {"n":98,"q":"Welk woord past niet in het rijtje: monnik, paus, priester, schildknaap?","a":"schildknaap","w":["monnik","paus","priester"],"i":"kerk","e":"Monnik, paus en priester horen bij de geestelijkheid.","l":2},
+    {"n":99,"q":"Welk woord past niet in het rijtje: maliënkolder, harnas, proeve, helm?","a":"proeve","w":["maliënkolder","harnas","helm"],"i":"harnas","e":"Een proeve is een test. De rest is bescherming.","l":2},
+    {"n":100,"q":"Rik beloofde trouw aan de koning. Wie heeft hem tot ridder geslagen?","a":"De koning","w":["De paus","De Viking","De horige"],"i":"ridderslag","e":"De koning slaat tot ridder.","l":2},
+    {"n":101,"q":"Wat is het verschil tussen een horige en een heer?","a":"Een horige werkt op het land van de heer, de heer beschermt hem","w":["Een heer werkt op het land van de horige, de horige beschermt hem","Een horige is rijk, een heer arm","Er is geen verschil"],"i":"horige","e":"De horige werkt, de heer beschermt.","l":3},
+    {"n":102,"q":"Wat is het verschil tussen een ridder en een schildknaap?","a":"Een schildknaap is het hulpje, een ridder is de ruiter met wapens","w":["Een ridder is het hulpje, een schildknaap de ruiter","Een ridder is een monnik","Er is geen verschil"],"i":"schildknaap","e":"De schildknaap werd later zelf ridder.","l":3},
+    {"n":103,"q":"Wat is het verschil tussen een maliënkolder en een harnas?","a":"Een maliënkolder is een hemd van ijzer, een harnas is een metalen pak","w":["Een maliënkolder is een metalen pak, een harnas een hemd van ijzer","Een maliënkolder is van wol","Er is geen verschil"],"i":"harnas","e":"Tussen 500 en 1000 droegen ridders een maliënkolder.","l":3},
+    {"n":104,"q":"Wat is het verschil tussen de paus en een monnik?","a":"De paus is de baas van de kerk, een monnik woont in een klooster","w":["Een monnik is de baas van de kerk, de paus woont in een klooster","De paus is een ridder","Er is geen verschil"],"i":"paus","e":"De paus is de baas van de christelijke kerk.","l":3},
+    {"n":105,"q":"Wat is het verschil tussen Vikingen en Noormannen?","a":"Vikingen zijn de zeevaarders, Noormannen de hele bevolkingsgroep","w":["Noormannen zijn de zeevaarders, Vikingen de hele bevolkingsgroep","Vikingen kwamen uit Rome","Er is geen verschil"],"i":"vikingen","e":"Noormannen zijn de thuisblijvers en de zeevaarders.","l":3},
+    {"n":106,"q":"Wat is het verschil tussen bekeren en veroveren?","a":"Bij bekeren haal je iemand over tot een geloof, bij veroveren neem je een gebied in","w":["Bij bekeren neem je een gebied in, bij veroveren haal je iemand over","Bekeren is bouwen, veroveren is eten","Er is geen verschil"],"i":"bonifatius","e":"Bonifatius bekeerde, Karel veroverde.","l":3},
+    {"n":107,"q":"Wat is het verschil tussen de adel en de geestelijkheid?","a":"De adel is geboren in een belangrijke familie, de geestelijkheid werkt voor de kerk","w":["De adel werkt voor de kerk, de geestelijkheid is geboren in een belangrijke familie","De adel zijn de boeren","Er is geen verschil"],"i":"ridder","e":"Ridders horen bij de adel, monniken bij de geestelijkheid.","l":3},
+    {"n":108,"q":"Wat is het verschil tussen een heer en een ridder?","a":"Een heer had een eigen stuk land met horigen, een ridder hielp de heer bij oorlog","w":["Een ridder had een eigen domein met horigen, een heer hielp de ridder","Een heer was een monnik, een ridder was een boer","Er is geen verschil"],"i":"heer","e":"Een heer had een eigen stuk land waar horigen woonden. Een ridder woonde bij de heer en hielp hem bij het voeren van oorlog.","l":3},
+    {"n":109,"q":"Wat is NIET waar over de vroege middeleeuwen?","a":"Er waren veel steden en wegen","w":["Er was veel modder","Bijna iedereen was boer","Het was een onveilige tijd"],"i":"boer-modder","e":"Er waren geen wegen en geen steden.","l":3},
+    {"n":110,"q":"Wat is NIET waar over horigen?","a":"Ze hadden een eigen kasteel","w":["Ze waren arm","Ze werkten voor de heer","Ze kregen bescherming"],"i":"horige","e":"Horigen woonden in hutjes.","l":3},
+    {"n":111,"q":"Wat is NIET waar over ridders?","a":"Ze werkten op het land van de boeren","w":["Ze hoorden bij de adel","Ze hielpen de heer bij oorlog","Ze droegen een maliënkolder"],"i":"ridder","e":"Ridders voerden oorlog.","l":3},
+    {"n":112,"q":"Wat is NIET waar over Karel de Grote?","a":"Hij veroverde alleen de stad Rome","w":["Hij veroverde een groot rijk","Hij stichtte scholen","Hij werd door de paus tot keizer gekroond"],"i":"karel-de-grote","e":"Zijn rijk lag in West- en Midden-Europa.","l":3},
+    {"n":113,"q":"Wat is NIET waar over de paus?","a":"De paus is de baas van de Vikingen","w":["De paus kroonde Karel","De paus is de baas van de kerk","De paus hoort bij de geestelijkheid"],"i":"paus","e":"De paus is de baas van de kerk.","l":3},
+    {"n":114,"q":"Wat is NIET waar over monniken?","a":"Monniken woonden in kastelen","w":["Monniken woonden in een klooster","Sommige monniken gaven les","Monniken trokken rond om te bekeren"],"i":"klooster","e":"Monniken woonden in een klooster.","l":3},
+    {"n":115,"q":"Wat is NIET waar over Bonifatius?","a":"Bonifatius was een Germaanse boer","w":["Bonifatius was een monnik","Bonifatius probeerde mensen te bekeren","Bonifatius werd in 754 vermoord"],"i":"bonifatius","e":"Bonifatius was een monnik.","l":3},
+    {"n":116,"q":"Wat is NIET waar over de Friezen?","a":"Ze waren christenen voordat Bonifatius kwam","w":["Ze waren een Germaans volk","Ze vereerden een heilige boom","Ze woonden in Friesland"],"i":"heilige-boom","e":"Ze bekeerden zich pas later.","l":3},
+    {"n":117,"q":"Wat is NIET waar over Vikingen?","a":"Ze waren altijd gewelddadig","w":["Ze kwamen uit Noord-Europa","Ze voeren naar Amerika","Soms kwamen ze om te handelen"],"i":"vikingen","e":"Ze waren niet altijd gewelddadig.","l":3},
+    {"n":118,"q":"Waarom hadden horigen geen eigen grond?","a":"Ze waren arm en de grond was van de heer","w":["Ze wilden geen grond","Ze waren monnik","Ze woonden op zee"],"i":"horige","e":"De grond was van de heer.","l":3},
+    {"n":119,"q":"Waarom woonden ridders bij een heer?","a":"Ze hielpen hem en hoopten land te krijgen","w":["Ze waren bang voor de zee","Ze wilden naar school","Ze wilden monnik worden"],"i":"ridder","e":"Ze hielpen de heer in oorlog.","l":3},
+    {"n":120,"q":"Waarom had Karel de hulp van ridders en paus nodig?","a":"Hij moest een groot rijk besturen zonder wegen, geld en steden","w":["Hij wilde niet alleen zijn","Hij kon niet lopen","Hij had geen rijk"],"i":"karel-de-grote","e":"Het was een tijd zonder wegen, geld en steden.","l":3},
+    {"n":121,"q":"Hoe kon Karel zijn rijk besturen als er geen wegen, geld en steden waren?","a":"Met hulp van ridders, de paus en mensen die konden lezen en schrijven","w":["Met treinen en telefoons","Met geld en winkels","Met schepen en vliegtuigen"],"i":"school","e":"Hij had hulp nodig van veel mensen.","l":3},
+    {"n":122,"q":"Wat gebeurde er nadat Bonifatius de heilige boom had omgehakt?","a":"De goden werden niet boos, dus veel mensen bekeerden zich","w":["De Friezen bouwden een nieuwe boom","De Friezen vluchtten","De boom groeide terug"],"i":"heilige-boom","e":"Veel mensen bekeerden zich.","l":3},
+    {"n":123,"q":"Waarom werd Bonifatius vermoord?","a":"Boze Friezen vermoordden hem bij Dokkum","w":["Vikingen vermoordden hem in Rome","Hij viel van een paard","Hij was ziek"],"i":"bonifatius","e":"In 754 bij Dokkum.","l":3},
+    {"n":124,"q":"Wat zochten de Vikingen in hun boten?","a":"Voedsel","w":["Nieuwe goden","Nieuwe ridders","Nieuwe boeken"],"i":"vikingschip","e":"Er was te weinig vruchtbare grond.","l":3},
+    {"n":125,"q":"Wat deden Noormannen in Normandië?","a":"Ze bleven er wonen","w":["Ze bouwden Rome","Ze werden ridders van Karel","Ze verloren hun schepen"],"i":"amerika","e":"Soms bleven ze ergens wonen.","l":3},
+    {"n":126,"q":"Welke volgorde klopt voor het worden van ridder?","a":"Als ridder geboren, schildknaap, proeve, ridderslag","w":["Ridderslag, schildknaap, proeve, geboren","Schildknaap, ridderslag, proeve, geboren","Proeve, geboren, ridderslag, schildknaap"],"i":"ridderslag","e":"Eerst geboren, dan schildknaap, dan proeve, dan ridderslag.","l":3},
+    {"n":127,"q":"Welke volgorde klopt voor het leven op een domein?","a":"Onveilig, bescherming bij de heer, horige worden, werken op het land","w":["Werken op het land, onveilig, horige worden, bescherming","Horige worden, onveilig, werken, bescherming","Bescherming, werken, onveilig, horige worden"],"i":"domein","e":"Zo ontstond het domein.","l":3},
+    {"n":128,"q":"Welke volgorde klopt bij Bonifatius?","a":"Boom omhakken, goden niet boos, mensen bekeren","w":["Mensen bekeren, boom omhakken, goden niet boos","Goden niet boos, mensen bekeren, boom omhakken","Boom omhakken, mensen bekeren, goden niet boos"],"i":"bonifatius","e":"Eerst de boom, dan de goden, dan de bekering.","l":3},
+    {"n":129,"q":"Welke volgorde klopt bij Karel de Grote?","a":"Rijk veroveren, de paus helpt, keizer gekroond","w":["Keizer gekroond, rijk veroveren, de paus helpt","De paus helpt, keizer gekroond, rijk veroveren","Keizer gekroond, de paus helpt, rijk veroveren"],"i":"karel-de-grote","e":"De paus kroonde hem omdat hij zijn rijk had veroverd en beschermd.","l":3},
+    {"n":130,"q":"Welke combinatie van persoon en taak klopt?","a":"Ridder: vechten, monnik: leven voor God, boer: land bewerken","w":["Ridder: land bewerken, monnik: vechten, boer: leven voor God","Ridder: leven voor God, monnik: land bewerken, boer: vechten","Ridder: land bewerken, monnik: leven voor God, boer: vechten"],"i":"ridder","e":"Ieder had zijn eigen taak.","l":3},
+    {"n":131,"q":"Welke combinatie van persoon en woonplaats klopt?","a":"Horige: hutje op het domein, monnik: klooster, heer: groot huis","w":["Horige: klooster, monnik: groot huis, heer: hutje","Horige: groot huis, monnik: hutje, heer: klooster","Horige: hutje, monnik: groot huis, heer: klooster"],"i":"domein","e":"Elke groep woonde anders.","l":3},
+    {"n":132,"q":"Welke combinatie van woord en betekenis klopt?","a":"Proeve: test, ridderslag: tikje van de koning, schildknaap: hulpje","w":["Proeve: hulpje, ridderslag: test, schildknaap: tikje van de koning","Proeve: tikje van de koning, ridderslag: hulpje, schildknaap: test","Proeve: test, ridderslag: hulpje, schildknaap: tikje van de koning"],"i":"ridderslag","e":"Dat zijn de goede betekenissen.","l":3},
+    {"n":133,"q":"Welke combinatie van persoon en taak klopt bij Bonifatius, Karel de Grote en de horige?","a":"Bonifatius: mensen bekeren, Karel de Grote: een rijk besturen, horige: werken voor de heer","w":["Bonifatius: werken voor de heer, Karel de Grote: mensen bekeren, horige: een rijk besturen","Bonifatius: een rijk besturen, Karel de Grote: werken voor de heer, horige: mensen bekeren","Bonifatius: een rijk besturen, Karel de Grote: mensen bekeren, horige: werken voor de heer"],"i":"bonifatius","e":"Bonifatius probeerde mensen te bekeren. Karel de Grote bestuurde een groot rijk. Een horige werkte voor de heer.","l":3},
+    {"n":134,"q":"Welke combinatie van geloof klopt?","a":"Germanen: meerdere goden, christenen: één god","w":["Germanen: één god, christenen: meerdere goden","Allebei één god","Allebei meerdere goden"],"i":"heilige-boom","e":"Christenen geloven in één god.","l":3},
+    {"n":135,"q":"Welk paar hoort bij het leven op het domein?","a":"Heer en horige","w":["Monnik en Viking","Paus en schildknaap","Keizer en boot"],"i":"domein","e":"De heer beschermt, de horige werkt.","l":3},
+    {"n":136,"q":"Welk paar hoort bij de kerk?","a":"Paus en monnik","w":["Heer en horige","Ridder en schildknaap","Viking en boer"],"i":"paus","e":"Beide horen bij de geestelijkheid.","l":3},
+    {"n":137,"q":"Welk paar hoort bij het worden van ridder?","a":"Schildknaap en proeve","w":["Horige en domein","Monnik en klooster","Viking en boot"],"i":"schildknaap","e":"Een schildknaap doet een proeve.","l":3},
+    {"n":138,"q":"Welk paar hoort bij het bekeren?","a":"Missionaris en christendom","w":["Ridder en harnas","Heer en domein","Viking en schip"],"i":"bonifatius","e":"Een missionaris overhaalt mensen om christen te worden.","l":3},
+    {"n":139,"q":"Waar of niet waar: een heer liet horigen op zijn land wonen.","a":"Waar","w":["Niet waar"],"i":"domein","e":"Dat klopt.","l":3},
+    {"n":140,"q":"Waar of niet waar: een horige kreeg bescherming in ruil voor werk.","a":"Waar","w":["Niet waar"],"i":"horige","e":"Dat klopt.","l":3},
+    {"n":141,"q":"Waar of niet waar: alle ridders waren ook monniken.","a":"Niet waar","w":["Waar"],"i":"ridder","e":"Ridders en monniken zijn verschillende groepen.","l":3},
+    {"n":142,"q":"Waar of niet waar: een maliënkolder is een metalen pak.","a":"Niet waar","w":["Waar"],"i":"malienkolder","e":"Dat is een harnas. Een maliënkolder is een hemd van ijzer.","l":3},
+    {"n":143,"q":"Waar of niet waar: een harnas is een metalen pak van een ridder.","a":"Waar","w":["Niet waar"],"i":"harnas","e":"Dat klopt.","l":3},
+    {"n":144,"q":"Waar of niet waar: Karel de Grote regeerde in West- en Midden-Europa.","a":"Waar","w":["Niet waar"],"i":"rijk","e":"Dat klopt.","l":3},
+    {"n":145,"q":"Waar of niet waar: de geestelijkheid kon lezen en schrijven.","a":"Waar","w":["Niet waar"],"i":"monnik","e":"Dat klopt.","l":3},
+    {"n":146,"q":"Waar of niet waar: een missionaris is een monnik die mensen overhaalt om christen te worden.","a":"Waar","w":["Niet waar"],"i":"bonifatius","e":"Dat klopt.","l":3},
+    {"n":147,"q":"Waar of niet waar: de Friezen woonden in Friesland, Groningen en Noord-Duitsland.","a":"Waar","w":["Niet waar"],"i":"heilige-boom","e":"Dat klopt.","l":3},
+    {"n":148,"q":"Waar of niet waar: Noormannen zijn alleen de zeevaarders uit Scandinavië.","a":"Niet waar","w":["Waar"],"i":"vikingen","e":"Noormannen zijn de hele bevolkingsgroep.","l":3},
+    {"n":149,"q":"Waar of niet waar: Vikingen kwamen uit Noorwegen, Zweden en Denemarken.","a":"Waar","w":["Niet waar"],"i":"vikingen","e":"Dat klopt.","l":3},
+    {"n":150,"q":"Waar of niet waar: Vikingen voeren naar Amerika met mooie schepen.","a":"Waar","w":["Niet waar"],"i":"amerika","e":"Dat klopt.","l":3},
+    {"n":151,"q":"Wat kregen ridders van Karel de Grote als beloning, en wat deden ze daarmee?","a":"Een domein, dat bestuurden ze in naam van Karel","w":["Een schip, dat gebruikten ze om te varen","Een klooster, dat leidden ze als monnik","Een school, daar gaven ze zelf les"],"i":"karel-de-grote","e":"Ridders hielpen Karel bij oorlogen. Ze kregen een domein als beloning en bestuurden dat in naam van Karel.","l":4},
+    {"n":152,"q":"Waarom hielp een ridder de heer bij het voeren van oorlog?","a":"Hij hoopte een versterkt huis of land te krijgen","w":["Hij wilde horige worden","Hij wilde naar Amerika varen","Hij wilde de paus worden"],"i":"kasteel","e":"De ridder woonde in bij de heer. Hij hielp hem bij oorlog en hoopte daarvoor een versterkt huis of land te krijgen.","l":4},
+    {"n":153,"q":"Wie hielpen Karel de Grote om zijn grote rijk te besturen?","a":"Ridders, de paus en mensen die konden lezen en schrijven","w":["Vikingen, Friezen en Germanen","Horigen, boeren en schildknapen","Niemand, hij deed alles alleen"],"i":"karel-de-grote","e":"Karel kreeg hulp van ridders en de paus. Ook mensen die konden lezen en schrijven hielpen hem.","l":4},
+    {"n":154,"q":"Wat deed Karel de Grote voor de paus?","a":"Hij beschermde hem als hij werd aangevallen","w":["Hij maakte hem ridder","Hij stuurde hem naar Dokkum","Hij gaf hem een domein"],"i":"paus","e":"Karel beschermde de paus als die werd aangevallen. Daarom kroonde de paus hem tot keizer.","l":4},
+    {"n":155,"q":"Waarom konden monniken Karel de Grote goed helpen bij het besturen van zijn rijk?","a":"Ze konden lezen en schrijven","w":["Ze hadden grote legers","Ze hadden veel domeinen","Ze droegen een harnas"],"i":"monnik","e":"De geestelijkheid kon lezen en schrijven. Dat was handig voor Karel bij het besturen van zijn rijk.","l":4},
+    {"n":156,"q":"Waar woont een monnik, en waarom?","a":"In een klooster, om voor God te leven","w":["Op een domein, om voor de heer te werken","In een kasteel, om te vechten","Op een schip, om te handelen"],"i":"klooster","e":"Een monnik is een man die in een klooster woont om voor God te leven.","l":4},
+    {"n":157,"q":"Wat doet een missionaris?","a":"Hij haalt mensen over om christen te worden","w":["Hij leert schildknapen vechten","Hij beschermt horigen","Hij voert oorlog voor de heer"],"i":"bonifatius","e":"Een missionaris is een monnik die mensen overhaalt om christen te worden.","l":4},
+    {"n":158,"q":"Wat deden de Vikingen met hun mooie schepen?","a":"Ze voeren ermee naar andere landen en zelfs naar Amerika","w":["Ze vervoerden er de paus mee","Ze maakten er hutjes van voor de horigen","Ze gaven ze aan Karel de Grote"],"i":"vikingschip","e":"De Vikingen hadden mooie schepen. Daarmee voeren ze rond in Europa en zelfs naar Amerika.","l":4},
+    {"n":159,"q":"Wat namen de Vikingen mee van hun plundertochten?","a":"Kostbare spullen en soms ook mensen","w":["Heilige bomen","Maliënkolders","Schildknapen"],"i":"vikingen","e":"Op hun tochten gebruikten de Vikingen veel geweld. Ze namen kostbare spullen en ook mensen mee.","l":4},
+    {"n":160,"q":"Wat deden Vikingen soms in plaats van geweld gebruiken?","a":"Ze kwamen om te handelen of bleven er wonen","w":["Ze werden monnik","Ze werden ridder van de koning","Ze bekeerden de Friezen"],"i":"vikingschip","e":"De Vikingen waren niet altijd gewelddadig. Soms kwamen ze om te handelen en soms bleven ze ergens wonen.","l":4},
+    {"n":161,"q":"Waarom gingen de Vikingen op zoek naar voedsel in andere landen?","a":"In hun eigen land was te weinig vruchtbare grond","w":["Er waren te veel horigen","Karel de Grote nam alles af","Er was te veel modder"],"i":"vikingen","e":"In Noord-Europa was te weinig vruchtbare grond. Daarom trokken de Vikingen in boten rond op zoek naar voedsel.","l":4},
+    {"n":162,"q":"Waar bleven sommige Noormannen wonen?","a":"In Normandië in Frankrijk","w":["In Dokkum","Op het Valkhof","In Friesland"],"i":"amerika","e":"Soms bleven de Vikingen ergens wonen, bijvoorbeeld in Normandië. Dat woord komt van de Noormannen.","l":4},
+    {"n":163,"q":"Waarom was een horige blij met een sterke heer?","a":"Die beschermde hem in een onveilige tijd","w":["Die gaf hem een eigen domein","Die maakte hem ridder","Die leerde hem lezen"],"i":"heer","e":"De boeren voelden zich niet veilig. De heer beschermde de horigen in ruil voor hun werk.","l":4},
+    {"n":164,"q":"Kon een horige ridder worden?","a":"Nee, je kon alleen ridder worden als je vader ook ridder was","w":["Ja, als hij hard werkte","Ja, als hij naar school ging","Ja, als hij monnik werd"],"i":"horige","e":"Je werd als ridder geboren. Je kon alleen ridder worden als je vader ook ridder was.","l":4},
+    {"n":165,"q":"Waarom kon een boer in de vroege middeleeuwen niets kopen bij een winkel?","a":"Er was geen geld en geen handel","w":["Hij mocht zijn hutje niet verlaten","De heer verbood het","Alle winkels waren van de Vikingen"],"i":"boer-modder","e":"In de vroege middeleeuwen was er geen geld en geen handel. Bijna iedereen was boer.","l":4},
+    {"n":166,"q":"Een zoon van een ridder gaat naar een andere ridder om te leren. Wat is hij daar?","a":"Schildknaap","w":["Horige","Missionaris","Noorman"],"i":"schildknaap","e":"Je ouders stuurden je naar een andere ridder. Daar werkte je als schildknaap.","l":4},
+    {"n":167,"q":"Wie moest na de ridderslag trouw zijn aan de koning?","a":"De nieuwe ridder","w":["De horige","De monnik","De Viking"],"i":"ridderslag","e":"Bij de ridderslag moest de nieuwe ridder beloven de koning te steunen en hem altijd trouw te zijn.","l":4},
+    {"n":168,"q":"Een monnik trekt door Europa om mensen te overtuigen van een nieuw geloof. Wat is hij?","a":"Een missionaris","w":["Een schildknaap","Een bestuurder","Een heer"],"i":"bonifatius","e":"Een missionaris is een monnik die mensen overhaalt om christen te worden.","l":4},
+    {"n":169,"q":"Bij welke groep hoort een priester?","a":"De geestelijkheid","w":["De adel","De horigen","De Noormannen"],"i":"kerk","e":"De geestelijkheid zijn mensen die voor de kerk werken, van paus tot monnik en priester.","l":4},
+    {"n":170,"q":"Hoe veroverde Karel de Grote zijn rijk in een tijd zonder wegen, geld en steden?","a":"Met hulp van ridders en de paus","w":["Met hulp van de Vikingen","Met hulp van de Friezen","Met hulp van alleen de horigen"],"i":"rijk","e":"Ridders hielpen Karel bij oorlogen en de paus hielp hem ook. Zo kreeg hij een groot rijk.","l":4},
+    {"n":171,"q":"Uit welke streek kwamen de Noormannen?","a":"Scandinavië","w":["Normandië","Friesland","Midden-Europa"],"i":"vikingen","e":"Noormannen zijn de hele bevolkingsgroep uit Scandinavië, dus de thuisblijvers en de zeevaarders.","l":4},
+    {"n":172,"q":"Waarom heet Normandië zo?","a":"Het woord komt van de Noormannen","w":["Het is genoemd naar Karel de Grote","Het is genoemd naar een heilige boom","Het is genoemd naar een klooster"],"i":"amerika","e":"Sommige Vikingen bleven in Normandië wonen. Dat woord komt van de Noormannen.","l":4},
+    {"n":173,"q":"Waar woonden de Germanen in de tijd van monniken en ridders?","a":"In Duitsland, Frankrijk, België en Nederland","w":["In Noorwegen, Zweden en Denemarken","In Italië en Spanje","In Amerika"],"i":"heilige-boom","e":"De Germanen waren de volken die in die tijd in Duitsland, Frankrijk, België en Nederland woonden.","l":4},
+    {"n":174,"q":"Wat is het verschil tussen de Germanen en de Friezen?","a":"De Friezen zijn één van de Germaanse volken","w":["Friezen waren monniken, Germanen waren ridders","Friezen kwamen uit Scandinavië, Germanen uit Rome","Er is geen verschil"],"i":"heilige-boom","e":"De Friezen waren een Germaans volk. Ze woonden in Friesland, Groningen en Noord-Duitsland.","l":4},
+    {"n":175,"q":"Waarom droeg een ridder een maliënkolder in een gevecht?","a":"Als bescherming","w":["Om warm te blijven in de winter","Om te laten zien dat hij rijk was","Om te kunnen zwemmen"],"i":"malienkolder","e":"Een maliënkolder is een hemd van ijzer dat ridders droegen als bescherming tijdens een gevecht.","l":4},
+    {"n":176,"q":"Waarom was er geen handel in de vroege middeleeuwen?","a":"Er waren geen wegen, geen steden en geen geld","w":["Er waren geen boeren","Er waren geen schepen","Er waren geen kloosters"],"i":"boer-modder","e":"Zonder wegen, steden en geld kon er geen handel zijn.","l":4},
+    {"n":177,"q":"Wat was het belangrijkste dat een heer voor zijn horigen deed?","a":"Hen beschermen","w":["Hen laten studeren","Hen laten varen","Hen bekeren"],"i":"heer","e":"De heer beschermde de horigen.","l":4},
+    {"n":178,"q":"Wie hadden elkaar nodig in de vroege middeleeuwen?","a":"Boeren, heren, ridders, geestelijken en de koning","w":["Alleen boeren en Vikingen","Alleen ridders en monniken","Alleen koningen en Romeinen"],"i":"karel-de-grote","e":"Ze hadden elkaar allemaal nodig.","l":4},
+    {"n":179,"q":"Wie bestuurde in naam van Karel de domeinen?","a":"De ridders","w":["De horigen","De monniken","De Vikingen"],"i":"karel-de-grote","e":"Ridders kregen een domein als beloning en bestuurden dat.","l":4},
+    {"n":180,"q":"Waarom maakten de Vikingen Europa onveilig?","a":"Ze plunderden en gebruikten geweld","w":["Ze bouwden dijken","Ze doopten mensen","Ze gaven les"],"i":"vikingschip","e":"Op hun tochten gebruikten ze veel geweld.","l":4},
+    {"n":181,"q":"Waarom noem je de Vikingen ook ontdekkers?","a":"Ze voeren met mooie schepen zelfs naar Amerika","w":["Ze ontdekten Rome","Ze ontdekten het vuur","Ze ontdekten de pest"],"i":"amerika","e":"Ze voeren naar Amerika.","l":4},
+    {"n":182,"q":"Wat bedoelt het boek met bekeren is gevaarlijk?","a":"Bonifatius werd door boze Friezen vermoord","w":["Boeren werden ziek","Ridders vielen van hun paard","Vikingen verloren schepen"],"i":"bonifatius","e":"Bonifatius werd in 754 bij Dokkum vermoord.","l":4},
+    {"n":183,"q":"Welke mensen hoorden bij de geestelijkheid?","a":"Paus, monniken en priesters","w":["Ridders, heren en horigen","Vikingen, Friezen en Noormannen","Boeren, schildknapen en bestuurders"],"i":"kerk","e":"De geestelijkheid zijn mensen die voor de kerk werken, van paus tot monnik en priester.","l":4},
+    {"n":184,"q":"De tijd van monniken en ridders duurde van 500 tot 1000. Hoeveel jaar is dat?","a":"500 jaar","w":["1000 jaar","1500 jaar","50 jaar"],"i":"boer-modder","e":"Van 500 tot 1000 is 500 jaar.","l":4},
+    {"n":185,"q":"Welk woord past niet in het rijtje: ridderslag, proeve, schildknaap, Viking?","a":"Viking","w":["ridderslag","proeve","schildknaap"],"i":"ridderslag","e":"Ridderslag, proeve en schildknaap horen bij het worden van een ridder. De Vikingen waren zeevaarders.","l":4},
+    {"n":186,"q":"Welk woord past niet in het rijtje: klooster, monnik, missionaris, domein?","a":"domein","w":["klooster","monnik","missionaris"],"i":"domein","e":"Klooster, monnik en missionaris horen bij de kerk.","l":4},
+    {"n":187,"q":"Welk woord past niet in het rijtje: Vikingen, Noormannen, Scandinavië, ridderslag?","a":"ridderslag","w":["Vikingen","Noormannen","Scandinavië"],"i":"vikingen","e":"Vikingen, Noormannen en Scandinavië horen bij elkaar. De ridderslag hoort bij het worden van een ridder.","l":4},
+    {"n":188,"q":"Welk woord past niet in het rijtje: heer, horige, domein, harnas?","a":"harnas","w":["heer","horige","domein"],"i":"harnas","e":"Een harnas is bescherming voor een ridder.","l":4},
+    {"n":189,"q":"Waar of niet waar: de paus kroonde Karel de Grote tot keizer, omdat Karel hem beschermde.","a":"Waar","w":["Niet waar"],"i":"paus","e":"Karel beschermde de paus als die werd aangevallen. Daarom kroonde de paus hem tot keizer.","l":4},
+    {"n":190,"q":"Waar of niet waar: sommige monniken gaven les op scholen.","a":"Waar","w":["Niet waar"],"i":"school","e":"Sommige monniken gaven les op de scholen van Karel de Grote.","l":4},
+    {"n":191,"q":"Waar of niet waar: de Vikingen namen op hun tochten ook mensen mee.","a":"Waar","w":["Niet waar"],"i":"vikingen","e":"De Vikingen namen kostbare spullen en ook mensen mee.","l":4},
+    {"n":192,"q":"Waar of niet waar: de Friezen vereerden een heilige boom.","a":"Waar","w":["Niet waar"],"i":"heilige-boom","e":"De Friezen vereerden een heilige boom. Bonifatius liet die omhakken.","l":4},
+    {"n":193,"q":"Waar of niet waar: een horige kon ridder worden als zijn vader een horige was.","a":"Niet waar","w":["Waar"],"i":"horige","e":"Je kon alleen ridder worden als je vader ook ridder was.","l":4},
+    {"n":194,"q":"Waar of niet waar: Bonifatius was een Germaanse koning.","a":"Niet waar","w":["Waar"],"i":"bonifatius","e":"Bonifatius was een monnik die mensen probeerde te bekeren tot het christendom.","l":4},
+    {"n":195,"q":"Waar of niet waar: op het domein van de heer stond een grote boerderij met een houten muur.","a":"Waar","w":["Niet waar"],"i":"domein","e":"De heer had een grote boerderij met een houten muur.","l":4},
+    {"n":196,"q":"Waar of niet waar: een harnas is een hemd van ijzer.","a":"Niet waar","w":["Waar"],"i":"harnas","e":"Een harnas is een metalen pak. Een maliënkolder is een hemd van ijzer.","l":4},
+    {"n":197,"q":"Waar of niet waar: in de tijd van monniken en ridders waren er veel steden.","a":"Niet waar","w":["Waar"],"i":"boer-modder","e":"In die tijd waren er geen wegen en geen steden.","l":4},
+    {"n":198,"q":"Waar of niet waar: een maliënkolder is gemaakt van het materiaal ijzer.","a":"Waar","w":["Niet waar"],"i":"malienkolder","e":"Een maliënkolder is een hemd van ijzer.","l":4},
+    {"n":199,"q":"Waar of niet waar: Rik de ridder droeg in de vroege middeleeuwen een maliënkolder.","a":"Waar","w":["Niet waar"],"i":"mascot-blij","e":"Dat klopt.","l":4},
+    {"n":200,"q":"Waar of niet waar: alle Vikingen bleven altijd in Noorwegen wonen.","a":"Niet waar","w":["Waar"],"i":"vikingschip","e":"Sommige bleven elders wonen, bijvoorbeeld in Normandië.","l":4}
+  ],
+  "mascot":{"name":"Rik","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} poetst zijn helm en denkt na...","{mascot} overlegt met zijn paard!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} zwaait met zijn zwaard van blijdschap!","Ridderlijk gedaan!","{mascot} slaat jou tot ridder van de quiz!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} viel van zijn paard!","Kletter! {mascot} liet zijn schild vallen.","Bijna! Op naar de volgende queeste!"]},"endTitles":["Ridder van de Ronde Quiz! Wat een topscore!","Dappere ridder! Super gedaan!","Goed gestreden, schildknaap!","Goed geprobeerd! Oefenen maakt je een echte ridder!"],"confetti":["🛡️","⭐","👑","🎉","✨","⚔️","🌟"],"modeSizes":[10,20,50,"all"],"levelNames":["Makkelijk","Gewoon","Pittig","Expert"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

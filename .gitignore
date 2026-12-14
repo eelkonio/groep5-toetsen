@@ -1,0 +1,8 @@
+# Koreaans blijft alleen lokaal
+koreaans/
+resources/Korean*
+
+# Lokale werkbestanden
+alles.tgz
+.agents/
+.DS_Store

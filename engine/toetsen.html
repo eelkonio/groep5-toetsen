@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}}</title>
+<meta name="description" content="Alle oefentoetsen op een rij, gesorteerd op naam.">
+<style>
+{{css}}
+.list-title{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.8rem)}
+.quiz-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:16px}
+.quiz-item{display:flex;flex-direction:column;gap:8px}
+.pdf-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 6px;font-size:.95rem}
+.pdf-label{font-weight:700}
+.pdf-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;
+  color:var(--ink);font-weight:700;text-decoration:none;background:var(--cream);
+  border:2px solid var(--ink);border-radius:999px;
+}
+.pdf-link:hover{background:var(--yellow)}
+.pdf-link:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.quiz-card{
+  display:flex;align-items:center;gap:14px;
+  color:var(--ink);text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:12px 16px;min-height:76px;box-shadow:var(--shadow);transition:transform .08s;
+}
+.quiz-card:hover{transform:translateY(-3px) rotate(-.4deg)}
+.quiz-card:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.qc-emoji{font-size:2rem;line-height:1}
+.qc-text{display:flex;flex-direction:column}
+.qc-title{font-weight:800;font-size:1.25rem}
+.qc-sub{font-size:1rem}
+.intro{text-align:center;margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🎓</span> {{title}}</h1>
+</header>
+
+<main id="main">
+  <div class="card">
+    <p class="intro">Kies een toets en test wat je weet. Goed antwoord = punten, en hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten!</p>
+    <h2 class="list-title">{{count}} toetsen</h2>
+    <ul class="quiz-list">
+{{items}}
+    </ul>
+  </div>
+</main>
+
+<footer>{{footer}}</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}}</title>
+<meta name="description" content="Oefen-quizzen voor school, met punten, bonussen en een vrolijke mascotte.">
+<style>
+{{css}}
+.group{margin-top:22px}
+.group h2{margin:0 0 10px;font-size:clamp(1.3rem,3.4vw,1.8rem)}
+.quiz-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.quiz-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;height:100%;
+  color:var(--ink);text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:16px;min-height:120px;box-shadow:var(--shadow);transition:transform .08s;
+}
+.quiz-card:hover{transform:translateY(-3px) rotate(-1deg)}
+.quiz-card:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.qc-emoji{font-size:2.2rem;line-height:1}
+.qc-title{font-weight:800;font-size:1.3rem}
+.qc-sub{font-size:1rem}
+.intro{text-align:center;margin:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🎓</span> {{title}}</h1>
+</header>
+
+<main id="main">
+  <div class="card">
+    <p class="intro">Kies een quiz en test wat je weet. Goed antwoord = punten, en hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten!</p>
+  </div>
+{{groups}}
+</main>
+
+<footer>{{footer}}</footer>
+</body>
+</html>

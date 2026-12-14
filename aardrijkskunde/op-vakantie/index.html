@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Op vakantie-Quiz met Koen</title>
+<meta name="description" content="Een quiz met 200 vragen in vier niveaus over op vakantie voor groep 5: attracties, kaarten, het buitenland, Europa, werelddelen en tijdsverschil.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🧳</span> Op vakantie-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Koen, een vrolijke rode koffer met stickers, armen en benen"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Koen!</h2>
+      <p>Pak je koffer! Koen de koffer test je met <strong id="total-questions">200</strong> vragen in vier niveaus over attracties, kaarten, het buitenland, Europa, werelddelen en tijdsverschil.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Koen denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Koen viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">✈️🌴🏖️🗺️🚗🎡🏰🛫🌍🧳</div>
+<footer>Gebaseerd op Wereldzaken, groep 5, thema 5: Op vakantie.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Wat is een attractie?","a":"Een plek waar veel mensen naartoe gaan om zich te vermaken","w":["Een boekje met je naam en foto","Een kaart met alle wegen","Een apparaat dat je de weg wijst"],"i":"attractie","e":"Een attractie is bijvoorbeeld een pretpark, een dierentuin of een museum.","l":1},
+    {"n":2,"q":"Welke van deze is een attractie?","a":"Een pretpark","w":["Een routebord","Een paspoort","Een muntstuk"],"i":"attractie","e":"Een pretpark is een attractie.","l":1},
+    {"n":3,"q":"Welke van deze is ook een attractie?","a":"Een dierentuin","w":["Een navigator","Een euro","Een buurland"],"i":"dierentuin","e":"Een dierentuin is een attractie.","l":1},
+    {"n":4,"q":"Welk rijtje noemt drie voorbeelden van een attractie?","a":"Pretpark, dierentuin en museum","w":["Paspoort, euro en navigator","Routebord, wegenkaart en luchthaven","Toerist, buurland en werelddeel"],"i":"museum","e":"Een pretpark, een dierentuin en een museum zijn attracties.","l":1},
+    {"n":5,"q":"Wat is een bestemming?","a":"Het doel van je reis, de plek waar je naartoe gaat","w":["Een apparaat in de auto","Een munt uit Europa","Een kaart van de wereld"],"i":"bestemming","e":"Je bestemming is de plek waar je naartoe gaat.","l":1},
+    {"n":6,"q":"Welke kleur hebben de routeborden langs de autowegen?","a":"Blauw","w":["Rood","Groen","Geel"],"i":"routebord","e":"Blauwe routeborden wijzen je langs de autowegen de weg.","l":1},
+    {"n":7,"q":"Wat staat er op een routebord?","a":"Het nummer van de weg en naar welke stad de weg gaat","w":["De prijs van de benzine","Het weer van morgen","De naam van de bestuurder"],"i":"routebord","e":"Op de routeborden staat het nummer van de weg en naar welke stad de weg gaat.","l":1},
+    {"n":8,"q":"Wat is een routebord?","a":"Een bord dat automobilisten, fietsers of voetgangers de weg wijst","w":["Een bord met de prijs van een attractie","Een bord in een pretpark","Een bord met het weer"],"i":"routebord","e":"Een routebord wijst de weg.","l":1},
+    {"n":9,"q":"Wat is een navigator?","a":"Een apparaat dat vertelt hoe je moet rijden naar je bestemming","w":["Een boekje met je naam en foto","Een munt uit een ander land","Een kaart van de wereld"],"i":"navigator","e":"Een navigator vertelt je hoe je moet rijden.","l":1},
+    {"n":10,"q":"Wat doet een navigator als je je bestemming intypt?","a":"Een stem vertelt hoe je moet rijden","w":["Hij betaalt voor je","Hij vliegt met je mee","Hij tekent een kaart"],"i":"navigator","e":"Een stem vertelt hoe je moet rijden.","l":1},
+    {"n":11,"q":"Wat is een landkaart?","a":"Een kaart van een land met plaatsen, rivieren en provincies","w":["Een kaart waarop alleen wegen staan","Een kaart van alle zeeën","Een lijst met namen"],"i":"landkaart","e":"Op een landkaart staan de plaatsen, rivieren en provincies van een land.","l":1},
+    {"n":12,"q":"Wat is een wegenkaart?","a":"Een kaart waarop de wegen staan","w":["Een kaart met alleen rivieren","Een kaart van de hele wereld","Een kaart met attracties"],"i":"wegenkaart","e":"Op een wegenkaart zijn de wegen duidelijk aangegeven.","l":1},
+    {"n":13,"q":"Waar kijk je op als je wilt weten hoe je van Amsterdam naar Arnhem moet rijden?","a":"Op een wegenkaart","w":["Op een wereldkaart","Op een paspoort","In een dierentuin"],"i":"wegenkaart","e":"Op een wegenkaart zijn de wegen duidelijk aangegeven.","l":1},
+    {"n":14,"q":"Waar kijk je op als je wilt weten waar een stad ligt?","a":"Op een landkaart","w":["Op een paspoort","Op een muntstuk"],"i":"landkaart","e":"Op een landkaart zie je waar steden liggen.","l":1},
+    {"n":15,"q":"Wat is het buitenland?","a":"Alle landen buiten je eigen land","w":["Alleen de buurlanden","Een land met veel attracties","Een wereldkaart"],"i":"buitenland","e":"Het buitenland zijn alle landen buiten je eigen land.","l":1},
+    {"n":16,"q":"Wat moet je meenemen als je naar het buitenland gaat?","a":"Je paspoort of ID-kaart","w":["Een routebord","Een wegenkaart","Een luchthaven"],"i":"paspoort","e":"Je moet je paspoort of ID-kaart meenemen.","l":1},
+    {"n":17,"q":"Wat staat er in een paspoort?","a":"Je naam en foto","w":["Je boodschappenlijstje","Je favoriete attractie","De prijs van je reis"],"i":"paspoort","e":"Een paspoort is een boekje met je naam en foto erin.","l":1},
+    {"n":18,"q":"Wat is een paspoort?","a":"Een boekje met je naam en foto erin waarmee je laat zien wie je bent","w":["Een kaart van een land","Een apparaat in de auto","Een munt"],"i":"paspoort","e":"Met een paspoort laat je zien wie je bent.","l":1},
+    {"n":19,"q":"Wat is een toerist?","a":"Iemand die voor zijn plezier op reis is","w":["Iemand die de weg wijst","Iemand die vliegtuigen bestuurt","Iemand die paspoorten uitgeeft"],"i":"toerist","e":"Een toerist is voor zijn plezier op reis.","l":1},
+    {"n":20,"q":"Waarom zijn mensen in vakantielanden meestal blij met toeristen?","a":"Ze zijn trots op hun land en verdienen geld aan toeristen","w":["Toeristen zijn hun familie","Toeristen maken de wegen","Toeristen bouwen de luchthaven"],"i":"toerist","e":"Ze zijn trots op de mooie dingen in hun land en verdienen geld aan toeristen.","l":1},
+    {"n":21,"q":"Waarmee betaal je in Nederland?","a":"Met de euro","w":["Met de yuan","Met de dollar","Met het pond"],"i":"munten","e":"In Nederland betaal je met de euro.","l":1},
+    {"n":22,"q":"Wat is de euro?","a":"Een munt waarmee je in veel landen in Europa kunt betalen","w":["Een paspoort","Een navigator","Een werelddeel"],"i":"munten","e":"De euro is een munt voor veel landen in Europa.","l":1},
+    {"n":23,"q":"Hoeveel buurlanden heeft Nederland volgens het boek?","a":"Drie","w":["Twee","Vier","Vijf"],"i":"buurlanden","e":"Nederland heeft drie buurlanden.","l":1},
+    {"n":24,"q":"Welk land grenst in het zuiden aan Nederland?","a":"België","w":["Duitsland","Frankrijk","Italië"],"i":"buurlanden","e":"In het zuiden grenst Nederland aan België.","l":1},
+    {"n":25,"q":"Welk land grenst in het oosten aan Nederland?","a":"Duitsland","w":["België","Frankrijk","Spanje"],"i":"buurlanden","e":"In het oosten grenst Nederland aan Duitsland.","l":1},
+    {"n":26,"q":"Welk land is ook een buurland, ook al zit er een grote zee tussen?","a":"Het Verenigd Koninkrijk","w":["Frankrijk","Italië","China"],"i":"buurlanden","e":"Het Verenigd Koninkrijk is ook een buurland.","l":1},
+    {"n":27,"q":"Wat is Europa?","a":"Het deel van de wereld waar Nederland bij hoort","w":["Een land in Azië","Een munt","Een luchthaven"],"i":"europa","e":"Europa is het werelddeel waar Nederland bij hoort.","l":1},
+    {"n":28,"q":"Uit hoeveel landen bestaat Europa volgens het boek?","a":"Vijftig","w":["Vijf","Honderd","Twintig"],"i":"europa","e":"Europa bestaat uit vijftig landen.","l":1},
+    {"n":29,"q":"Wat is luchtverkeer?","a":"Alle vliegtuigen in de lucht","w":["Alle auto's op de weg","Alle schepen op zee","Alle treinen"],"i":"luchtverkeer","e":"Luchtverkeer zijn alle vliegtuigen in de lucht.","l":1},
+    {"n":30,"q":"Waar landen en vertrekken vliegtuigen?","a":"Op de luchthaven","w":["In het pretpark","Bij het routebord","In de dierentuin"],"i":"luchthaven","e":"Vliegtuigen landen en vertrekken vanaf de luchthaven.","l":1},
+    {"n":31,"q":"Wat is een luchthaven?","a":"Een ander woord voor vliegveld","w":["Een ander woord voor euro","Een ander woord voor paspoort","Een ander woord voor attractie"],"i":"luchthaven","e":"Luchthaven is een ander woord voor vliegveld.","l":1},
+    {"n":32,"q":"Wat is de grootste luchthaven van Nederland?","a":"Schiphol","w":["De Efteling","Het Rijksmuseum","Artis"],"i":"luchthaven","e":"Schiphol is de grootste luchthaven van Nederland.","l":1},
+    {"n":33,"q":"Hoeveel luchthavens heeft Nederland volgens het boek?","a":"Vijf","w":["Twee","Tien","Eén"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens.","l":1},
+    {"n":34,"q":"Waar of niet waar: blauwe routeborden wijzen langs de autowegen de weg.","a":"Waar","w":["Niet waar"],"i":"routebord","e":"Dat staat zo in het boek.","l":1},
+    {"n":35,"q":"Waar of niet waar: een navigator weet precies waar je bent.","a":"Waar","w":["Niet waar"],"i":"navigator","e":"Een navigator weet precies waar je bent.","l":1},
+    {"n":36,"q":"Waar of niet waar: een toerist is iemand die voor zijn plezier op reis is.","a":"Waar","w":["Niet waar"],"i":"toerist","e":"Dat is een toerist.","l":1},
+    {"n":37,"q":"Waar of niet waar: in Nederland betaal je met de euro.","a":"Waar","w":["Niet waar"],"i":"munten","e":"In Nederland betaal je met de euro.","l":1},
+    {"n":38,"q":"Waar of niet waar: Nederland heeft vijf luchthavens.","a":"Waar","w":["Niet waar"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens.","l":1},
+    {"n":39,"q":"Waar of niet waar: Schiphol is de grootste luchthaven van Nederland.","a":"Waar","w":["Niet waar"],"i":"luchthaven","e":"Schiphol is de grootste.","l":1},
+    {"n":40,"q":"Waar of niet waar: Europa bestaat uit vijftig landen.","a":"Waar","w":["Niet waar"],"i":"europa","e":"Europa bestaat uit vijftig landen.","l":1},
+    {"n":41,"q":"Waar of niet waar: een paspoort is een kaart van een land.","a":"Niet waar","w":["Waar"],"i":"paspoort","e":"Een paspoort is een boekje met je naam en foto.","l":1},
+    {"n":42,"q":"Waar of niet waar: op een wegenkaart zijn de wegen duidelijk aangegeven.","a":"Waar","w":["Niet waar"],"i":"wegenkaart","e":"Dat is een wegenkaart.","l":1},
+    {"n":43,"q":"Waar of niet waar: het buitenland zijn alle landen buiten je eigen land.","a":"Waar","w":["Niet waar"],"i":"buitenland","e":"Dat is het buitenland.","l":1},
+    {"n":44,"q":"Waar of niet waar: luchthaven is een ander woord voor vliegveld.","a":"Waar","w":["Niet waar"],"i":"luchthaven","e":"Dat klopt.","l":1},
+    {"n":45,"q":"Waar of niet waar: Duitsland grenst in het westen aan Nederland.","a":"Niet waar","w":["Waar"],"i":"buurlanden","e":"Duitsland grenst in het oosten aan Nederland.","l":1},
+    {"n":46,"q":"Koen de koffer vliegt naar het buitenland. Welk papier moet hij kunnen laten zien?","a":"Een paspoort of ID-kaart","w":["Een wegenkaart","Een euro"],"i":"mascot-blij","e":"Je moet je paspoort of ID-kaart meenemen.","l":1},
+    {"n":47,"q":"Koen wil een dagje naar een attractie. Waar kan hij heen?","a":"Naar een dierentuin","w":["Naar een routebord","Naar een paspoort","Naar een yuan"],"i":"mascot-blij","e":"Een dierentuin is een attractie.","l":1},
+    {"n":48,"q":"Koen typt zijn bestemming in. Welk apparaat helpt hem met rijden?","a":"De navigator","w":["Het paspoort","De wereldkaart"],"i":"navigator","e":"Een navigator vertelt je hoe je moet rijden.","l":1},
+    {"n":49,"q":"Wat zijn Europa, Azië en Afrika?","a":"Werelddelen","w":["Landen","Muntsoorten","Luchthavens"],"i":"werelddelen","e":"Europa, Azië en Afrika zijn werelddelen.","l":1},
+    {"n":50,"q":"Wat is een werelddeel?","a":"Een van de grote delen waarin de wereld is verdeeld","w":["Een stuk van een land","Een soort vliegtuig","Een deel van een kaart"],"i":"werelddelen","e":"De wereld is verdeeld in werelddelen.","l":1},
+    {"n":51,"q":"Je gaat met de auto. Wat wijst je langs de autowegen de weg?","a":"Blauwe routeborden","w":["Landkaarten","Paspoorten","Muntstukken"],"i":"routebord","e":"Blauwe routeborden wijzen je langs de autowegen de weg.","l":2},
+    {"n":52,"q":"Op een routebord staat ...","a":"het nummer van de weg en de stad waar de weg heen gaat","w":["de naam van de bestuurder","de prijs van de euro","de tijd in Beijing"],"i":"routebord","e":"Dat staat op een routebord.","l":2},
+    {"n":53,"q":"Wil je weten waar een stad ligt? Dan kijk je op een ...","a":"landkaart","w":["euro","paspoort","luchthaven"],"i":"landkaart","e":"Op een landkaart zie je waar een stad ligt.","l":2},
+    {"n":54,"q":"Wil je weten hoe je van Amsterdam naar Arnhem moet rijden? Dan kijk je op een ...","a":"wegenkaart","w":["wereldkaart","paspoort","dierentuin"],"i":"wegenkaart","e":"Op een wegenkaart zijn de wegen duidelijk aangegeven.","l":2},
+    {"n":55,"q":"Op een landkaart staan ook ...","a":"rivieren en meren","w":["alleen wegen","alleen luchthavens","alleen attracties"],"i":"landkaart","e":"Op een landkaart staan ook de rivieren en meren van een land.","l":2},
+    {"n":56,"q":"Wat staat er op een wereldkaart?","a":"Alle werelddelen en oceanen","w":["Alleen de wegen van Nederland","Alleen de buurlanden","Alleen luchthavens"],"i":"wereldkaart","e":"Op een wereldkaart zie je alle werelddelen en oceanen.","l":2},
+    {"n":57,"q":"Een kaart van alle landen en zeeën op de wereld heet een ...","a":"wereldkaart","w":["wegenkaart","landkaart","stratenplan"],"i":"wereldkaart","e":"Dat is een wereldkaart.","l":2},
+    {"n":58,"q":"Je kunt in een ... laten zien wie je bent.","a":"paspoort","w":["navigator","routebord","wegenkaart"],"i":"paspoort","e":"Met een paspoort laat je zien wie je bent.","l":2},
+    {"n":59,"q":"Wat staat er op een ID-kaart?","a":"Naam, geboortedatum en pasfoto","w":["Alleen een routebord","Een kaart van de wereld","De prijs van een vliegticket"],"i":"paspoort","e":"Je laat zien wie je bent met je naam, geboortedatum en pasfoto.","l":2},
+    {"n":60,"q":"Mensen die voor hun plezier op reis zijn, heten ...","a":"toeristen","w":["navigators","buurlanden","werelddelen"],"i":"toerist","e":"Dat zijn toeristen.","l":2},
+    {"n":61,"q":"Waaraan verdienen mensen in vakantielanden geld?","a":"Aan toeristen","w":["Aan routeborden","Aan werelddelen","Aan wegenkaarten"],"i":"toerist","e":"Ze verdienen geld aan toeristen.","l":2},
+    {"n":62,"q":"In veel landen in Europa betaal je met de ...","a":"euro","w":["yuan","dollar","paspoort"],"i":"munten","e":"Nederland en veel andere Europese landen betalen met de euro.","l":2},
+    {"n":63,"q":"Chinezen betalen met een andere muntsoort. Welke?","a":"De yuan","w":["De euro","De dollar","Het pond"],"i":"munten","e":"Chinezen betalen met de yuan.","l":2},
+    {"n":64,"q":"Wat is een muntsoort?","a":"Het soort geld waarmee je in een land betaalt","w":["Een soort vliegtuig","Een soort kaart","Een soort attractie"],"i":"munten","e":"Een muntsoort is het soort geld, bijvoorbeeld de euro.","l":2},
+    {"n":65,"q":"Welke twee muntsoorten staan als voorbeeld in de begrippenlijst?","a":"De euro en de dollar","w":["De yuan en het pond","De dollar en de roebel","Het pond en de peso"],"i":"munten","e":"In de begrippenlijst staan de euro en de dollar.","l":2},
+    {"n":66,"q":"Nederland heeft drie buurlanden. Welk rijtje klopt?","a":"België, Duitsland en het Verenigd Koninkrijk","w":["België, Frankrijk en Duitsland","Duitsland, Spanje en Italië","Frankrijk, Italië en Spanje"],"i":"buurlanden","e":"Nederland heeft België, Duitsland en het Verenigd Koninkrijk als buurland.","l":2},
+    {"n":67,"q":"Wat is een buurland?","a":"Een land dat grenst aan het land waarin je woont","w":["Een land dat ver weg ligt","Een land met veel attracties","Een land met dezelfde taal"],"i":"buurlanden","e":"Een buurland grenst aan jouw land.","l":2},
+    {"n":68,"q":"Het Verenigd Koninkrijk is een buurland van Nederland. Wat zit er tussen?","a":"Een grote zee","w":["Een grote rivier","Een hoge dijk","Een kanaal"],"i":"buurlanden","e":"Er zit een grote zee tussen.","l":2},
+    {"n":69,"q":"In welk werelddeel ligt Nederland?","a":"Europa","w":["Azië","Afrika","Zuid-Amerika"],"i":"europa","e":"Nederland hoort bij het werelddeel Europa.","l":2},
+    {"n":70,"q":"In welk werelddeel ligt China?","a":"Azië","w":["Europa","Afrika","Noord-Amerika"],"i":"werelddelen","e":"China hoort bij het werelddeel Azië.","l":2},
+    {"n":71,"q":"Hoe heet het werelddeel waar Nederland bij hoort?","a":"Europa","w":["Azië","Australië","Antarctica"],"i":"europa","e":"Dat is Europa.","l":2},
+    {"n":72,"q":"Hoeveel werelddelen noemt het boek?","a":"Zeven","w":["Vijf","Negen","Twaalf"],"i":"werelddelen","e":"Europa, Afrika, Azië, Noord-Amerika, Zuid-Amerika, Australië en Oceanië, en Antarctica.","l":2},
+    {"n":73,"q":"Welke van deze is een werelddeel?","a":"Afrika","w":["Nederland","België","China"],"i":"werelddelen","e":"Afrika is een werelddeel.","l":2},
+    {"n":74,"q":"Welke van deze is ook een werelddeel?","a":"Antarctica","w":["Schiphol","Duitsland","De euro"],"i":"werelddelen","e":"Antarctica is een werelddeel.","l":2},
+    {"n":75,"q":"Waar zie je alle werelddelen en oceanen?","a":"Op een wereldkaart","w":["Op een wegenkaart","Op een routebord","Op een ID-kaart"],"i":"wereldkaart","e":"Op een wereldkaart zie je alle werelddelen en oceanen.","l":2},
+    {"n":76,"q":"Waar of niet waar: op routeborden staat het nummer van de weg.","a":"Waar","w":["Niet waar"],"i":"routebord","e":"Dat staat erop.","l":2},
+    {"n":77,"q":"Waar of niet waar: een toerist reist voor zijn werk.","a":"Niet waar","w":["Waar"],"i":"toerist","e":"Een toerist reist voor zijn plezier.","l":2},
+    {"n":78,"q":"Waar of niet waar: Chinezen betalen met de yuan.","a":"Waar","w":["Niet waar"],"i":"munten","e":"Chinezen hebben een andere muntsoort: de yuan.","l":2},
+    {"n":79,"q":"Waar of niet waar: als je naar Italië gaat, neem je je paspoort of ID-kaart mee.","a":"Waar","w":["Niet waar"],"i":"paspoort","e":"Dat moet je meenemen naar het buitenland.","l":2},
+    {"n":80,"q":"Waar of niet waar: China ligt in het werelddeel Europa.","a":"Niet waar","w":["Waar"],"i":"werelddelen","e":"China ligt in Azië.","l":2},
+    {"n":81,"q":"Waar of niet waar: op een landkaart staan ook rivieren en meren.","a":"Waar","w":["Niet waar"],"i":"landkaart","e":"Dat staat op een landkaart.","l":2},
+    {"n":82,"q":"Waar of niet waar: een wegenkaart laat zien waar de wegen lopen.","a":"Waar","w":["Niet waar"],"i":"wegenkaart","e":"Dat is een wegenkaart.","l":2},
+    {"n":83,"q":"Waar of niet waar: de euro is een muntsoort.","a":"Waar","w":["Niet waar"],"i":"munten","e":"De euro is een muntsoort.","l":2},
+    {"n":84,"q":"Waar of niet waar: in het oosten is het later dan in Nederland.","a":"Waar","w":["Niet waar"],"i":"tijdsverschil","e":"Ga je naar het oosten? Daar is het later dan in Nederland.","l":2},
+    {"n":85,"q":"Waar of niet waar: een pretpark is een attractie.","a":"Waar","w":["Niet waar"],"i":"attractie","e":"Een pretpark is een attractie.","l":2},
+    {"n":86,"q":"Waar of niet waar: het Verenigd Koninkrijk grenst niet aan Nederland, daarom is het geen buurland.","a":"Niet waar","w":["Waar"],"i":"buurlanden","e":"Het Verenigd Koninkrijk is ook een buurland, ook al zit er een grote zee tussen.","l":2},
+    {"n":87,"q":"Waar of niet waar: vliegtuigen horen bij het luchtverkeer.","a":"Waar","w":["Niet waar"],"i":"luchtverkeer","e":"Vliegtuigen horen bij het luchtverkeer.","l":2},
+    {"n":88,"q":"Als je naar het oosten reist, is het daar ... dan in Nederland.","a":"later","w":["eerder","precies even laat","altijd ochtend"],"i":"tijdsverschil","e":"In het oosten is het later.","l":2},
+    {"n":89,"q":"Wat is een tijdsverschil?","a":"Het verschil in tijd in verschillende landen","w":["Het verschil tussen twee munten","Het verschil tussen twee wegen","Het verschil tussen twee kaarten"],"i":"tijdsverschil","e":"Niet overal in de wereld is het even laat.","l":2},
+    {"n":90,"q":"In Amsterdam is het 10 uur in de ochtend. Hoe laat is het dan in Beijing?","a":"4 uur in de middag","w":["10 uur in de ochtend","4 uur in de ochtend","10 uur in de avond"],"i":"tijdsverschil","e":"Dat is het voorbeeld uit het boek.","l":2},
+    {"n":91,"q":"Het is in Beijing later dan in Amsterdam. Beijing ligt dus ten ... van Nederland.","a":"oosten","w":["westen","noorden","zuiden"],"i":"tijdsverschil","e":"Ga je naar het oosten, dan is het later.","l":2},
+    {"n":92,"q":"Welke twee woorden horen bij het vliegen?","a":"Luchtverkeer en luchthaven","w":["Navigator en routebord","Paspoort en euro","Wegenkaart en landkaart"],"i":"luchtverkeer","e":"Vliegtuigen horen bij het luchtverkeer en vertrekken van de luchthaven.","l":2},
+    {"n":93,"q":"Welke twee woorden horen bij reizen met de auto?","a":"Routebord en navigator","w":["Luchthaven en paspoort","Euro en yuan","Werelddeel en tijdsverschil"],"i":"routebord","e":"Routeborden en een navigator wijzen je de weg.","l":2},
+    {"n":94,"q":"Welke twee woorden horen bij betalen?","a":"Euro en muntsoort","w":["Routebord en wegenkaart","Luchthaven en tijdsverschil","Paspoort en navigator"],"i":"munten","e":"Een muntsoort is het soort geld, bijvoorbeeld de euro.","l":2},
+    {"n":95,"q":"Welke twee woorden horen bij kaarten?","a":"Landkaart en wegenkaart","w":["Paspoort en euro","Navigator en luchthaven","Toerist en tijdsverschil"],"i":"landkaart","e":"Een landkaart en een wegenkaart zijn kaarten.","l":2},
+    {"n":96,"q":"Koen rijdt met zijn auto naar het zuiden en komt in een buurland. Welk land is dat?","a":"België","w":["Duitsland","China","Italië"],"i":"buurlanden","e":"In het zuiden grenst Nederland aan België.","l":2},
+    {"n":97,"q":"Koen rijdt naar het oosten en komt in een buurland. Welk land is dat?","a":"Duitsland","w":["België","Frankrijk","Spanje"],"i":"buurlanden","e":"In het oosten grenst Nederland aan Duitsland.","l":2},
+    {"n":98,"q":"Koen is een toerist in Italië. Waarom is hij welkom?","a":"Mensen daar verdienen geld aan toeristen","w":["Hij betaalt in yuan","Hij heeft een navigator","Hij is een buurland"],"i":"toerist","e":"Mensen in vakantielanden verdienen geld aan toeristen.","l":2},
+    {"n":99,"q":"Koen betaalt in China. Welke muntsoort gebruikt hij?","a":"De yuan","w":["De euro","De dollar","Het pond"],"i":"munten","e":"Chinezen betalen met de yuan.","l":2},
+    {"n":100,"q":"Koen landt op Schiphol. Wat is Schiphol?","a":"De grootste luchthaven van Nederland","w":["Een buurland","Een werelddeel","Een muntsoort"],"i":"luchthaven","e":"Schiphol is de grootste luchthaven van Nederland.","l":2},
+    {"n":101,"q":"Wat is het verschil tussen een landkaart en een wegenkaart?","a":"Op een landkaart staan plaatsen, rivieren en provincies, op een wegenkaart de wegen","w":["Op een landkaart staan alleen wegen, op een wegenkaart alleen rivieren","Op een landkaart staat de hele wereld, op een wegenkaart een stad","Er is geen verschil"],"i":"landkaart","e":"Een landkaart toont een land, een wegenkaart toont de wegen.","l":3},
+    {"n":102,"q":"Wat is het verschil tussen een wereldkaart en een landkaart?","a":"Een wereldkaart toont alle landen en zeeën, een landkaart toont één land","w":["Een wereldkaart toont één land, een landkaart alle zeeën","Een wereldkaart toont alleen wegen","Er is geen verschil"],"i":"wereldkaart","e":"Een wereldkaart is een kaart van alle landen en zeeën.","l":3},
+    {"n":103,"q":"Wat is het verschil tussen een navigator en een routebord?","a":"Een navigator vertelt met een stem hoe je moet rijden, een routebord staat langs de weg","w":["Een routebord vertelt met een stem hoe je moet rijden, een navigator staat langs de weg","Een navigator staat langs de weg, een routebord ligt in de auto","Er is geen verschil"],"i":"navigator","e":"Een navigator is een apparaat, een routebord is een bord.","l":3},
+    {"n":104,"q":"Wat is het verschil tussen het buitenland en een buurland?","a":"Een buurland grenst aan je land, het buitenland is elk ander land","w":["Het buitenland grenst aan je land, een buurland is elk ander land","Een buurland ligt altijd in een ander werelddeel","Er is geen verschil"],"i":"buurlanden","e":"Een buurland grenst aan je land. Het buitenland is elk land buiten je eigen land.","l":3},
+    {"n":105,"q":"Wat is het verschil tussen een bestemming en een attractie?","a":"Een bestemming is waar je naartoe gaat, een attractie is een plek om je te vermaken","w":["Een bestemming is een boekje, een attractie is een kaart","Een attractie is waar je naartoe gaat, een bestemming is een munt","Er is geen verschil"],"i":"bestemming","e":"Je bestemming is het doel van je reis. Een attractie is een plek om je te vermaken.","l":3},
+    {"n":106,"q":"Wat is het verschil tussen een werelddeel en een land?","a":"Een werelddeel is groter en bestaat uit meerdere landen","w":["Een land is groter en bestaat uit meerdere werelddelen","Een werelddeel is een munt","Er is geen verschil"],"i":"werelddelen","e":"Europa is een werelddeel met vijftig landen.","l":3},
+    {"n":107,"q":"Wat is de verhouding tussen de euro en een muntsoort?","a":"De euro is een voorbeeld van een muntsoort","w":["Een muntsoort is een voorbeeld van de euro","Allebei zijn ze een kaart","Allebei zijn ze een land"],"i":"munten","e":"De euro en de dollar zijn muntsoorten.","l":3},
+    {"n":108,"q":"Europa is een werelddeel. Wat is Nederland?","a":"Een land in Europa","w":["Een werelddeel","Een muntsoort","Een luchthaven"],"i":"europa","e":"Nederland is een van de vijftig landen in Europa.","l":3},
+    {"n":109,"q":"Hoeveel landen horen bij Europa en hoeveel werelddelen zijn er?","a":"Vijftig landen en zeven werelddelen","w":["Zeven landen en vijftig werelddelen","Vijf landen en zeven werelddelen","Vijftig landen en vijf werelddelen"],"i":"europa","e":"Europa heeft vijftig landen en de wereld heeft zeven werelddelen.","l":3},
+    {"n":110,"q":"Nederland heeft drie buurlanden. Welk buurland heeft een zee tussen zich en Nederland?","a":"Het Verenigd Koninkrijk","w":["België","Duitsland"],"i":"buurlanden","e":"Tussen Nederland en het Verenigd Koninkrijk zit een grote zee.","l":3},
+    {"n":111,"q":"Welk antwoord noemt de buurlanden bij de juiste windrichting?","a":"België in het zuiden, Duitsland in het oosten","w":["België in het oosten, Duitsland in het zuiden","België in het noorden, Duitsland in het westen","België in het westen, Duitsland in het noorden"],"i":"buurlanden","e":"België ligt in het zuiden en Duitsland in het oosten.","l":3},
+    {"n":112,"q":"Wat is NIET waar over routeborden?","a":"Ze zijn rood","w":["Ze zijn blauw","Ze staan langs autowegen","Ze tonen het nummer van de weg"],"i":"routebord","e":"De routeborden langs de autowegen zijn blauw.","l":3},
+    {"n":113,"q":"Wat is NIET waar over een navigator?","a":"Hij vertelt hoe laat het in China is","w":["Hij weet precies waar je bent","Hij vertelt hoe je moet rijden","Je typt je bestemming in"],"i":"navigator","e":"Een navigator vertelt je de weg, niet hoe laat het in China is.","l":3},
+    {"n":114,"q":"Wat is NIET waar over toeristen?","a":"Toeristen reizen voor hun werk","w":["Toeristen reizen voor hun plezier","Mensen in vakantielanden verdienen geld aan toeristen","Mensen in vakantielanden zijn meestal blij met toeristen"],"i":"toerist","e":"Toeristen reizen voor hun plezier.","l":3},
+    {"n":115,"q":"Wat is NIET waar over een luchthaven?","a":"Het is hetzelfde als een attractie","w":["Het is een ander woord voor vliegveld","Vliegtuigen landen en vertrekken er","Schiphol is de grootste van Nederland"],"i":"luchthaven","e":"Een luchthaven is een vliegveld, geen attractie.","l":3},
+    {"n":116,"q":"Wat is NIET waar over Europa?","a":"Europa bestaat uit zeven landen","w":["Nederland hoort bij Europa","Europa bestaat uit vijftig landen","Europa is een werelddeel"],"i":"europa","e":"Europa heeft vijftig landen.","l":3},
+    {"n":117,"q":"Wat is NIET waar over tijdsverschil?","a":"In het oosten is het altijd eerder dan in Nederland","w":["In het oosten is het later dan in Nederland","Er is een tijdsverschil tussen landen","Als het hier 10 uur in de ochtend is, is het in Beijing 4 uur in de middag"],"i":"tijdsverschil","e":"In het oosten is het later.","l":3},
+    {"n":118,"q":"Wat is NIET waar over een paspoort?","a":"Je hebt het nodig voor een reis in je eigen straat","w":["Je naam en foto staan erin","Je kunt laten zien wie je bent","Je neemt het mee naar het buitenland"],"i":"paspoort","e":"Een paspoort heb je nodig voor het buitenland.","l":3},
+    {"n":119,"q":"Welke zin over werelddelen klopt?","a":"Europa en Azië zijn werelddelen","w":["Nederland en China zijn werelddelen","Europa en China zijn werelddelen","Azië en Duitsland zijn werelddelen"],"i":"werelddelen","e":"Europa en Azië zijn werelddelen. Nederland en China zijn landen.","l":3},
+    {"n":120,"q":"Welke zin over munten klopt?","a":"Nederland betaalt met de euro, China met de yuan","w":["Nederland betaalt met de yuan, China met de euro","Nederland en China betalen allebei met de euro","Nederland en China betalen allebei met de yuan"],"i":"munten","e":"Nederland betaalt met de euro en China met de yuan.","l":3},
+    {"n":121,"q":"Je wilt naar een museum rijden en weet de weg niet. Wat helpt je met een stem?","a":"Een navigator","w":["Een wegenkaart","Een routebord","Een wereldkaart"],"i":"navigator","e":"Een navigator vertelt met een stem hoe je moet rijden.","l":3},
+    {"n":122,"q":"Je wilt op papier de wegen zien waarlangs je rijdt. Wat pak je?","a":"Een wegenkaart","w":["Een wereldkaart","Een paspoort","Een muntstuk"],"i":"wegenkaart","e":"Op een wegenkaart zijn de wegen aangegeven.","l":3},
+    {"n":123,"q":"Je wilt zien waar de rivieren en meren in een land liggen. Wat pak je?","a":"Een landkaart","w":["Een wegenkaart","Een paspoort","Een navigator"],"i":"landkaart","e":"Op een landkaart staan rivieren en meren.","l":3},
+    {"n":124,"q":"Je wilt alle werelddelen op één kaart zien. Wat pak je?","a":"Een wereldkaart","w":["Een wegenkaart","Een landkaart van Nederland","Een routebord"],"i":"wereldkaart","e":"Op een wereldkaart zie je alle werelddelen.","l":3},
+    {"n":125,"q":"Je staat op de luchthaven. Welk vervoer zie je daar?","a":"Vliegtuigen","w":["Vrachtschepen","Goederentreinen","Windmolens"],"i":"luchthaven","e":"Vliegtuigen landen en vertrekken vanaf de luchthaven.","l":3},
+    {"n":126,"q":"Hoe komt Koen van Nederland naar het Verenigd Koninkrijk, als er een grote zee tussen zit?","a":"Bijvoorbeeld met een vliegtuig of een schip","w":["Over een dijk","Met een routebord","Via de wegenkaart"],"i":"buurlanden","e":"Over de zee of door de lucht.","l":3},
+    {"n":127,"q":"Wat heeft Koen nodig voor een vakantie naar Italië?","a":"Paspoort of ID-kaart, en euro's om te betalen","w":["Een yuan en een routebord","Alleen een wegenkaart","Een luchthaven en een dierentuin"],"i":"paspoort","e":"Voor Italië heb je een paspoort of ID-kaart nodig. In veel Europese landen betaal je met de euro.","l":3},
+    {"n":128,"q":"Het is 10 uur in de ochtend in Amsterdam. Wat klopt?","a":"In Beijing is het later dan in Amsterdam","w":["In Beijing is het eerder dan in Amsterdam","In Beijing is het precies even laat","In Beijing is het nacht"],"i":"tijdsverschil","e":"In het oosten is het later.","l":3},
+    {"n":129,"q":"Hoeveel uur is het in Beijing later dan in Amsterdam volgens het voorbeeld?","a":"6 uur","w":["4 uur","10 uur","2 uur"],"i":"tijdsverschil","e":"10 uur in de ochtend wordt 4 uur in de middag. Dat is 16 uur, dus 6 uur later.","l":3},
+    {"n":130,"q":"Het is in Beijing 4 uur in de middag. Hoe laat is het dan in Amsterdam?","a":"10 uur in de ochtend","w":["4 uur in de ochtend","10 uur in de avond","2 uur in de middag"],"i":"tijdsverschil","e":"In Beijing is het 6 uur later.","l":3},
+    {"n":131,"q":"Het is 12 uur in de middag in Amsterdam. Hoe laat is het dan in Beijing volgens het voorbeeld?","a":"6 uur in de avond","w":["6 uur in de ochtend","12 uur in de nacht","2 uur in de middag"],"i":"tijdsverschil","e":"In Beijing is het 6 uur later.","l":3},
+    {"n":132,"q":"Een ... is een apparaat, een ... is een bord.","a":"navigator, routebord","w":["routebord, navigator","paspoort, landkaart","euro, werelddeel"],"i":"navigator","e":"Een navigator is een apparaat en een routebord is een bord.","l":3},
+    {"n":133,"q":"Een ... is een boekje, een ... is een munt.","a":"paspoort, euro","w":["euro, paspoort","wereldkaart, luchthaven","navigator, wegenkaart"],"i":"paspoort","e":"Een paspoort is een boekje en een euro is een munt.","l":3},
+    {"n":134,"q":"Een ... is een plek, een ... is een persoon.","a":"bestemming, toerist","w":["toerist, bestemming","navigator, buurland","paspoort, euro"],"i":"bestemming","e":"Een bestemming is een plek en een toerist is een persoon.","l":3},
+    {"n":135,"q":"Welke combinatie van land en muntsoort klopt?","a":"Nederland: euro, China: yuan","w":["Nederland: yuan, China: euro","Nederland: dollar, China: euro","Nederland: yuan, China: dollar"],"i":"munten","e":"Nederland betaalt met de euro en China met de yuan.","l":3},
+    {"n":136,"q":"Welke combinatie van land en richting klopt?","a":"België: zuiden, Duitsland: oosten","w":["België: oosten, Duitsland: zuiden","België: noorden, Duitsland: westen","België: westen, Duitsland: noorden"],"i":"buurlanden","e":"België ligt in het zuiden en Duitsland in het oosten.","l":3},
+    {"n":137,"q":"Welke combinatie van plek en soort klopt?","a":"Pretpark: attractie, Schiphol: luchthaven, Europa: werelddeel","w":["Pretpark: werelddeel, Schiphol: attractie, Europa: luchthaven","Pretpark: luchthaven, Schiphol: werelddeel, Europa: attractie","Pretpark: attractie, Schiphol: werelddeel, Europa: luchthaven"],"i":"attractie","e":"Een pretpark is een attractie, Schiphol een luchthaven en Europa een werelddeel.","l":3},
+    {"n":138,"q":"Welke combinatie van kaart en gebruik klopt?","a":"Wegenkaart: wegen, landkaart: plaatsen en rivieren, wereldkaart: werelddelen","w":["Wegenkaart: werelddelen, landkaart: wegen, wereldkaart: plaatsen en rivieren","Wegenkaart: plaatsen en rivieren, landkaart: werelddelen, wereldkaart: wegen","Wegenkaart: werelddelen, landkaart: plaatsen en rivieren, wereldkaart: wegen"],"i":"wegenkaart","e":"Elke kaart laat iets anders zien.","l":3},
+    {"n":139,"q":"Waar of niet waar: alle landen buiten Nederland zijn buurlanden.","a":"Niet waar","w":["Waar"],"i":"buitenland","e":"Alleen landen die aan Nederland grenzen zijn buurlanden. Alle landen buiten Nederland zijn het buitenland.","l":3},
+    {"n":140,"q":"Waar of niet waar: het Verenigd Koninkrijk is een buurland, ook al zit er een zee tussen.","a":"Waar","w":["Niet waar"],"i":"buurlanden","e":"Dat staat zo in het boek.","l":3},
+    {"n":141,"q":"Waar of niet waar: een routebord is rood en staat in de dierentuin.","a":"Niet waar","w":["Waar"],"i":"routebord","e":"Routeborden langs autowegen zijn blauw.","l":3},
+    {"n":142,"q":"Waar of niet waar: met een navigator hoef je je bestemming niet in te typen.","a":"Niet waar","w":["Waar"],"i":"navigator","e":"Je typt je bestemming in.","l":3},
+    {"n":143,"q":"Waar of niet waar: Nederland ligt in het werelddeel Azië.","a":"Niet waar","w":["Waar"],"i":"europa","e":"Nederland ligt in Europa.","l":3},
+    {"n":144,"q":"Waar of niet waar: Antarctica is een werelddeel.","a":"Waar","w":["Niet waar"],"i":"werelddelen","e":"Antarctica is een van de zeven werelddelen.","l":3},
+    {"n":145,"q":"Waar of niet waar: een toerist verdient geld aan de mensen in het vakantieland.","a":"Niet waar","w":["Waar"],"i":"toerist","e":"Het is andersom: de mensen in het vakantieland verdienen geld aan de toerist.","l":3},
+    {"n":146,"q":"Waar of niet waar: mensen in vakantielanden verdienen geld aan toeristen.","a":"Waar","w":["Niet waar"],"i":"toerist","e":"Dat klopt.","l":3},
+    {"n":147,"q":"Waar of niet waar: een wegenkaart toont de wegen, een landkaart toont plaatsen, rivieren en provincies.","a":"Waar","w":["Niet waar"],"i":"landkaart","e":"Elke kaart laat iets anders zien.","l":3},
+    {"n":148,"q":"Waar of niet waar: als het in Amsterdam 10 uur in de ochtend is, is het in Beijing 4 uur in de ochtend.","a":"Niet waar","w":["Waar"],"i":"tijdsverschil","e":"In Beijing is het dan 4 uur in de middag.","l":3},
+    {"n":149,"q":"Waar of niet waar: een muntsoort is het soort geld waarmee je in een land betaalt.","a":"Waar","w":["Niet waar"],"i":"munten","e":"Dat is een muntsoort.","l":3},
+    {"n":150,"q":"Waar of niet waar: Schiphol is de enige luchthaven van Nederland.","a":"Niet waar","w":["Waar"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens. Schiphol is de grootste.","l":3},
+    {"n":151,"q":"Welke gegevens kun je met je paspoort of ID-kaart laten zien?","a":"Je naam, geboortedatum en pasfoto","w":["De prijs van je vliegticket","De naam van je bestemming","Je favoriete attractie"],"i":"paspoort","e":"Met je naam, geboortedatum en pasfoto laat je zien wie je bent.","l":4},
+    {"n":152,"q":"Waarom neem je een paspoort of ID-kaart mee naar het buitenland?","a":"Om te laten zien wie je bent","w":["Om de weg te vinden","Om mee te betalen","Om de tijd in Beijing te weten"],"i":"paspoort","e":"Met een paspoort of ID-kaart laat je zien wie je bent.","l":4},
+    {"n":153,"q":"Wat klopt er over de landen in Europa?","a":"Veel van die landen betalen met de euro","w":["Ze zijn allemaal een buurland van Nederland","Ze betalen allemaal met de yuan","Ze liggen allemaal in Azië"],"i":"europa","e":"In Nederland betaal je met de euro. In veel andere landen in Europa ook.","l":4},
+    {"n":154,"q":"Koen komt uit Nederland en is nu in België. Wat is België voor hem?","a":"Een buurland en het buitenland","w":["Zijn eigen land","Een werelddeel","Een luchthaven"],"i":"buurlanden","e":"België grenst in het zuiden aan Nederland, dus het is een buurland. Het ligt buiten Nederland, dus het is ook het buitenland.","l":4},
+    {"n":155,"q":"Waarom is Duitsland een buurland van Nederland?","a":"Het grenst aan Nederland","w":["Het ligt in een ander werelddeel","Het betaalt met de yuan","Er zit een grote zee tussen"],"i":"buurlanden","e":"Een buurland is een land dat grenst aan het land waarin je woont. Duitsland grenst in het oosten aan Nederland.","l":4},
+    {"n":156,"q":"Welk van deze landen is GEEN buurland van Nederland?","a":"Italië","w":["België","Duitsland","Het Verenigd Koninkrijk"],"i":"buurlanden","e":"Nederland heeft drie buurlanden: België, Duitsland en het Verenigd Koninkrijk. Italië is geen buurland.","l":4},
+    {"n":157,"q":"Wat zie je op een wereldkaart behalve de werelddelen?","a":"De oceanen","w":["Alleen de autowegen","Alleen de provincies","De routeborden"],"i":"wereldkaart","e":"Op een wereldkaart zie je alle werelddelen en oceanen.","l":4},
+    {"n":158,"q":"Waarom is het in Beijing een ander uur dan in Amsterdam?","a":"Er is een tijdsverschil","w":["Beijing is een buurland","Beijing betaalt met de euro","De navigator staat anders"],"i":"tijdsverschil","e":"Niet overal in de wereld is het even laat. Er is een tijdsverschil tussen Nederland en China.","l":4},
+    {"n":159,"q":"Nederland en China hebben een andere muntsoort. Wat betekent dat?","a":"Ze betalen met verschillend geld","w":["Ze betalen allebei met dezelfde munt","Ze betalen niet met geld","Ze betalen met een paspoort"],"i":"munten","e":"Een muntsoort is het soort geld waarmee je in een land betaalt. Nederland heeft de euro en China de yuan.","l":4},
+    {"n":160,"q":"Je hebt een euro en een dollar. Wat zijn dat allebei?","a":"Muntsoorten","w":["Werelddelen","Kaarten","Attracties"],"i":"munten","e":"In de begrippenlijst staan de euro en de dollar als voorbeelden van een muntsoort.","l":4},
+    {"n":161,"q":"Wat doen vliegtuigen op de luchthaven?","a":"Ze landen en vertrekken","w":["Ze geven paspoorten uit","Ze wijzen de weg aan auto's","Ze zijn een buurland"],"i":"luchthaven","e":"Vliegtuigen landen en vertrekken vanaf de luchthaven.","l":4},
+    {"n":162,"q":"Welk woord hoort bij alle vliegtuigen in de lucht?","a":"Luchtverkeer","w":["Bestemming","Muntsoort","Tijdsverschil"],"i":"luchtverkeer","e":"Alle vliegtuigen in de lucht noem je het luchtverkeer.","l":4},
+    {"n":163,"q":"Hoeveel luchthavens heeft Nederland, en welke is de grootste?","a":"Vijf, en Schiphol is de grootste","w":["Twee, en Schiphol is de kleinste","Tien, en Eindhoven is de grootste","Eén, en dat is Schiphol"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens. Schiphol is de grootste.","l":4},
+    {"n":164,"q":"Welk apparaat vertelt je hoe je moet rijden naar je bestemming?","a":"De navigator","w":["Het routebord","De wegenkaart","Het paspoort"],"i":"navigator","e":"Een navigator is een apparaat dat je vertelt hoe je moet rijden naar je bestemming.","l":4},
+    {"n":165,"q":"Wat weet een navigator precies?","a":"Waar je bent","w":["Hoeveel geld je hebt","Hoe laat het in Beijing is","Welke muntsoort je gebruikt"],"i":"navigator","e":"Een navigator weet precies waar je bent. Als je je bestemming intypt, vertelt een stem hoe je moet rijden.","l":4},
+    {"n":166,"q":"Wat staat er op een landkaart naast de plaatsen?","a":"Rivieren en provincies","w":["Alle werelddelen","Routeborden","Muntsoorten"],"i":"landkaart","e":"Op een landkaart staan de plaatsen, rivieren en provincies van een land.","l":4},
+    {"n":167,"q":"Je wilt van Amsterdam naar Arnhem rijden. Wat zie je op de wegenkaart?","a":"Welke wegen je kunt nemen","w":["Welke muntsoort je nodig hebt","Hoe laat het in Arnhem is","Of je een paspoort nodig hebt"],"i":"wegenkaart","e":"Op een wegenkaart zijn de wegen duidelijk aangegeven.","l":4},
+    {"n":168,"q":"Koen reist van Nederland naar België. In welke windrichting reist hij?","a":"Zuid","w":["Noord","Oost","West"],"i":"buurlanden","e":"In het zuiden grenst Nederland aan België, dus Koen reist naar het zuiden.","l":4},
+    {"n":169,"q":"Welk van deze landen is een buurland van Nederland, ook al zit er een grote zee tussen?","a":"Het Verenigd Koninkrijk","w":["Frankrijk","Spanje","China"],"i":"buurlanden","e":"Het Verenigd Koninkrijk is ook een buurland, ook al zit er een grote zee tussen.","l":4},
+    {"n":170,"q":"Waarom zijn mensen in vakantielanden trots op hun land?","a":"Vanwege de mooie dingen in hun land","w":["Omdat ze geen toeristen willen","Omdat ze veel luchthavens hebben","Omdat ze met de euro betalen"],"i":"toerist","e":"De mensen in vakantielanden zijn trots op de mooie dingen in hun land.","l":4},
+    {"n":171,"q":"In welke attractie ga je dieren bekijken?","a":"In een dierentuin","w":["In een museum","Bij een routebord","Op een luchthaven"],"i":"dierentuin","e":"Een dierentuin is een attractie.","l":4},
+    {"n":172,"q":"Welke van deze is GEEN attractie?","a":"Een navigator","w":["Een pretpark","Een dierentuin","Een museum"],"i":"attractie","e":"Een pretpark, een dierentuin en een museum zijn attracties. Een navigator is een apparaat dat je de weg vertelt.","l":4},
+    {"n":173,"q":"Koen reist naar Italië. Wat is Italië voor hem?","a":"Zijn bestemming","w":["Zijn muntsoort","Zijn werelddeel","Zijn routebord"],"i":"bestemming","e":"Je bestemming is het doel van je reis, de plek waar je naartoe gaat.","l":4},
+    {"n":174,"q":"Wat heb je nodig om in een ander land te kunnen betalen?","a":"Geld in de muntsoort van dat land","w":["Een wegenkaart","Een landkaart van Nederland","Een tijdsverschil"],"i":"munten","e":"Een muntsoort is het soort geld waarmee je in een land betaalt.","l":4},
+    {"n":175,"q":"Welk rijtje bestaat alleen uit werelddelen?","a":"Afrika, Azië en Antarctica","w":["Afrika, China en Antarctica","Europa, Italië en Azië","Duitsland, Afrika en Azië"],"i":"werelddelen","e":"Afrika, Azië en Antarctica zijn werelddelen. China, Italië en Duitsland zijn landen.","l":4},
+    {"n":176,"q":"Welke volgorde van een vliegvakantie klopt?","a":"Bestemming kiezen, paspoort meenemen, naar de luchthaven, vliegen","w":["Vliegen, paspoort meenemen, bestemming kiezen, naar de luchthaven","Naar de luchthaven, bestemming kiezen, vliegen, paspoort meenemen","Paspoort meenemen, vliegen, naar de luchthaven, bestemming kiezen"],"i":"luchthaven","e":"Eerst kies je een bestemming, je neemt je paspoort mee, je gaat naar de luchthaven en dan vlieg je.","l":4},
+    {"n":177,"q":"Welk rijtje klopt: Nederland is een ..., Europa is een ... en Schiphol is een ...","a":"land, werelddeel, luchthaven","w":["werelddeel, land, luchthaven","luchthaven, werelddeel, land","land, luchthaven, werelddeel"],"i":"europa","e":"Nederland is een land, Europa een werelddeel en Schiphol een luchthaven.","l":4},
+    {"n":178,"q":"Met welke buurlanden heeft Nederland een grens over land?","a":"België en Duitsland","w":["België en het Verenigd Koninkrijk","Duitsland en het Verenigd Koninkrijk","Alleen België"],"i":"buurlanden","e":"Het Verenigd Koninkrijk ligt over de zee.","l":4},
+    {"n":179,"q":"Wat betekent de bestemming van een trein?","a":"De plek waar de trein naartoe rijdt","w":["De plek waar de trein vandaan komt","De prijs van het ticket","De snelheid van de trein"],"i":"bestemming","e":"Je bestemming is de plek waar je naartoe gaat.","l":4},
+    {"n":180,"q":"Wat is het buitenland voor een Nederlander?","a":"Alle landen buiten Nederland","w":["Alleen de buurlanden","Alleen Europa","Alleen landen met een luchthaven"],"i":"buitenland","e":"Het buitenland zijn alle landen buiten je eigen land.","l":4},
+    {"n":181,"q":"Wat is groter: een werelddeel of een land?","a":"Een werelddeel","w":["Een land","Ze zijn even groot"],"i":"werelddelen","e":"Een werelddeel bestaat uit meerdere landen.","l":4},
+    {"n":182,"q":"Wat is groter: Europa of Nederland?","a":"Europa","w":["Nederland","Ze zijn even groot"],"i":"europa","e":"Nederland is een van de vijftig landen in Europa.","l":4},
+    {"n":183,"q":"Je wilt weten welke rivieren en provincies er in een land liggen. Welke kaart pak je?","a":"Een landkaart","w":["Een wegenkaart","Een routebord","Een navigator"],"i":"landkaart","e":"Op een landkaart staan de plaatsen, rivieren en provincies van een land.","l":4},
+    {"n":184,"q":"Koen reist van Duitsland naar Nederland. In welke windrichting reist hij?","a":"West","w":["Oost","Noord","Zuid"],"i":"buurlanden","e":"Duitsland ligt in het oosten van Nederland, dus de reis naar Nederland gaat naar het westen.","l":4},
+    {"n":185,"q":"Het is 8 uur in de ochtend in Amsterdam. Hoe laat is het dan in Beijing volgens het voorbeeld?","a":"2 uur in de middag","w":["8 uur in de avond","2 uur in de ochtend","6 uur in de ochtend"],"i":"tijdsverschil","e":"In Beijing is het 6 uur later.","l":4},
+    {"n":186,"q":"Het is 9 uur in de avond in Beijing. Hoe laat is het dan in Amsterdam volgens het voorbeeld?","a":"3 uur in de middag","w":["3 uur in de ochtend","9 uur in de ochtend","7 uur in de avond"],"i":"tijdsverschil","e":"In Amsterdam is het 6 uur eerder.","l":4},
+    {"n":187,"q":"Welke zin over Schiphol klopt het best?","a":"Schiphol is de grootste van de vijf luchthavens van Nederland","w":["Schiphol is de enige luchthaven van Nederland","Schiphol is een buurland","Schiphol is een werelddeel"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens en Schiphol is de grootste.","l":4},
+    {"n":188,"q":"Een Italiaanse toerist komt naar Nederland. Wat is Nederland voor hem?","a":"Het buitenland","w":["Zijn eigen land","Zijn werelddeel","Zijn muntsoort"],"i":"toerist","e":"Het buitenland zijn alle landen buiten je eigen land.","l":4},
+    {"n":189,"q":"Waar of niet waar: op een luchthaven landen en vertrekken vliegtuigen.","a":"Waar","w":["Niet waar"],"i":"luchthaven","e":"Vliegtuigen landen en vertrekken vanaf de luchthaven.","l":4},
+    {"n":190,"q":"Waar of niet waar: een navigator is een bord langs de weg.","a":"Niet waar","w":["Waar"],"i":"navigator","e":"Een navigator is een apparaat. Een routebord is een bord langs de weg.","l":4},
+    {"n":191,"q":"Waar of niet waar: Nederland heeft meer dan vijf luchthavens.","a":"Niet waar","w":["Waar"],"i":"luchthaven","e":"Nederland heeft vijf luchthavens. Schiphol is de grootste.","l":4},
+    {"n":192,"q":"Waar of niet waar: in China betalen ze met de euro.","a":"Niet waar","w":["Waar"],"i":"munten","e":"Chinezen hebben een andere muntsoort: de yuan.","l":4},
+    {"n":193,"q":"Waar of niet waar: Afrika is een werelddeel.","a":"Waar","w":["Niet waar"],"i":"werelddelen","e":"Afrika is een van de werelddelen.","l":4},
+    {"n":194,"q":"Waar of niet waar: als het in Amsterdam 10 uur in de ochtend is, is het in Beijing 6 uur later.","a":"Waar","w":["Niet waar"],"i":"tijdsverschil","e":"In Beijing is het dan 4 uur in de middag. Dat is 6 uur later.","l":4},
+    {"n":195,"q":"Waar of niet waar: een buurland is een land dat grenst aan het land waarin je woont.","a":"Waar","w":["Niet waar"],"i":"buurlanden","e":"Dat is een buurland.","l":4},
+    {"n":196,"q":"Waar of niet waar: op een landkaart staan alleen wegen.","a":"Niet waar","w":["Waar"],"i":"landkaart","e":"Op een landkaart staan ook de plaatsen, rivieren, meren en provincies van een land.","l":4},
+    {"n":197,"q":"Waar of niet waar: Nederland heeft vier buurlanden.","a":"Niet waar","w":["Waar"],"i":"buurlanden","e":"Nederland heeft drie buurlanden.","l":4},
+    {"n":198,"q":"Waar of niet waar: China ligt in het werelddeel Azië.","a":"Waar","w":["Niet waar"],"i":"werelddelen","e":"China hoort bij het werelddeel Azië.","l":4},
+    {"n":199,"q":"Waar of niet waar: als je naar het westen reist, is het daar later dan in Nederland.","a":"Niet waar","w":["Waar"],"i":"tijdsverschil","e":"In het oosten is het later, dus in het westen is het juist eerder.","l":4},
+    {"n":200,"q":"Waar of niet waar: het Verenigd Koninkrijk is een werelddeel.","a":"Niet waar","w":["Waar"],"i":"buurlanden","e":"Het Verenigd Koninkrijk is een land, een buurland van Nederland.","l":4}
+  ],
+  "mascot":{"name":"Koen","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} bladert door zijn reisgids...","{mascot} zoekt de route naar het antwoord!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} vliegt van blijdschap!","Goede reis! {mascot} zwaait met zijn paspoort.","Dat is een volle punt, zegt {mascot}!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} is zijn bagage kwijt!","Hoi! {mascot} nam de verkeerde afslag.","Bijna! Op naar de volgende bestemming!"]},"endTitles":["Wereldreiziger! Wat een topscore!","Reisexpert! Super gedaan!","Goede reis gehad, toerist!","Goed geprobeerd! Oefenen brengt je overal!"],"confetti":["✈️","⭐","🌴","🎉","✨","🎊","🌟"],"modeSizes":[10,20,50,"all"],"levelNames":["Makkelijk","Gewoon","Pittig","Expert"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

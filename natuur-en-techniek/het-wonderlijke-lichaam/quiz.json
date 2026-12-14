@@ -1,0 +1,37 @@
+{
+  "title": "Het wonderlijke lichaam-Quiz",
+  "fullName": "Natuur en techniek thema 5.3: Het wonderlijke lichaam",
+  "pageTitle": "Het wonderlijke lichaam-Quiz met Harrie",
+  "subject": "Natuur en techniek",
+  "theme": "Thema 5.3: Het wonderlijke lichaam",
+  "description": "Een quiz met 200 vragen in vier niveaus over het lichaam voor groep 5: organen, vitale organen, zintuigen, hersenen, voedingsstoffen en de spijsvertering.",
+  "intro": "Klop klop! Harrie het hart test je met {count} vragen in vier niveaus over organen, vitale organen, zintuigen, hersenen, voedingsstoffen en de spijsvertering.",
+  "source": "Gebaseerd op Natuur en techniek, groep 5, thema 5.3: Het wonderlijke lichaam.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "❤️",
+  "skyline": "🫀🫁🧠👀👂👃👅🖐️🍎🏃",
+  "confetti": ["❤️", "⭐", "💪", "🎉", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Harrie",
+    "description": "een vrolijk rood hartje met armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Lichaamskampioen! Wat een topscore!",
+    "Lichaamsexpert! Super gedaan!",
+    "Goed gedaan, gezonde geest!",
+    "Goed geprobeerd! Oefenen maakt je hersenen sterker!"
+  ],
+  "phrases": {
+    "think": ["{mascot} klopt even snel van spanning...", "{mascot} pompt het antwoord naar boven!"],
+    "right": ["{mascot} klopt van blijdschap!", "Tok tok tok! Het hart van {mascot} danst.", "Wat een topslag!"],
+    "wrong": ["Oeps! {mascot} sloeg een slag over!", "Au! Het hartje van {mascot} bonst.", "Bijna! Op naar de volgende hartslag!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

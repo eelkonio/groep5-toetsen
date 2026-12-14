@@ -1,0 +1,37 @@
+{
+  "title": "Grieken en Romeinen-Quiz",
+  "fullName": "Geschiedenis thema 5.2: Grieken en Romeinen",
+  "pageTitle": "Grieken en Romeinen-Quiz met Rufus",
+  "subject": "Geschiedenis",
+  "theme": "Thema 5.2: Grieken en Romeinen",
+  "description": "Een quiz met 200 vragen in vier niveaus over de Romeinen voor groep 5: het Romeinse rijk, de limes, handel, bouwwerken, eten en spelen en de goden.",
+  "intro": "Ave! Rufus de Romeinse soldaat test je met {count} vragen in vier niveaus over het Romeinse rijk, de limes, handel, bouwwerken, eten en spelen en de goden.",
+  "source": "Gebaseerd op Geschiedenis, groep 5, thema 5.2: Grieken en Romeinen.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "🏛️",
+  "skyline": "🏛️⚔️🛡️🏺🍇🏟️🛁🐓🏺🏛️",
+  "confetti": ["🏛️", "⭐", "🏺", "🎉", "✨", "🛡️", "🌟"],
+  "mascot": {
+    "name": "Rufus",
+    "description": "een vrolijke Romeinse soldaat met een glanzende helm en een rode mantel",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Keizer van de quiz! Wat een topscore!",
+    "Legioensoldaat! Super gedaan!",
+    "Goed gemarcheerd, Romein!",
+    "Goed geprobeerd! Alle wegen leiden naar oefenen!"
+  ],
+  "phrases": {
+    "think": ["{mascot} zet zijn helm recht en denkt na...", "{mascot} marcheert door de vraag!"],
+    "right": ["{mascot} slaat triomfantelijk op zijn schild!", "Ave! {mascot} juicht voor jou.", "Veni, vidi, gewonnen!"],
+    "wrong": ["Oeps! {mascot} struikelde over zijn mantel!", "Plof! {mascot} liet zijn schild vallen.", "Bijna! Op naar de volgende veldslag!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stad, Dorp en Platteland-Quiz met Bas</title>
+<meta name="description" content="Een quiz met 200 vragen over stad, dorp en platteland voor groep 5: luchtfoto&#39;s, vervoer, kaart, klimaat, grondsoorten en de windroos.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🎈</span> Stad, Dorp en Platteland-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Bas, een vrolijke luchtballon met rode, gele en turquoise strepen"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Bas!</h2>
+      <p>Ga mee met Bas de luchtballon! Test jezelf met <strong id="total-questions">200</strong> verschillende vragen over stad, dorp en platteland, luchtfoto&#39;s, vervoer, de kaart, het klimaat, grondsoorten en de windroos.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Bas denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Bas viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🏙️🏘️🌳🚆🐄🌾🚢🌳🏡🏙️</div>
+<footer>Gebaseerd op Wereldzaken, groep 5, thema 2: Stad, dorp en platteland.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Waar of niet waar: in een dorp wonen minder mensen dan in een stad.","a":"Waar","w":["Niet waar"],"i":"dorp","e":"In een dorp wonen minder mensen dan in een stad."},
+    {"n":2,"q":"Waar wonen meer mensen: in een stad of in een dorp?","a":"In een stad","w":["In een dorp","Overal precies evenveel"],"i":"stad","e":"In een stad wonen meer mensen dan in een dorp."},
+    {"n":3,"q":"Wat is een dorp?","a":"Een plek waar mensen wonen, met minder mensen dan in een stad","w":["Een plek waar bijna niemand woont en heel veel ruimte is","Een weg in de lucht voor vliegtuigen","Een foto die een satelliet maakt"],"i":"dorp","e":"Een dorp is een plek waar mensen wonen. Er wonen minder mensen dan in een stad."},
+    {"n":4,"q":"Wat is het platteland?","a":"Een plek waar weinig mensen wonen en veel ruimte is","w":["Een plek waar heel veel mensen wonen","Een ronde schijf met alle windrichtingen","Een foto vanuit een helikopter"],"i":"platteland","e":"Op het platteland wonen weinig mensen en is veel ruimte."},
+    {"n":5,"q":"Waar is het vaak erg druk?","a":"In een stad","w":["Op het platteland","Midden in een weiland vol schapen"],"i":"","e":"In de stad is het soms erg druk. Op het platteland is het vaak rustiger."},
+    {"n":6,"q":"Waar is het vaak lekker rustig?","a":"Op het platteland","w":["In een drukke stad","Op een volle stadsstraat"],"i":"","e":"Op het platteland is het vaak rustiger dan in de stad."},
+    {"n":7,"q":"Waar of niet waar: op het platteland is meer ruimte dan in een stad.","a":"Waar","w":["Niet waar"],"i":"platteland","e":"Op het platteland is meer ruimte."},
+    {"n":8,"q":"Waar of niet waar: in een dorp zijn meer winkels dan in een stad.","a":"Niet waar","w":["Waar"],"i":"","e":"In een dorp zijn minder winkels dan in een stad."},
+    {"n":9,"q":"Waar of niet waar: in een dorp is minder verkeer dan in een stad.","a":"Waar","w":["Niet waar"],"i":"","e":"In een dorp is minder verkeer dan in een stad."},
+    {"n":10,"q":"Waar of niet waar: in een stad is het soms erg druk.","a":"Waar","w":["Niet waar"],"i":"stad","e":"In een stad is het soms erg druk."},
+    {"n":11,"q":"Op het platteland zie je veel weilanden en ...","a":"bossen","w":["wolkenkrabbers","metrostations","winkelstraten"],"i":"platteland","e":"Op het platteland zijn veel weilanden of bossen."},
+    {"n":12,"q":"Wat hebben de huizen op het platteland vaak?","a":"Een grote tuin","w":["Bijna nooit een tuin","Een dak van pindakaas"],"i":"","e":"De huizen op het platteland hebben vaak een grote tuin."},
+    {"n":13,"q":"Waar zijn minder winkels: in een dorp of in een stad?","a":"In een dorp","w":["In een stad","Overal even veel"],"i":"dorp","e":"In een dorp zijn minder winkels dan in een stad."},
+    {"n":14,"q":"Wat voor plek zie je hier, vol hoge gebouwen en auto's?","a":"Een stad","w":["Het platteland","Een dorp"],"i":"stad","e":"Hoge gebouwen, veel mensen en veel verkeer: dat is een stad."},
+    {"n":15,"q":"Wat voor plek zie je hier, met weilanden, koeien en schapen?","a":"Het platteland","w":["Een stad","Een drukke luchthaven"],"i":"platteland","e":"Weilanden en veel ruimte: dat is het platteland."},
+    {"n":16,"q":"Welke plek zie je hier, met kleine huizen en weinig verkeer?","a":"Een dorp","w":["Een stad","Een ruimtestation"],"i":"dorp","e":"In een dorp is weinig verkeer en wonen minder mensen dan in een stad."},
+    {"n":17,"q":"Welke plek past bij: weinig mensen, veel weilanden en huizen met een grote tuin?","a":"Het platteland","w":["Een stad","Een drukke winkelstraat"],"i":"","e":"Dat zijn de kenmerken van het platteland."},
+    {"n":18,"q":"Welke plek past bij: veel mensen, veel winkels en veel verkeer?","a":"Een stad","w":["Het platteland","Een dorp"],"i":"","e":"In een stad zijn de meeste mensen, winkels en verkeer."},
+    {"n":19,"q":"Welke plek past bij: minder mensen, minder winkels en minder verkeer dan in een stad?","a":"Een dorp","w":["Een stad","Een windroos"],"i":"","e":"Dat past bij een dorp."},
+    {"n":20,"q":"Waar of niet waar: op het platteland wonen veel mensen vlak naast elkaar.","a":"Niet waar","w":["Waar"],"i":"","e":"Op het platteland wonen weinig mensen en is veel ruimte."},
+    {"n":21,"q":"Waar of niet waar: op het platteland zie je veel weilanden of bossen.","a":"Waar","w":["Niet waar"],"i":"platteland","e":"Op het platteland zijn veel weilanden of bossen."},
+    {"n":22,"q":"Waar of niet waar: de huizen op het platteland hebben vaak een grote tuin.","a":"Waar","w":["Niet waar"],"i":"","e":"Er is veel ruimte, dus de tuinen zijn vaak groot."},
+    {"n":23,"q":"Waar of niet waar: in een stad is minder verkeer dan in een dorp.","a":"Niet waar","w":["Waar"],"i":"","e":"Het is andersom: in een dorp is minder verkeer dan in een stad."},
+    {"n":24,"q":"Waar of niet waar: een dorp is een plek waar mensen wonen.","a":"Waar","w":["Niet waar"],"i":"dorp","e":"Een dorp is een plek waar mensen wonen."},
+    {"n":25,"q":"Thema 2 heet: Stad, dorp en ...","a":"platteland","w":["wijk","windroos","luchtweg"],"i":"","e":"Thema 2 heet Stad, dorp en platteland."},
+    {"n":26,"q":"Waar is meer ruimte: in de stad of op het platteland?","a":"Op het platteland","w":["In de stad","Overal even veel"],"i":"","e":"Op het platteland is meer ruimte."},
+    {"n":27,"q":"Bas houdt van rust en ruimte. Waar vindt hij dat het vaakst?","a":"Op het platteland","w":["In een stad","Tussen de wolkenkrabbers"],"i":"mascot-blij","e":"Op het platteland is het rustig en is veel ruimte."},
+    {"n":28,"q":"Bas heeft zin in heel veel winkels. Waar zijn er meestal de meeste?","a":"In een stad","w":["In een dorp","Op het platteland"],"i":"mascot-blij","e":"In een stad zijn meer winkels dan in een dorp."},
+    {"n":29,"q":"Op het platteland wonen ... mensen.","a":"weinig","w":["heel veel","miljoenen","precies zoveel als in de stad"],"i":"platteland","e":"Op het platteland wonen weinig mensen."},
+    {"n":30,"q":"Waar of niet waar: in een stad is vaak meer verkeer dan in een dorp.","a":"Waar","w":["Niet waar"],"i":"stad","e":"In een stad is meer verkeer dan in een dorp."},
+    {"n":31,"q":"Wat is bereikbaarheid?","a":"Het gemak waarmee je ergens kunt komen","w":["De tijd die je onderweg bent","Hoe een gebied eruitziet","Het weer over een lange tijd"],"i":"","e":"De bereikbaarheid van een plaats is het gemak waarmee je ergens kunt komen."},
+    {"n":32,"q":"Hoe heet het gemak waarmee je ergens kunt komen?","a":"bereikbaarheid","w":["reistijd","landschap","schaal"],"i":"","e":"Dat gemak heet de bereikbaarheid van een plaats."},
+    {"n":33,"q":"Waar of niet waar: bereikbaarheid is het gemak waarmee je ergens kunt komen.","a":"Waar","w":["Niet waar"],"i":"","e":"Een plaats met een goede bereikbaarheid is makkelijk te bereiken."},
+    {"n":34,"q":"Welke plaats is beter bereikbaar?","a":"Een stad","w":["Een dorp","Ze zijn precies even goed bereikbaar"],"i":"stad","e":"De bereikbaarheid van een stad is beter dan die van een dorp."},
+    {"n":35,"q":"Waarom is een stad beter bereikbaar dan een dorp?","a":"Er zijn meer vormen van vervoer","w":["Er wonen minder mensen","Er is meer ruimte","De tuinen zijn groter"],"i":"","e":"In een stad zijn meer vormen van vervoer, dus kom je er makkelijker."},
+    {"n":36,"q":"Waar of niet waar: de bereikbaarheid van een dorp is groter dan die van een stad.","a":"Niet waar","w":["Waar"],"i":"","e":"De bereikbaarheid van een dorp is minder groot dan die van een stad."},
+    {"n":37,"q":"Waar of niet waar: in een stad zijn meer vormen van vervoer dan in een dorp.","a":"Waar","w":["Niet waar"],"i":"","e":"In een stad zijn meer vormen van vervoer."},
+    {"n":38,"q":"Wat is ruimte?","a":"De plek tussen dingen","w":["Een foto vanuit een satelliet","Een weg in het water","Het weer over een lange tijd"],"i":"","e":"Ruimte is de plek tussen dingen."},
+    {"n":39,"q":"Waarom is er op het platteland meer ruimte dan in een stad?","a":"Er staan minder huizen","w":["Er staan meer huizen","Er zijn meer winkels","Er rijden meer auto's"],"i":"platteland","e":"Op het platteland staan minder huizen, dus is er meer ruimte."},
+    {"n":40,"q":"Waar of niet waar: op het platteland staan minder huizen dan in een stad.","a":"Waar","w":["Niet waar"],"i":"","e":"Daarom is er op het platteland meer ruimte."},
+    {"n":41,"q":"Waar of niet waar: ruimte is de plek tussen dingen.","a":"Waar","w":["Niet waar"],"i":"","e":"Ruimte is de plek tussen dingen."},
+    {"n":42,"q":"Waar zijn de meeste vormen van vervoer?","a":"In een stad","w":["In een dorp","Midden in een weiland"],"i":"stad","e":"In een stad zijn de meeste vormen van vervoer."},
+    {"n":43,"q":"In een stad zijn veel vormen van vervoer. Daardoor is de ... groter.","a":"bereikbaarheid","w":["schaal","windroos","grondsoort"],"i":"","e":"Door de vele vormen van vervoer is een stad goed bereikbaar."},
+    {"n":44,"q":"Welk woord past bij: de plek tussen dingen?","a":"ruimte","w":["schaal","klimaat","windroos"],"i":"","e":"Ruimte is de plek tussen dingen."},
+    {"n":45,"q":"Op het platteland is meer ... dan in de stad.","a":"ruimte","w":["verkeer","drukte","vervoer"],"i":"platteland","e":"Op het platteland is meer ruimte dan in de stad."},
+    {"n":46,"q":"Wat is een luchtfoto?","a":"Een foto vanuit een vliegtuig, helikopter of luchtballon","w":["Een foto die een satelliet maakt","Een foto die onder water wordt gemaakt","Een tekening van de wind"],"i":"luchtfoto","e":"Een luchtfoto maak je vanuit een vliegtuig, helikopter of luchtballon."},
+    {"n":47,"q":"Waarmee kun je een luchtfoto maken?","a":"Met een helikopter","w":["Met een vrachtschip","Met een tram","Met een goederentrein"],"i":"helikopter","e":"Een luchtfoto maak je vanuit de lucht, bijvoorbeeld vanuit een helikopter."},
+    {"n":48,"q":"Bas hangt in zijn luchtballon. Wat kan hij maken?","a":"Een luchtfoto","w":["Een windroos","Een goederentrein"],"i":"mascot-blij","e":"Vanuit een luchtballon kun je een luchtfoto maken."},
+    {"n":49,"q":"Wat is een satellietfoto?","a":"Een foto die een satelliet maakt","w":["Een foto die in een tram wordt gemaakt","Een foto van het weer","Een foto van een windroos"],"i":"satelliet","e":"Een satellietfoto maak je met een satelliet."},
+    {"n":50,"q":"Waar zweeft een satelliet?","a":"In een baan rond de aarde","w":["Boven een weiland","In een rivier"],"i":"satelliet","e":"Een satelliet zweeft in een baan rond de aarde."},
+    {"n":51,"q":"Welke foto maak je van heel Nederland of de hele wereld?","a":"Een satellietfoto","w":["Een luchtfoto uit een helikopter","Een foto in de metro"],"i":"wereld","e":"Voor een foto van heel Nederland of de hele wereld moet je nog hoger vliegen. Dat doet een satelliet."},
+    {"n":52,"q":"Wat vliegt hoger: een helikopter of een satelliet?","a":"Een satelliet","w":["Een helikopter","Ze vliegen even hoog"],"i":"","e":"Voor een foto van de hele wereld moet je nog hoger vliegen: met een satelliet."},
+    {"n":53,"q":"Waar of niet waar: je kunt een luchtfoto maken vanuit een luchtballon.","a":"Waar","w":["Niet waar"],"i":"mascot-blij","e":"Een luchtfoto maak je vanuit een vliegtuig, helikopter of luchtballon."},
+    {"n":54,"q":"Waar of niet waar: een satellietfoto maak je met een helikopter.","a":"Niet waar","w":["Waar"],"i":"","e":"Een satellietfoto maak je met een satelliet."},
+    {"n":55,"q":"Waar of niet waar: een satelliet zweeft in een baan rond de aarde.","a":"Waar","w":["Niet waar"],"i":"satelliet","e":"Een satelliet zweeft in een baan rond de aarde."},
+    {"n":56,"q":"Waar of niet waar: voor een foto van de hele wereld moet je hoger vliegen dan met een helikopter.","a":"Waar","w":["Niet waar"],"i":"wereld","e":"Daarvoor gebruik je een satelliet."},
+    {"n":57,"q":"Op een luchtfoto van het platteland zie je goed dat er veel ... is.","a":"ruimte","w":["verkeer","vervoer","drukte"],"i":"luchtfoto","e":"Op het platteland is veel ruimte. Dat zie je goed op een luchtfoto."},
+    {"n":58,"q":"Wat zie je goed op een luchtfoto van het platteland?","a":"Weilanden of bossen en grote tuinen","w":["Alleen maar hoge flats","Heel veel verkeer","Veel winkels op één plek"],"i":"luchtfoto","e":"Op het platteland zijn weilanden of bossen en de huizen hebben vaak een grote tuin."},
+    {"n":59,"q":"Wat maak je eerst als je een kaart wilt maken?","a":"Een luchtfoto","w":["Een windroos","Een schaal","Een reistijd"],"i":"kaart","e":"Als je een kaart wilt maken, maak je eerst een luchtfoto."},
+    {"n":60,"q":"Waar of niet waar: als je een kaart wilt maken, maak je eerst een luchtfoto.","a":"Waar","w":["Niet waar"],"i":"kaart","e":"Eerst een luchtfoto, daarna de kaart."},
+    {"n":61,"q":"Een foto vanuit een helikopter heet een ...","a":"luchtfoto","w":["satellietfoto","windroos","reistijd"],"i":"helikopter","e":"Een foto uit een helikopter, vliegtuig of luchtballon is een luchtfoto."},
+    {"n":62,"q":"Een foto die een satelliet maakt heet een ...","a":"satellietfoto","w":["luchtfoto","windrichting","schaal"],"i":"satelliet","e":"Een foto van een satelliet is een satellietfoto."},
+    {"n":63,"q":"Dit plaatje is van bovenaf bekeken. Hoe heet zo'n foto?","a":"Een luchtfoto","w":["Een windroos","Een reistijd"],"i":"luchtfoto","e":"Een foto van bovenaf, gemaakt in de lucht, heet een luchtfoto."},
+    {"n":64,"q":"Wat zweeft in de ruimte rond de aarde en maakt foto's van de hele wereld?","a":"Een satelliet","w":["Een helikopter","Een luchtballon","Een vrachtschip"],"i":"satelliet","e":"Een satelliet maakt satellietfoto's."},
+    {"n":65,"q":"Welk voertuig zie je hier? Hiermee kun je een luchtfoto maken.","a":"Een helikopter","w":["Een tram","Een vrachtauto","Een goederentrein"],"i":"helikopter","e":"Een luchtfoto maak je bijvoorbeeld vanuit een helikopter."},
+    {"n":66,"q":"Wat is personenvervoer?","a":"Mensen van de ene plaats naar de andere brengen","w":["Spullen van de ene plaats naar de andere brengen","Foto's maken vanuit de lucht","De richting van de wind aangeven"],"i":"trein","e":"Personenvervoer brengt personen (mensen) van de ene plek naar de andere."},
+    {"n":67,"q":"Wat is goederenvervoer?","a":"Spullen van de ene plek naar de andere brengen","w":["Mensen van de ene plek naar de andere brengen","Een foto maken met een satelliet","De tijd die je onderweg bent"],"i":"goederentrein","e":"Goederenvervoer brengt goederen (spullen) van de ene plek naar de andere."},
+    {"n":68,"q":"Hoe heet het als je mensen van de ene plaats naar de andere brengt?","a":"personenvervoer","w":["goederenvervoer","bereikbaarheid","reistijd"],"i":"","e":"Mensen vervoeren heet personenvervoer."},
+    {"n":69,"q":"Hoe heet het als je spullen van de ene plaats naar de andere brengt?","a":"goederenvervoer","w":["personenvervoer","reistijd","windrichting"],"i":"","e":"Spullen vervoeren heet goederenvervoer."},
+    {"n":70,"q":"Welk vervoer is personenvervoer?","a":"De trein","w":["De goederentrein","De vrachtauto","Het vrachtschip"],"i":"trein","e":"Een trein brengt mensen van de ene plek naar de andere."},
+    {"n":71,"q":"Welk vervoer is goederenvervoer?","a":"De goederentrein","w":["De tram","De metro","Het vliegtuig"],"i":"goederentrein","e":"Een goederentrein vervoert spullen, geen mensen."},
+    {"n":72,"q":"Wat vervoert een vrachtauto?","a":"Goederen","w":["Personen","Windrichtingen"],"i":"vrachtauto","e":"Een vrachtauto vervoert goederen, dus spullen."},
+    {"n":73,"q":"Op welke weg rijdt een vrachtauto?","a":"Over de weg","w":["Over het spoor","Over een waterweg","Door de lucht"],"i":"vrachtauto","e":"Een vrachtauto rijdt over de weg."},
+    {"n":74,"q":"Waarover rijdt een goederentrein?","a":"Over het spoor","w":["Over de weg","Over het water","Door de lucht"],"i":"goederentrein","e":"Een goederentrein rijdt over het spoor."},
+    {"n":75,"q":"Waar vaart een vrachtschip?","a":"Over een waterweg","w":["Over het spoor","Over de weg","Door de lucht"],"i":"vrachtschip","e":"Een vrachtschip vaart over een waterweg."},
+    {"n":76,"q":"Een vrachtschip vervoert ...","a":"goederen","w":["personen","luchtfoto's"],"i":"vrachtschip","e":"Een vrachtschip is goederenvervoer."},
+    {"n":77,"q":"Waar of niet waar: een tram is personenvervoer.","a":"Waar","w":["Niet waar"],"i":"tram","e":"Een tram brengt mensen van de ene plek naar de andere."},
+    {"n":78,"q":"Waar of niet waar: de metro is goederenvervoer.","a":"Niet waar","w":["Waar"],"i":"","e":"De metro brengt mensen, dus het is personenvervoer."},
+    {"n":79,"q":"Waar of niet waar: een vliegtuig kan mensen vervoeren.","a":"Waar","w":["Niet waar"],"i":"vliegtuig","e":"Het vliegtuig is een vorm van personenvervoer."},
+    {"n":80,"q":"Waar of niet waar: een vrachtauto is personenvervoer.","a":"Niet waar","w":["Waar"],"i":"vrachtauto","e":"Een vrachtauto vervoert goederen. Dat is goederenvervoer."},
+    {"n":81,"q":"Waar of niet waar: een goederentrein vervoert spullen.","a":"Waar","w":["Niet waar"],"i":"goederentrein","e":"Een goederentrein is goederenvervoer."},
+    {"n":82,"q":"Waar of niet waar: een auto is een vorm van personenvervoer.","a":"Waar","w":["Niet waar"],"i":"","e":"Met de auto kun je mensen van de ene plek naar de andere brengen."},
+    {"n":83,"q":"Welk rijtje bestaat alleen uit personenvervoer?","a":"Auto, trein, tram en metro","w":["Auto, vrachtauto en goederentrein","Vrachtschip, goederentrein en vrachtauto","Tram, metro en vrachtschip"],"i":"","e":"Auto, trein, tram, metro en vliegtuig brengen mensen. Dat is personenvervoer."},
+    {"n":84,"q":"Welk rijtje bestaat alleen uit goederenvervoer?","a":"Goederentrein, vrachtauto en vrachtschip","w":["Trein, tram en metro","Auto, vliegtuig en tram","Metro, vrachtauto en vliegtuig"],"i":"","e":"Een goederentrein, vrachtauto en vrachtschip vervoeren allemaal spullen."},
+    {"n":85,"q":"Welk personenvervoer reist door de lucht?","a":"Het vliegtuig","w":["De vrachtauto","De goederentrein","Het vrachtschip"],"i":"vliegtuig","e":"Een vliegtuig brengt mensen door de lucht."},
+    {"n":86,"q":"Bas stuurt een doos met 100 ballonnen naar zijn oma. Welk vervoer is dat?","a":"Goederenvervoer","w":["Personenvervoer","Luchtfoto"],"i":"","e":"Een doos met ballonnen is een spul. Spullen vervoeren heet goederenvervoer."},
+    {"n":87,"q":"Oma reist met de metro naar het feest van Bas. Welk vervoer is dat?","a":"Personenvervoer","w":["Goederenvervoer","Waterweg"],"i":"","e":"Oma is een persoon, dus dit is personenvervoer."},
+    {"n":88,"q":"Een vrachtauto zit boordevol pannenkoeken. Wat voor vervoer is dit?","a":"Goederenvervoer","w":["Personenvervoer","Satellietvervoer"],"i":"vrachtauto","e":"Pannenkoeken zijn spullen, dus dit is goederenvervoer."},
+    {"n":89,"q":"Wat betekent het woord goederen?","a":"Spullen","w":["Mensen","Wegen","Foto's"],"i":"","e":"Goederen zijn spullen."},
+    {"n":90,"q":"Wat betekent het woord personen?","a":"Mensen","w":["Spullen","Boeien","Wolken"],"i":"","e":"Personen zijn mensen."},
+    {"n":91,"q":"Wat is een luchtweg?","a":"Een weg in de lucht waar vliegtuigen mogen vliegen","w":["Een weg in het water waar schepen mogen varen","Een weg waar vrachtauto's rijden","Een spoor voor treinen"],"i":"vliegtuig","e":"Een luchtweg is een weg in de lucht waar vliegtuigen mogen vliegen."},
+    {"n":92,"q":"Wat is een waterweg?","a":"Een weg in het water waar schepen mogen varen","w":["Een weg in de lucht","Een weg voor treinen","Een weg voor vrachtauto's"],"i":"boei","e":"Een waterweg is een weg in het water waar schepen mogen varen."},
+    {"n":93,"q":"Waar heb je waterwegen?","a":"Op zee, in rivieren en op meren","w":["Alleen in een badkuip","Alleen in de woestijn"],"i":"boei","e":"Waterwegen zijn er op zee, in rivieren en op meren."},
+    {"n":94,"q":"Tussen welke boeien moet je varen?","a":"Tussen de rode en de groene boei","w":["Tussen twee gele boeien","Tussen een blauwe en een roze boei"],"i":"boei","e":"Op een waterweg moet je tussen de rode en de groene boei varen."},
+    {"n":95,"q":"Waar of niet waar: een luchtweg is een weg in de lucht.","a":"Waar","w":["Niet waar"],"i":"vliegtuig","e":"Een luchtweg is een weg in de lucht."},
+    {"n":96,"q":"Waar of niet waar: een waterweg is een weg in het water waar schepen mogen varen.","a":"Waar","w":["Niet waar"],"i":"","e":"Op een waterweg varen schepen."},
+    {"n":97,"q":"Waar of niet waar: een rivier kan een waterweg zijn.","a":"Waar","w":["Niet waar"],"i":"boei","e":"Waterwegen heb je op zee, in rivieren en op meren."},
+    {"n":98,"q":"Waar of niet waar: op een luchtweg mogen vliegtuigen vliegen.","a":"Waar","w":["Niet waar"],"i":"","e":"Een luchtweg is een weg in de lucht waar vliegtuigen mogen vliegen."},
+    {"n":99,"q":"Welke weg is voor vliegtuigen?","a":"De luchtweg","w":["De waterweg","Het spoor"],"i":"","e":"Vliegtuigen vliegen over een luchtweg."},
+    {"n":100,"q":"Welke weg is voor schepen?","a":"De waterweg","w":["De luchtweg","Het spoor","De autoweg"],"i":"vrachtschip","e":"Schepen varen over een waterweg."},
+    {"n":101,"q":"Waar rijdt een trein over?","a":"Over het spoor","w":["Over een waterweg","Over een luchtweg"],"i":"trein","e":"Een trein rijdt over het spoor."},
+    {"n":102,"q":"Een vliegtuig vliegt over een ...","a":"luchtweg","w":["waterweg","spoor"],"i":"vliegtuig","e":"Een vliegtuig gebruikt een weg in de lucht: de luchtweg."},
+    {"n":103,"q":"Over de weg, over het spoor, over een waterweg en over een ...","a":"luchtweg","w":["windroos","satelliet"],"i":"","e":"Er zijn wegen over land, over water en in de lucht."},
+    {"n":104,"q":"Welke weg gebruikt een goederentrein?","a":"Het spoor","w":["De waterweg","De luchtweg"],"i":"goederentrein","e":"Een goederentrein rijdt over het spoor."},
+    {"n":105,"q":"Bas vliegt in zijn luchtballon door de lucht. Op welke weg zit hij?","a":"Op een luchtweg","w":["Op het spoor","Op een waterweg"],"i":"mascot-blij","e":"In de lucht heb je wegen. Dat zijn luchtwegen."},
+    {"n":106,"q":"Wat kun je zien op een kaart?","a":"Waar je naartoe gaat","w":["Wat je morgen eet","Hoe laat de trein vertrekt"],"i":"kaart","e":"Op een kaart kun je zien waar je naartoe gaat."},
+    {"n":107,"q":"Wat staat er bij een kaart?","a":"De schaal","w":["De luchtweg","De grondsoort","Het klimaat"],"i":"kaart","e":"Bij de kaart staat wat de schaal is."},
+    {"n":108,"q":"Wat is de schaal?","a":"De verhouding tussen de afstand op een kaart en in het echt","w":["De tijd die je onderweg bent","Het weer over een lange tijd","Een ronde schijf met windrichtingen"],"i":"kaart","e":"De schaal vertelt hoe de afstand op de kaart zich verhoudt tot de afstand in het echt."},
+    {"n":109,"q":"Hoe heet de verhouding tussen de afstand op een kaart en de afstand in het echt?","a":"schaal","w":["reistijd","klimaat","bereikbaarheid"],"i":"","e":"Dat is de schaal."},
+    {"n":110,"q":"Waarmee reken je uit wat de afstand in het echt is?","a":"Met de schaal","w":["Met de windroos","Met het klimaat","Met de luchtweg"],"i":"kaart","e":"Met de schaal reken je de afstand in het echt uit."},
+    {"n":111,"q":"Wat is reistijd?","a":"De tijd die je erover doet om van de ene plaats naar de andere te komen","w":["De afstand op de kaart","Het weer over een lange tijd","Hoe een gebied eruitziet"],"i":"","e":"Reistijd is de tijd die je onderweg bent."},
+    {"n":112,"q":"Hoe heet de tijd die je onderweg bent van de ene plaats naar de andere?","a":"reistijd","w":["schaal","klimaat","windroos"],"i":"","e":"Dat is de reistijd."},
+    {"n":113,"q":"Wat moet je weten om de reistijd te berekenen?","a":"De afstand en hoe snel je reist","w":["Alleen de kleur van de kaart","Alleen hoeveel bomen er staan","De grondsoort en het klimaat"],"i":"","e":"Als je de afstand weet en hoe snel je reist, kun je de reistijd berekenen."},
+    {"n":114,"q":"Waar of niet waar: met de schaal kun je uitrekenen wat de afstand in het echt is.","a":"Waar","w":["Niet waar"],"i":"kaart","e":"Met de schaal reken je de afstand in het echt uit."},
+    {"n":115,"q":"Waar of niet waar: de reistijd is de verhouding tussen de afstand op de kaart en in het echt.","a":"Niet waar","w":["Waar"],"i":"","e":"Dat is de schaal. De reistijd is de tijd die je onderweg bent."},
+    {"n":116,"q":"Waar of niet waar: als je de afstand weet en hoe snel je reist, kun je de reistijd berekenen.","a":"Waar","w":["Niet waar"],"i":"","e":"Zo bereken je de reistijd."},
+    {"n":117,"q":"Waar of niet waar: op een kaart kun je zien waar je naartoe gaat.","a":"Waar","w":["Niet waar"],"i":"kaart","e":"Een kaart laat zien waar je naartoe gaat."},
+    {"n":118,"q":"Bas reist dezelfde afstand, maar nu veel sneller. Wat wordt kleiner?","a":"De reistijd","w":["De afstand","De schaal"],"i":"mascot-blij","e":"De afstand blijft hetzelfde. Als je sneller reist, ben je korter onderweg."},
+    {"n":119,"q":"Bas is de weg kwijt. Wat kan hij het beste pakken?","a":"Een kaart","w":["Een vrachtauto","Een klimaat"],"i":"mascot-denkt","e":"Op een kaart kun je zien waar je naartoe gaat."},
+    {"n":120,"q":"Waar of niet waar: de schaal staat bij de kaart.","a":"Waar","w":["Niet waar"],"i":"","e":"Bij de kaart staat wat de schaal is."},
+    {"n":121,"q":"Waar of niet waar: schaal en reistijd zijn hetzelfde.","a":"Niet waar","w":["Waar"],"i":"","e":"De schaal gaat over afstand. De reistijd gaat over hoe lang je onderweg bent."},
+    {"n":122,"q":"Waar of niet waar: de reistijd is de tijd die je onderweg bent.","a":"Waar","w":["Niet waar"],"i":"","e":"Reistijd is de tijd die je erover doet om ergens te komen."},
+    {"n":123,"q":"Hoe snel je reist en hoe ver het is bepalen samen de ...","a":"reistijd","w":["windrichting","grondsoort","luchtfoto"],"i":"","e":"Met de afstand en de snelheid bereken je de reistijd."},
+    {"n":124,"q":"Wat zie je op dit plaatje? Hiermee kun je zien waar je naartoe gaat.","a":"Een kaart","w":["Een windroos","Een satellietfoto"],"i":"kaart","e":"Op een kaart kun je zien waar je naartoe gaat."},
+    {"n":125,"q":"Een kaart is veel kleiner dan de echte wereld. Wat vertelt hoeveel kleiner?","a":"De schaal","w":["De windroos","Het klimaat"],"i":"kaart","e":"De schaal vertelt hoe de afstand op de kaart zich verhoudt tot het echt."},
+    {"n":126,"q":"Wat is het landschap?","a":"Hoe een gebied eruitziet","w":["Het weer over een lange tijd","De tijd die je onderweg bent","Een weg in de lucht"],"i":"platteland","e":"Het landschap is hoe een gebied eruitziet."},
+    {"n":127,"q":"Hoe heet het als je zegt hoe een gebied eruitziet?","a":"landschap","w":["klimaat","schaal","grondsoort"],"i":"","e":"Hoe een gebied eruitziet is het landschap."},
+    {"n":128,"q":"Waarom ziet het landschap er niet overal hetzelfde uit?","a":"Het weer en de grondsoort zijn niet overal hetzelfde","w":["Overal is precies hetzelfde weer","Satellieten veranderen het landschap","Treinen rijden te hard"],"i":"","e":"Het landschap is overal anders, doordat het weer en de grondsoort niet overal hetzelfde zijn."},
+    {"n":129,"q":"Wat is het klimaat?","a":"Het gemiddelde weer over een lange tijd in een gebied","w":["Het weer van vandaag","Hoe een gebied eruitziet","Hoe de grond eruitziet"],"i":"klimaat","e":"Het klimaat is het weer over een langere tijd."},
+    {"n":130,"q":"Hoe heet het weer over een langere tijd?","a":"klimaat","w":["landschap","grondsoort","windroos"],"i":"klimaat","e":"Het weer over een langere tijd heet het klimaat."},
+    {"n":131,"q":"Een klimaat kan heel koud of heel ... zijn.","a":"warm","w":["groot","rond","zwaar"],"i":"klimaat","e":"Een klimaat kan heel koud of heel warm zijn."},
+    {"n":132,"q":"Een klimaat kan heel nat of heel ... zijn.","a":"droog","w":["snel","geel","hoog"],"i":"klimaat","e":"Een klimaat kan heel nat of heel droog zijn."},
+    {"n":133,"q":"Waar of niet waar: het klimaat is het weer van één dag.","a":"Niet waar","w":["Waar"],"i":"","e":"Het klimaat is het gemiddelde weer over een lange tijd."},
+    {"n":134,"q":"Waar of niet waar: een klimaat kan heel koud of heel warm zijn.","a":"Waar","w":["Niet waar"],"i":"klimaat","e":"Er zijn koude en warme klimaten."},
+    {"n":135,"q":"Waar of niet waar: een klimaat kan heel nat of heel droog zijn.","a":"Waar","w":["Niet waar"],"i":"klimaat","e":"Er zijn natte en droge klimaten."},
+    {"n":136,"q":"Waar of niet waar: het landschap is overal op de wereld hetzelfde.","a":"Niet waar","w":["Waar"],"i":"wereld","e":"Als je over de wereld reist, zie je dat het landschap overal anders is."},
+    {"n":137,"q":"Waar of niet waar: het weer is niet overal op de wereld hetzelfde.","a":"Waar","w":["Niet waar"],"i":"wereld","e":"Daardoor is het landschap ook niet overal hetzelfde."},
+    {"n":138,"q":"Waar of niet waar: het landschap hangt af van het klimaat en van de grondsoort.","a":"Waar","w":["Niet waar"],"i":"","e":"Het klimaat en de grondsoort zorgen ervoor dat het landschap niet overal hetzelfde is."},
+    {"n":139,"q":"Je ziet hier twee verschillende klimaten. Waarin verschillen ze?","a":"De ene is heel warm en droog, de andere heel koud","w":["Ze zijn precies hetzelfde","De ene is een stad, de andere een dorp"],"i":"klimaat","e":"Een klimaat kan heel warm of heel koud zijn."},
+    {"n":140,"q":"Het weer bepaalt mee hoe het ... eruitziet.","a":"landschap","w":["goederenvervoer","schaal","windroos"],"i":"","e":"Het weer is niet overal hetzelfde, dus het landschap ook niet."},
+    {"n":141,"q":"Bas reist met zijn luchtballon over de wereld. Wat ziet hij?","a":"Overal een ander landschap","w":["Overal precies hetzelfde landschap","Alleen maar steden"],"i":"mascot-blij","e":"Als je over de wereld reist, zie je dat het landschap overal anders is."},
+    {"n":142,"q":"Wat is de wereld?","a":"De planeet waarop wij leven","w":["Een kaart van Nederland","Een weg in de lucht","Een foto van een dorp"],"i":"wereld","e":"De wereld is de planeet waarop wij leven."},
+    {"n":143,"q":"Een ander woord voor wereld is ...","a":"aarde","w":["satelliet","schaal","platteland"],"i":"wereld","e":"Wereld en aarde betekenen hetzelfde."},
+    {"n":144,"q":"Waar of niet waar: de wereld is de planeet waarop wij leven.","a":"Waar","w":["Niet waar"],"i":"wereld","e":"De wereld, ook wel de aarde, is onze planeet."},
+    {"n":145,"q":"Met een satellietfoto kun je heel Nederland of de hele ... zien.","a":"wereld","w":["tuin","boei"],"i":"satelliet","e":"Een satellietfoto kan de hele wereld laten zien."},
+    {"n":146,"q":"Wat is de grondsoort?","a":"Hoe de grond eruitziet","w":["Hoe een gebied eruitziet","Het weer over een lange tijd","De tijd die je onderweg bent"],"i":"grondsoort","e":"De grondsoort is hoe de grond eruitziet."},
+    {"n":147,"q":"Welke van deze is een grondsoort?","a":"Klei","w":["Metro","Boei","Schaal"],"i":"grondsoort","e":"Klei is een grondsoort."},
+    {"n":148,"q":"Welke van deze is een grondsoort, net als klei?","a":"Veen","w":["Windroos","Luchtweg","Tram"],"i":"grondsoort","e":"Veen is een grondsoort."},
+    {"n":149,"q":"Welke van deze is een grondsoort, net als veen?","a":"Zand","w":["Dorp","Rivier","Satelliet"],"i":"grondsoort","e":"Zand is een grondsoort."},
+    {"n":150,"q":"Welke van deze is een grondsoort, net als zand?","a":"Löss","w":["Luchtfoto","Landschap","Helikopter"],"i":"grondsoort","e":"Löss is een grondsoort."},
+    {"n":151,"q":"Welk rijtje bestaat alleen uit grondsoorten?","a":"Veen, klei, zand en löss","w":["Trein, tram, metro en auto","Noord, oost, zuid en west","Dorp, stad, platteland en wereld"],"i":"grondsoort","e":"Veen, klei, zand en löss zijn grondsoorten."},
+    {"n":152,"q":"Het landschap hangt af van het klimaat en van de ...","a":"grondsoort","w":["windroos","reistijd","schaal"],"i":"grondsoort","e":"Niet alleen het klimaat, maar ook de grondsoort zorgt voor een ander landschap."},
+    {"n":153,"q":"Wat groeit beter op de ene grondsoort dan op de andere?","a":"Planten","w":["Vrachtschepen","Helikopters"],"i":"grondsoort","e":"Op de ene grondsoort groeien planten beter dan op de andere."},
+    {"n":154,"q":"Waar of niet waar: op elke grondsoort groeien planten precies even goed.","a":"Niet waar","w":["Waar"],"i":"grondsoort","e":"Op de ene grondsoort kunnen planten beter groeien dan op de andere."},
+    {"n":155,"q":"Waar of niet waar: veen, zand en klei zijn voorbeelden van grondsoorten.","a":"Waar","w":["Niet waar"],"i":"","e":"Veen, zand en klei zijn grondsoorten."},
+    {"n":156,"q":"Wat is een windroos?","a":"Een ronde schijf waarop alle windrichtingen staan","w":["Een roos die in de wind staat","Een foto vanuit een satelliet","Een weg in de lucht"],"i":"windroos","e":"Een windroos is een ronde schijf waarop alle windrichtingen staan."},
+    {"n":157,"q":"Wat geeft een windroos aan?","a":"Waar de wind vandaan komt","w":["Hoe snel de wind waait","Hoe laat het is","Wat de schaal is"],"i":"windroos","e":"Een windroos wijst de windrichting aan: waar de wind vandaan komt."},
+    {"n":158,"q":"Wat is een windrichting?","a":"De naam van een richting waar de wind vandaan kan komen","w":["De snelheid van de wind","De tijd die je onderweg bent"],"i":"windroos","e":"Windrichtingen zijn de namen van de richtingen waar de wind vandaan kan komen."},
+    {"n":159,"q":"Hoe heet de ronde schijf met alle windrichtingen erop?","a":"windroos","w":["windmolen","schaal","satelliet"],"i":"windroos","e":"Dat is een windroos."},
+    {"n":160,"q":"Welke vier windrichtingen zijn er?","a":"Noord, oost, zuid en west","w":["Boven, onder, links en rechts","Voor, achter, naast en tussen"],"i":"windroos","e":"Noord, oost, zuid en west zijn windrichtingen."},
+    {"n":161,"q":"Op een kaart staat noord altijd ...","a":"boven","w":["beneden","links","rechts"],"i":"kaart","e":"Op een kaart staat noord altijd boven."},
+    {"n":162,"q":"Op een kaart staat zuid altijd ...","a":"beneden","w":["boven","links","rechts"],"i":"kaart","e":"Op een kaart staat zuid altijd beneden."},
+    {"n":163,"q":"Op een kaart is oost altijd ...","a":"rechts","w":["links","boven","beneden"],"i":"kaart","e":"Op een kaart is oost altijd rechts."},
+    {"n":164,"q":"Op een kaart is west altijd ...","a":"links","w":["rechts","boven","beneden"],"i":"kaart","e":"Op een kaart is west altijd links."},
+    {"n":165,"q":"Welke windrichting staat op een kaart altijd boven?","a":"Noord","w":["Zuid","Oost","West"],"i":"kaart","e":"Noord staat altijd boven."},
+    {"n":166,"q":"Welke windrichting staat op een kaart altijd beneden?","a":"Zuid","w":["Noord","Oost","West"],"i":"kaart","e":"Zuid staat altijd beneden."},
+    {"n":167,"q":"Welke windrichting is op een kaart altijd rechts?","a":"Oost","w":["Noord","Zuid","West"],"i":"kaart","e":"Oost is altijd rechts."},
+    {"n":168,"q":"Welke windrichting is op een kaart altijd links?","a":"West","w":["Noord","Zuid","Oost"],"i":"kaart","e":"West is altijd links."},
+    {"n":169,"q":"Waar of niet waar: op een kaart staat noord altijd boven.","a":"Waar","w":["Niet waar"],"i":"kaart","e":"Noord staat altijd boven op de kaart."},
+    {"n":170,"q":"Waar of niet waar: op een kaart is oost altijd links.","a":"Niet waar","w":["Waar"],"i":"kaart","e":"Oost is rechts. West is links."},
+    {"n":171,"q":"Waar of niet waar: op een kaart staat zuid altijd boven.","a":"Niet waar","w":["Waar"],"i":"kaart","e":"Zuid staat altijd beneden. Noord staat boven."},
+    {"n":172,"q":"Welke windrichtingen zijn er nog meer?","a":"Noordoost, zuidoost, zuidwest en noordwest","w":["Boven, onder, voor en achter","Noordzuid, oostwest, noordnoord en zuidzuid"],"i":"windroos","e":"Er zijn ook noordoost, zuidoost, zuidwest en noordwest."},
+    {"n":173,"q":"Hoeveel windrichtingen zijn er in totaal op een windroos met alle namen?","a":"Acht","w":["Vier","Zes","Twaalf"],"i":"windroos","e":"Noord, oost, zuid, west plus noordoost, zuidoost, zuidwest en noordwest: samen acht."},
+    {"n":174,"q":"Hoeveel windrichtingen zijn er naast noord, oost, zuid en west?","a":"Vier","w":["Twee","Acht"],"i":"windroos","e":"Naast de vier eerste zijn er nog noordoost, zuidoost, zuidwest en noordwest."},
+    {"n":175,"q":"Welke windrichting ligt tussen noord en oost?","a":"Noordoost","w":["Zuidwest","Zuidoost","Noordwest"],"i":"windroos","e":"Tussen noord en oost ligt noordoost."},
+    {"n":176,"q":"Welke windrichting ligt tussen zuid en west?","a":"Zuidwest","w":["Noordoost","Noordwest","Zuidoost"],"i":"windroos","e":"Tussen zuid en west ligt zuidwest."},
+    {"n":177,"q":"Welke windrichting ligt precies tegenover noord?","a":"Zuid","w":["Oost","West","Noordoost"],"i":"windroos","e":"Noord staat boven op de kaart, zuid beneden."},
+    {"n":178,"q":"Welke windrichting ligt precies tegenover oost?","a":"West","w":["Zuid","Noord","Zuidwest"],"i":"windroos","e":"Oost is rechts op de kaart en west is links."},
+    {"n":179,"q":"De wind komt uit het noorden. Wat is de windrichting?","a":"Noord","w":["Zuid","Oost","West"],"i":"windroos","e":"Een windrichting is de richting waar de wind vandaan komt."},
+    {"n":180,"q":"De wind waait vanuit het oosten. Waar op de kaart komt de wind vandaan?","a":"Van rechts","w":["Van links","Van boven","Van beneden"],"i":"windroos","e":"Oost is op de kaart altijd rechts."},
+    {"n":181,"q":"Bas woont in een klein dorp met één winkeltje. Hij verhuist naar een stad. Wat merkt hij?","a":"Meer mensen, meer winkels en meer verkeer","w":["Minder mensen en minder winkels","Alleen maar weilanden en bossen"],"i":"stad","e":"In een stad wonen meer mensen dan in een dorp en zijn er meer winkels en meer verkeer."},
+    {"n":182,"q":"Bas maakt vanuit zijn luchtballon een foto van het platteland. Wat voor foto is dat?","a":"Een luchtfoto","w":["Een satellietfoto","Een windroos"],"i":"luchtfoto","e":"Een foto vanuit een luchtballon is een luchtfoto."},
+    {"n":183,"q":"Bas wil een foto van de hele wereld maken. Zijn luchtballon vliegt niet hoog genoeg. Wat moet hij gebruiken?","a":"Een satelliet","w":["Een vrachtauto","Een metro"],"i":"satelliet","e":"Voor een foto van de hele wereld moet je nog hoger. Dat kan met een satelliet."},
+    {"n":184,"q":"Bas verstuurt een doos ballonnen met een vrachtschip. Over welke weg gaat die doos?","a":"Over een waterweg","w":["Over het spoor","Door een luchtweg","Over de weg"],"i":"vrachtschip","e":"Een vrachtschip vaart over een waterweg."},
+    {"n":185,"q":"Een taart gaat met een vrachtauto naar het feest van Bas, en oma gaat met de trein. Welke reis is goederenvervoer?","a":"De taart in de vrachtauto","w":["Oma in de trein","Allebei","Geen van beide"],"i":"vrachtauto","e":"De taart is een spul. Dat is goederenvervoer. Oma is een persoon. Dat is personenvervoer."},
+    {"n":186,"q":"Op de kaart ligt het dorp rechts van Bas. In welke windrichting moet hij?","a":"Oost","w":["West","Noord","Zuid"],"i":"kaart","e":"Oost is op een kaart altijd rechts."},
+    {"n":187,"q":"Op de kaart ligt de stad boven Bas. In welke windrichting moet hij?","a":"Noord","w":["Zuid","Oost","West"],"i":"kaart","e":"Noord staat op een kaart altijd boven."},
+    {"n":188,"q":"Op de kaart ligt het platteland linksonder van Bas. In welke windrichting moet hij?","a":"Zuidwest","w":["Noordoost","Zuidoost","Noordwest"],"i":"windroos","e":"Links is west en beneden is zuid. Samen is dat zuidwest."},
+    {"n":189,"q":"Op de kaart ligt het dorp rechtsboven van Bas. In welke windrichting moet hij?","a":"Noordoost","w":["Zuidwest","Zuidoost","Noordwest"],"i":"windroos","e":"Rechts is oost en boven is noord. Samen is dat noordoost."},
+    {"n":190,"q":"Bas wil weten hoe ver het dorp in het echt is. Wat heeft hij nodig?","a":"De schaal van de kaart","w":["De windroos","Het klimaat"],"i":"kaart","e":"Met de schaal reken je de afstand in het echt uit."},
+    {"n":191,"q":"Bas weet hoe ver het is en hoe snel zijn luchtballon vliegt. Wat kan hij uitrekenen?","a":"De reistijd","w":["Het klimaat","De grondsoort","De windrichting"],"i":"mascot-denkt","e":"Met de afstand en de snelheid bereken je de reistijd."},
+    {"n":192,"q":"Bas landt op een plek met veel weilanden, een bos en weinig huizen. Waar is hij?","a":"Op het platteland","w":["In een stad","In een drukke winkelstraat"],"i":"platteland","e":"Weilanden, bossen en weinig huizen: dat is het platteland."},
+    {"n":193,"q":"In het land van Bas regent het bijna nooit en het is er altijd warm. Waar gaat dat over?","a":"Het klimaat","w":["De schaal","De grondsoort"],"i":"klimaat","e":"Het weer over een lange tijd in een gebied is het klimaat."},
+    {"n":194,"q":"De tuin van Bas is van zand en die van de buurman van klei. Waarin verschillen ze?","a":"De grondsoort","w":["Het klimaat","De windroos"],"i":"grondsoort","e":"Zand en klei zijn verschillende grondsoorten."},
+    {"n":195,"q":"De wind komt uit het zuiden. Waar op de kaart komt de wind vandaan?","a":"Van beneden","w":["Van boven","Van links","Van rechts"],"i":"windroos","e":"Zuid staat op een kaart altijd beneden."},
+    {"n":196,"q":"Bas woont in een dorp en wil naar de stad. In een stad zijn veel vormen van vervoer. Wat is daardoor beter?","a":"De bereikbaarheid","w":["De grondsoort","Het klimaat"],"i":"stad","e":"Door de vele vormen van vervoer is een stad goed bereikbaar."},
+    {"n":197,"q":"Bas wil een kaart van zijn dorp maken. Wat doet hij als eerste?","a":"Een luchtfoto maken","w":["Een satelliet kopen","De reistijd uitrekenen","Een goederentrein bestellen"],"i":"kaart","e":"Als je een kaart wilt maken, maak je eerst een luchtfoto."},
+    {"n":198,"q":"Bas reist van het dorp naar de stad, over het spoor. Welk vervoer neemt hij?","a":"De trein","w":["Het vrachtschip","Het vliegtuig","De vrachtauto"],"i":"trein","e":"Een trein rijdt over het spoor en brengt mensen."},
+    {"n":199,"q":"Welk woord hoort niet bij: veen, klei, zand en helikopter?","a":"helikopter","w":["veen","klei","zand"],"i":"helikopter","e":"Veen, klei en zand zijn grondsoorten. Een helikopter niet."},
+    {"n":200,"q":"Welk woord hoort niet bij: noord, oost, zuid en satelliet?","a":"satelliet","w":["noord","oost","zuid"],"i":"satelliet","e":"Noord, oost en zuid zijn windrichtingen. Een satelliet niet."}
+  ],
+  "mascot":{"name":"Bas","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} kijkt vanuit de wolken met je mee!","{mascot} zweeft even boven de vraag..."],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} stijgt op van blijdschap!","Wat een luchtsprong van {mascot}!","Top! Jij vliegt door de quiz!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} verloor wat lucht...","Pfffff... {mascot} zakt een beetje in.","Bijna! Op naar de volgende wolk!"]},"endTitles":["Kapitein van de lucht! Wat een topscore!","Ballonexpert! Super gedaan!","Goed gevlogen, kaartlezer!","Goed geprobeerd! Oefenen laat je hoger vliegen!"],"confetti":["🎈","⭐","☁️","🎉","✨","🎊","🌟"],"modeSizes":[10,20,50,"all"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

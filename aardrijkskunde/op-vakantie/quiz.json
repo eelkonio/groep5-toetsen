@@ -1,0 +1,37 @@
+{
+  "title": "Op vakantie-Quiz",
+  "fullName": "Wereldzaken thema 5: Op vakantie",
+  "pageTitle": "Op vakantie-Quiz met Koen",
+  "subject": "Aardrijkskunde",
+  "theme": "Thema 5: Op vakantie",
+  "description": "Een quiz met 200 vragen in vier niveaus over op vakantie voor groep 5: attracties, kaarten, het buitenland, Europa, werelddelen en tijdsverschil.",
+  "intro": "Pak je koffer! Koen de koffer test je met {count} vragen in vier niveaus over attracties, kaarten, het buitenland, Europa, werelddelen en tijdsverschil.",
+  "source": "Gebaseerd op Wereldzaken, groep 5, thema 5: Op vakantie.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "🧳",
+  "skyline": "✈️🌴🏖️🗺️🚗🎡🏰🛫🌍🧳",
+  "confetti": ["✈️", "⭐", "🌴", "🎉", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Koen",
+    "description": "een vrolijke rode koffer met stickers, armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Wereldreiziger! Wat een topscore!",
+    "Reisexpert! Super gedaan!",
+    "Goede reis gehad, toerist!",
+    "Goed geprobeerd! Oefenen brengt je overal!"
+  ],
+  "phrases": {
+    "think": ["{mascot} bladert door zijn reisgids...", "{mascot} zoekt de route naar het antwoord!"],
+    "right": ["{mascot} vliegt van blijdschap!", "Goede reis! {mascot} zwaait met zijn paspoort.", "Dat is een volle punt, zegt {mascot}!"],
+    "wrong": ["Oeps! {mascot} is zijn bagage kwijt!", "Hoi! {mascot} nam de verkeerde afslag.", "Bijna! Op naar de volgende bestemming!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

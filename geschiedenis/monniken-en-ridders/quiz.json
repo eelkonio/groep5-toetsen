@@ -1,0 +1,37 @@
+{
+  "title": "Monniken en ridders-Quiz",
+  "fullName": "Geschiedenis thema 5.3: Monniken en ridders",
+  "pageTitle": "Monniken en ridders-Quiz met Rik",
+  "subject": "Geschiedenis",
+  "theme": "Thema 5.3: Monniken en ridders",
+  "description": "Een quiz met 200 vragen in vier niveaus over monniken en ridders voor groep 5: boeren en heren, ridders, Karel de Grote, Bonifatius en de Vikingen.",
+  "intro": "Op stap in de middeleeuwen! Rik de ridder test je met {count} vragen in vier niveaus over boeren en heren, ridders, Karel de Grote, Bonifatius en de Vikingen.",
+  "source": "Gebaseerd op Geschiedenis, groep 5, thema 5.3: Monniken en ridders.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "🛡️",
+  "skyline": "🏰🛡️⚔️🐴⛪🌾🛶🗡️📜🏰",
+  "confetti": ["🛡️", "⭐", "👑", "🎉", "✨", "⚔️", "🌟"],
+  "mascot": {
+    "name": "Rik",
+    "description": "een vrolijke ridder met een zilveren helm met blauwe pluim en een houten schild",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Ridder van de Ronde Quiz! Wat een topscore!",
+    "Dappere ridder! Super gedaan!",
+    "Goed gestreden, schildknaap!",
+    "Goed geprobeerd! Oefenen maakt je een echte ridder!"
+  ],
+  "phrases": {
+    "think": ["{mascot} poetst zijn helm en denkt na...", "{mascot} overlegt met zijn paard!"],
+    "right": ["{mascot} zwaait met zijn zwaard van blijdschap!", "Ridderlijk gedaan!", "{mascot} slaat jou tot ridder van de quiz!"],
+    "wrong": ["Oeps! {mascot} viel van zijn paard!", "Kletter! {mascot} liet zijn schild vallen.", "Bijna! Op naar de volgende queeste!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

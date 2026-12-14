@@ -1,0 +1,37 @@
+{
+  "title": "In weer en wind-Quiz",
+  "fullName": "Natuur en techniek thema 5.2: In weer en wind",
+  "pageTitle": "In weer en wind-Quiz met Wiebe",
+  "subject": "Natuur en techniek",
+  "theme": "Thema 5.2: In weer en wind",
+  "description": "Een quiz met 230 vragen in vier niveaus over weer en wind voor groep 5: de zon en de maan, seizoenen, wolken, de waterkringloop, wind en tornado's.",
+  "intro": "Het gaat waaien! Wiebe de wolk test je met {count} vragen in vier niveaus over de zon en de maan, seizoenen, wolken, de waterkringloop, wind en tornado's.",
+  "source": "Gebaseerd op Natuur en techniek, groep 5, thema 5.2: In weer en wind.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "⛅",
+  "skyline": "☀️🌤️🌧️🌈🌪️❄️🌬️🌦️🌙☁️",
+  "confetti": ["☁️", "⭐", "🌈", "🎉", "✨", "💧", "🌟"],
+  "mascot": {
+    "name": "Wiebe",
+    "description": "een vrolijk wolkje met een rode sjaal, armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Weerkoning! Wat een topscore!",
+    "Weerexpert! Super gedaan!",
+    "Goed weer gehad, windkenner!",
+    "Goed geprobeerd! Na regen komt zonneschijn!"
+  ],
+  "phrases": {
+    "think": ["{mascot} waait even na...", "{mascot} drijft rustig boven de vraag!"],
+    "right": ["{mascot} danst op de wind!", "Zonnetje! {mascot} stralt van trots.", "{mascot} maakt een regenboog voor jou!"],
+    "wrong": ["Oeps! {mascot} werd weggewaaid!", "Plons! {mascot} regende uit.", "Bijna! Na regen komt zonneschijn!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 230
+}

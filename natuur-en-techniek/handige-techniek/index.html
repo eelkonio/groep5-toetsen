@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handige techniek-Quiz met Tijn</title>
+<meta name="description" content="Een quiz met 200 vragen in vier niveaus over techniek voor groep 5: uitvindingen, techniek afkijken van dieren, apparaten, onderdelen, elektriciteit en materialen.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">⚙️</span> Handige techniek-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Tijn, een vrolijk grijs-oranje tandwiel met een veiligheidsbril, armen en benen"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Tijn!</h2>
+      <p>Tijd om te knutselen! Tijn het tandwiel test je met <strong id="total-questions">200</strong> vragen in vier niveaus over uitvindingen, techniek afkijken van dieren, apparaten, onderdelen, elektriciteit en materialen.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Tijn denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Tijn viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🔧🔌💡🚲🐕🦘🧥🔩🛠️⚙️</div>
+<footer>Gebaseerd op Natuur en techniek, groep 5, thema 5.4: Handige techniek.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Wat is techniek?","a":"De dingen die mensen hebben gemaakt of bedacht om het leven makkelijker te maken","w":["De dingen die in de natuur groeien","Het weer van vandaag","Een soort voedsel"],"i":"apparaten","e":"Techniek is wat mensen hebben gemaakt of bedacht.","l":1},
+    {"n":2,"q":"Is een paperclip ook techniek?","a":"Ja, ook een paperclip is techniek","w":["Nee, alleen grote machines zijn techniek","Nee, alleen computers","Nee, een paperclip is natuur"],"i":"paperclip","e":"Techniek is overal om je heen, ook een paperclip.","l":1},
+    {"n":3,"q":"Wie hebben techniek bedacht en gemaakt?","a":"Mensen","w":["Dieren","De wind","De zon"],"i":"uitvinder","e":"Mensen hebben techniek bedacht en gemaakt.","l":1},
+    {"n":4,"q":"Waarvoor gebruiken mensen vaak techniek?","a":"Om problemen op te lossen","w":["Om problemen te maken","Om het weer te bepalen","Om het te laten regenen"],"i":"puzzel","e":"Als mensen een probleem ontdekken, lossen ze het vaak op met techniek.","l":1},
+    {"n":5,"q":"Wat is een probleem?","a":"Iets moeilijks waar niet direct een oplossing voor is","w":["Een antwoord op een vraag","Een nieuwe uitvinding","Een soort materiaal"],"i":"puzzel","e":"Een probleem is iets moeilijks.","l":1},
+    {"n":6,"q":"Wat is een oplossing?","a":"Een antwoord op een vraag of probleem","w":["Iets moeilijks","Een soort apparaat","Een soort jas"],"i":"puzzel","e":"Een oplossing is het antwoord op een probleem.","l":1},
+    {"n":7,"q":"Wat is een uitvinding?","a":"Iets nieuws bedenken of maken dat nog niet bestond","w":["Iets dat al heel oud is","Een soort voedsel","Een soort weer"],"i":"gloeilamp","e":"Een uitvinding is iets nieuws.","l":1},
+    {"n":8,"q":"Wat is een uitvinder?","a":"Iemand die iets voor het eerst heeft bedacht of gemaakt","w":["Iemand die alles kapotmaakt","Iemand die een jas draagt","Iemand die dieren voert"],"i":"uitvinder","e":"Een uitvinder bedenkt of maakt iets voor het eerst.","l":1},
+    {"n":9,"q":"Wat kan techniek met dingen doen?","a":"Ze makkelijker, sneller of beter maken","w":["Ze moeilijker maken","Ze langzamer maken","Ze slechter maken"],"i":"apparaten","e":"Techniek helpt dingen makkelijker, sneller of beter te maken.","l":1},
+    {"n":10,"q":"Waarmee helpt techniek ons ook?","a":"Iets te kunnen wat we eigenlijk nog niet konden","w":["Iets te vergeten","Iets te verstoppen","Iets te laten verdwijnen"],"i":"gloeilamp","e":"Techniek helpt ook om iets te kunnen wat we nog niet konden.","l":1},
+    {"n":11,"q":"Van wie kijken mensen veel techniek af?","a":"Van dieren","w":["Van wolken","Van stenen","Van sterren"],"i":"kangoeroe","e":"Mensen kijken veel techniek af van dieren.","l":1},
+    {"n":12,"q":"Wat is afkijken van dieren?","a":"Goed kijken hoe dieren iets doen en het voor mensen proberen na te maken","w":["Dieren nadoen op school","Dieren opeten","Dieren tekenen"],"i":"kangoeroe","e":"Je kijkt hoe dieren iets doen en probeert het na te maken.","l":1},
+    {"n":13,"q":"Van welk dier is de blade van een sporter afgekeken?","a":"Van de kangoeroe","w":["Van de olifant","Van de kat","Van de vis"],"i":"blade","e":"De blade is afgekeken van de poten van een kangoeroe.","l":1},
+    {"n":14,"q":"Wat is klittenband?","a":"Een uitvinding die is afgekeken van klitjes in de vacht van een hond","w":["Een soort jas","Een soort gereedschap","Een soort wol"],"i":"klittenband","e":"De uitvinder van het klittenband stoorde zich aan de klitjes in de vacht van zijn hond.","l":1},
+    {"n":15,"q":"Waar stoorde de uitvinder van het klittenband zich aan?","a":"Aan de klitjes in de vacht van zijn hond","w":["Aan zijn kapotte schoenen","Aan het weer","Aan zijn buren"],"i":"klittenband","e":"Dat gaf hem het idee voor klittenband.","l":1},
+    {"n":16,"q":"Wat bedacht die uitvinder?","a":"Klittenband","w":["De paperclip","De fiets","De blade"],"i":"klittenband","e":"Hij bedacht klittenband.","l":1},
+    {"n":17,"q":"Wat zit er in een apparaat?","a":"Onderdelen","w":["Alleen lucht","Alleen wind","Alleen water"],"i":"onderdelen","e":"In een apparaat of machine zitten onderdelen.","l":1},
+    {"n":18,"q":"Wat zijn onderdelen?","a":"Delen van een apparaat die samen nodig zijn om het te laten werken","w":["Losse stukken afval","Soorten weer","Soorten dieren"],"i":"onderdelen","e":"Samen laten ze het apparaat werken.","l":1},
+    {"n":19,"q":"Wat is een apparaat?","a":"Een ding dat je kunt gebruiken om iets sneller te doen of te maken","w":["Een soort dier","Een soort jas","Een soort weer"],"i":"apparaten","e":"Een apparaat is een machine.","l":1},
+    {"n":20,"q":"Waaruit bestaat een fiets?","a":"Uit verschillende onderdelen","w":["Uit één onderdeel","Uit alleen wielen","Uit alleen een zadel"],"i":"onderdelen","e":"Een fiets bestaat uit verschillende onderdelen.","l":1},
+    {"n":21,"q":"Wat hebben veel apparaten nodig om te werken?","a":"Elektriciteit","w":["Regen","Sneeuw","Sterren"],"i":"stekker","e":"Veel apparaten hebben elektriciteit nodig.","l":1},
+    {"n":22,"q":"Wat is elektriciteit?","a":"De stroom waardoor een apparaat werkt","w":["Een soort materiaal","Een soort gereedschap","Een soort jas"],"i":"stekker","e":"Elektriciteit is de stroom waardoor een apparaat werkt.","l":1},
+    {"n":23,"q":"Welk apparaat werkt met elektriciteit?","a":"De tv","w":["Een paperclip","Een fietsketting","Een jas"],"i":"stekker","e":"Een tv werkt met stroom.","l":1},
+    {"n":24,"q":"Wat zet de banden van je fiets in beweging?","a":"Trappen, via de fietsketting","w":["Een stekker","Regen","Een batterij"],"i":"fietsketting","e":"Door te trappen zet je je banden in beweging.","l":1},
+    {"n":25,"q":"Wanneer gaat slopen beter?","a":"Als je het goede gereedschap gebruikt","w":["Als je harder trekt","Als je het apparaat laat vallen","Als je het apparaat nat maakt"],"i":"gereedschap","e":"Met het goede gereedschap gaat slopen veel beter.","l":1},
+    {"n":26,"q":"Waar gebruik je gereedschap behalve bij het klussen?","a":"In de keuken","w":["In de dierentuin","In de lucht","Op de maan"],"i":"keukengereedschap","e":"Je gebruikt gereedschap ook in de keuken.","l":1},
+    {"n":27,"q":"Wat is een materiaal?","a":"Waar iets van gemaakt is","w":["Hoe iets heet","Hoe duur iets is","Waar iets staat"],"i":"materialen","e":"Een materiaal is waar iets van gemaakt is.","l":1},
+    {"n":28,"q":"Welke van deze is een materiaal?","a":"Katoen","w":["Een jas","Een kopje","Een fiets"],"i":"materialen","e":"Katoen is een materiaal.","l":1},
+    {"n":29,"q":"Welke van deze is ook een materiaal?","a":"IJzer","w":["Een tv","Een kopje","Een jas"],"i":"materialen","e":"IJzer is een materiaal.","l":1},
+    {"n":30,"q":"Wat is een eigenschap van een materiaal?","a":"Iets dat typisch bij dat materiaal hoort","w":["Hoe het materiaal heet","Wie het materiaal bedacht heeft","Waar het materiaal verkocht wordt"],"i":"materialen","e":"Wol is bijvoorbeeld warm en ijzer is koud.","l":1},
+    {"n":31,"q":"Welke eigenschap past bij wol?","a":"Warm","w":["Koud","Hard als steen","Doorzichtig"],"i":"trui","e":"Wol is warm.","l":1},
+    {"n":32,"q":"Welke eigenschap past bij ijzer?","a":"Koud","w":["Warm","Zacht","Doorzichtig"],"i":"materialen","e":"IJzer is koud.","l":1},
+    {"n":33,"q":"Wat is kwaliteit?","a":"Hoe goed iets is","w":["Hoe groot iets is","Hoe duur iets is","Hoe oud iets is"],"i":"materialen","e":"Kwaliteit zegt hoe goed iets is.","l":1},
+    {"n":34,"q":"Waar of niet waar: techniek is alleen grote machines.","a":"Niet waar","w":["Waar"],"i":"paperclip","e":"Ook een paperclip is techniek.","l":1},
+    {"n":35,"q":"Waar of niet waar: mensen hebben techniek bedacht en gemaakt.","a":"Waar","w":["Niet waar"],"i":"uitvinder","e":"Dat klopt.","l":1},
+    {"n":36,"q":"Waar of niet waar: de blade van een sporter is afgekeken van een kangoeroe.","a":"Waar","w":["Niet waar"],"i":"blade","e":"De blade lijkt op de poten van een kangoeroe.","l":1},
+    {"n":37,"q":"Waar of niet waar: klittenband is bedacht door te kijken naar klitjes in de vacht van een hond.","a":"Waar","w":["Niet waar"],"i":"klittenband","e":"Dat klopt.","l":1},
+    {"n":38,"q":"Waar of niet waar: een uitvinding is iets dat al bestond.","a":"Niet waar","w":["Waar"],"i":"gloeilamp","e":"Een uitvinding is iets nieuws dat nog niet bestond.","l":1},
+    {"n":39,"q":"Waar of niet waar: in een apparaat zitten onderdelen.","a":"Waar","w":["Niet waar"],"i":"onderdelen","e":"Dat klopt.","l":1},
+    {"n":40,"q":"Waar of niet waar: veel apparaten hebben elektriciteit nodig.","a":"Waar","w":["Niet waar"],"i":"apparaten","e":"Dat klopt.","l":1},
+    {"n":41,"q":"Waar of niet waar: elk materiaal heeft eigenschappen.","a":"Waar","w":["Niet waar"],"i":"materialen","e":"Dat klopt.","l":1},
+    {"n":42,"q":"Waar of niet waar: wol is warm.","a":"Waar","w":["Niet waar"],"i":"trui","e":"Wol is warm.","l":1},
+    {"n":43,"q":"Waar of niet waar: ijzer is warm.","a":"Niet waar","w":["Waar"],"i":"materialen","e":"IJzer is koud.","l":1},
+    {"n":44,"q":"Waar of niet waar: een product is iets dat in een fabriek is gemaakt.","a":"Waar","w":["Niet waar"],"i":"apparaten","e":"Een jas of een kopje is een product.","l":1},
+    {"n":45,"q":"Waar of niet waar: een probleem is een antwoord op een vraag.","a":"Niet waar","w":["Waar"],"i":"puzzel","e":"Een probleem is iets moeilijks. Het antwoord is een oplossing.","l":1},
+    {"n":46,"q":"Tijn het tandwiel is een onderdeel van een machine. Wat is een onderdeel?","a":"Een deel van iets","w":["Een soort weer","Een soort dier","Een soort uitvinder"],"i":"mascot-blij","e":"Een onderdeel is een deel van iets.","l":1},
+    {"n":47,"q":"Tijn draagt een bril van plastic. Wat is plastic?","a":"Een materiaal","w":["Een dier","Een weer","Een uitvinder"],"i":"mascot-blij","e":"Plastic is een materiaal.","l":1},
+    {"n":48,"q":"Tijn wil een probleem oplossen. Wat zoekt hij?","a":"Een oplossing","w":["Een nieuw probleem","Een materiaal","Een kopje"],"i":"puzzel","e":"Een oplossing is het antwoord op een probleem.","l":1},
+    {"n":49,"q":"Tijn bekijkt een kangoeroe en bedenkt iets. Wat doet hij?","a":"Techniek afkijken van een dier","w":["Een apparaat slopen","Een jas testen","Een paperclip buigen"],"i":"kangoeroe","e":"Goed kijken hoe dieren iets doen heet afkijken.","l":1},
+    {"n":50,"q":"Tijn sloopt een radio. Wat ziet hij binnenin?","a":"Veel onderdelen","w":["Alleen één onderdeel","Alleen lucht","Niets"],"i":"slopen","e":"In een apparaat zitten vaak veel meer onderdelen dan je dacht.","l":1},
+    {"n":51,"q":"Welke van deze is techniek?","a":"Een paperclip","w":["Een wolk","Een steen","Een appel"],"i":"paperclip","e":"Een paperclip is door mensen bedacht en gemaakt.","l":2},
+    {"n":52,"q":"Waarvoor is techniek bedoeld?","a":"Om je leven makkelijker te maken","w":["Om dingen moeilijker te maken","Om het weer te maken","Om dieren te verjagen"],"i":"apparaten","e":"Techniek maakt het leven makkelijker.","l":2},
+    {"n":53,"q":"Wat doen mensen als ze een probleem ontdekken?","a":"Ze lossen het vaak op met techniek","w":["Ze laten het zo","Ze vragen het aan de maan","Ze gooien alles weg"],"i":"puzzel","e":"Zo ontstaan veel uitvindingen.","l":2},
+    {"n":54,"q":"Wat deed de uitvinder van het klittenband toen hij zich ergerde aan de klitjes?","a":"Hij bedacht klittenband","w":["Hij knipte zijn hond kaal","Hij kocht een nieuwe hond","Hij verhuisde"],"i":"klittenband","e":"Hij bedacht klittenband.","l":2},
+    {"n":55,"q":"Veel uitvindingen worden gedaan door te kijken naar de ...","a":"natuur","w":["tv","school","winkel"],"i":"kangoeroe","e":"Veel uitvindingen komen uit het kijken naar de natuur.","l":2},
+    {"n":56,"q":"Welke uitvinding komt van het kijken naar een hond?","a":"Klittenband","w":["De blade","De fiets","De paperclip"],"i":"klittenband","e":"Klittenband komt van klitjes in de vacht van een hond.","l":2},
+    {"n":57,"q":"Welke uitvinding komt van het kijken naar een kangoeroe?","a":"De blade","w":["Klittenband","De fiets","De tv"],"i":"blade","e":"De blade is afgekeken van de kangoeroe.","l":2},
+    {"n":58,"q":"Waaraan lijkt een blade?","a":"Aan de poten van een kangoeroe","w":["Aan de staart van een vis","Aan de vleugels van een vlinder","Aan de snavel van een vogel"],"i":"blade","e":"De blade is afgekeken van de poten van een kangoeroe.","l":2},
+    {"n":59,"q":"Waarom is een blade een voorbeeld van afkijken van dieren?","a":"Hij is afgekeken van de poten van een kangoeroe","w":["Hij is gemaakt door een kangoeroe","Hij is gekocht in een dierentuin","Hij is gemaakt van kangoeroevacht"],"i":"blade","e":"Mensen keken goed naar de kangoeroe.","l":2},
+    {"n":60,"q":"Welke onderdelen horen bij een fiets?","a":"Bijvoorbeeld de ketting en de banden","w":["De regen en de wind","De wolken en de zon","De organen en de zintuigen"],"i":"onderdelen","e":"Een fiets bestaat uit verschillende onderdelen.","l":2},
+    {"n":61,"q":"Wat gebeurt er als je een nodig onderdeel weghaalt?","a":"Het apparaat werkt niet goed meer","w":["Het apparaat werkt beter","Het apparaat wordt groter","Er verandert niets"],"i":"onderdelen","e":"De onderdelen zijn samen nodig om het apparaat te laten werken.","l":2},
+    {"n":62,"q":"Hoeveel onderdelen zitten er vaak in een apparaat?","a":"Veel meer dan je dacht","w":["Maar één","Precies twee","Geen"],"i":"slopen","e":"Er zitten vaak veel meer onderdelen in dan je dacht.","l":2},
+    {"n":63,"q":"Waarom gebruik je gereedschap bij het slopen?","a":"Zodat het slopen beter gaat","w":["Zodat het apparaat meer onderdelen krijgt","Zodat het apparaat sneller werkt","Zodat het apparaat groeit"],"i":"gereedschap","e":"Met het goede gereedschap gaat slopen veel beter.","l":2},
+    {"n":64,"q":"Welke twee dingen horen bij slopen?","a":"Gereedschap en onderdelen","w":["Wol en ijzer","Jas en kopje","Kangoeroe en hond"],"i":"slopen","e":"Bij slopen haal je een apparaat uit elkaar.","l":2},
+    {"n":65,"q":"Welke twee dingen horen bij elektriciteit?","a":"Stroom en apparaat","w":["Wol en ketting","Hond en klittenband","Jas en harnas"],"i":"stekker","e":"Elektriciteit laat een apparaat werken.","l":2},
+    {"n":66,"q":"Welke twee dingen horen bij een fiets?","a":"Ketting en banden","w":["Stekker en tv","Wol en katoen","Brandweerjas en harnas"],"i":"fietsketting","e":"Een fiets heeft onder andere een ketting en banden.","l":2},
+    {"n":67,"q":"Wat kan stroom doen met iets in een apparaat?","a":"Het in beweging zetten","w":["Het opeten","Het laten regenen","Het koud maken"],"i":"stekker","e":"Stroom kan iets in beweging zetten.","l":2},
+    {"n":68,"q":"Welke eigenschappen noemt het boek voor materialen?","a":"Buigzaam, ruw, winddicht en warm","w":["Rood, groen, geel en blauw","Duur, goedkoop, oud en nieuw","Groot, klein, lang en kort"],"i":"materialen","e":"Sommige materialen zijn buigzaam, andere ruw, winddicht of warm.","l":2},
+    {"n":69,"q":"Een buigzaam materiaal kun je ...","a":"buigen","w":["eten","verwarmen","opblazen"],"i":"buigzaam","e":"Buigzaam betekent dat je het kunt buigen.","l":2},
+    {"n":70,"q":"Een winddicht materiaal laat geen ... door.","a":"wind","w":["licht","geluid","kleur"],"i":"regenjas","e":"Winddicht betekent dat de wind er niet doorheen kan.","l":2},
+    {"n":71,"q":"Welk materiaal is warm?","a":"Wol","w":["IJzer","Glas","Steen"],"i":"trui","e":"Wol is warm.","l":2},
+    {"n":72,"q":"Welk materiaal is koud?","a":"IJzer","w":["Wol","Een warme trui","Kamerplant"],"i":"materialen","e":"IJzer is koud.","l":2},
+    {"n":73,"q":"Welke jas draag je als het hard waait?","a":"Een winddichte jas","w":["Een jas van netten","Een jas van papier","Een jas van water"],"i":"regenjas","e":"Een winddichte jas houdt de wind tegen.","l":2},
+    {"n":74,"q":"Waarom draagt een brandweerman een speciale jas?","a":"Hij moet tegen vuur kunnen","w":["Hij moet mooi zijn","Hij moet licht zijn","Hij moet tegen sneeuw kunnen"],"i":"brandweerjas","e":"Een jas van een brandweerman moet tegen vuur kunnen.","l":2},
+    {"n":75,"q":"Waarom droeg een ridder een harnas?","a":"Tegen een zwaardstoot","w":["Tegen regen","Tegen wind","Tegen kou"],"i":"harnas","e":"Een ridderharnas moet tegen een zwaardstoot kunnen.","l":2},
+    {"n":76,"q":"Waar of niet waar: een brandweerjas moet tegen vuur kunnen.","a":"Waar","w":["Niet waar"],"i":"brandweerjas","e":"Dat klopt.","l":2},
+    {"n":77,"q":"Waar of niet waar: een ridderharnas beschermt tegen een zwaardstoot.","a":"Waar","w":["Niet waar"],"i":"harnas","e":"Dat klopt.","l":2},
+    {"n":78,"q":"Waar of niet waar: alle materialen hebben dezelfde eigenschappen.","a":"Niet waar","w":["Waar"],"i":"materialen","e":"Elk materiaal heeft eigen eigenschappen.","l":2},
+    {"n":79,"q":"Waar of niet waar: de kwaliteit van een product hangt af van het materiaal.","a":"Waar","w":["Niet waar"],"i":"materialen","e":"Dat staat zo in het boek.","l":2},
+    {"n":80,"q":"Waar of niet waar: een kopje is een product.","a":"Waar","w":["Niet waar"],"i":"apparaten","e":"Een kopje wordt in een fabriek gemaakt.","l":2},
+    {"n":81,"q":"Waar of niet waar: een jas is een materiaal.","a":"Niet waar","w":["Waar"],"i":"trui","e":"Een jas is een product. Katoen is een materiaal.","l":2},
+    {"n":82,"q":"Waar of niet waar: katoen is een materiaal.","a":"Waar","w":["Niet waar"],"i":"materialen","e":"Katoen is een materiaal.","l":2},
+    {"n":83,"q":"Waar of niet waar: een buigzaam materiaal kun je buigen.","a":"Waar","w":["Niet waar"],"i":"buigzaam","e":"Dat betekent buigzaam.","l":2},
+    {"n":84,"q":"Waar of niet waar: een fietsketting zet de banden in beweging.","a":"Waar","w":["Niet waar"],"i":"fietsketting","e":"Door te trappen zet je de banden in beweging.","l":2},
+    {"n":85,"q":"Waar of niet waar: alleen dieren kunnen iets uitvinden.","a":"Niet waar","w":["Waar"],"i":"uitvinder","e":"Mensen vinden dingen uit.","l":2},
+    {"n":86,"q":"Waar of niet waar: je gebruikt gereedschap ook in de keuken.","a":"Waar","w":["Niet waar"],"i":"keukengereedschap","e":"Dat staat in het boek.","l":2},
+    {"n":87,"q":"Waar of niet waar: een probleem is iets moeilijks.","a":"Waar","w":["Niet waar"],"i":"puzzel","e":"Dat klopt.","l":2},
+    {"n":88,"q":"Wat is een jas?","a":"Een product","w":["Een materiaal","Een eigenschap","Een onderdeel"],"i":"trui","e":"Een jas wordt in een fabriek gemaakt.","l":2},
+    {"n":89,"q":"Waar is een jas van gemaakt?","a":"Van een materiaal, bijvoorbeeld katoen","w":["Van een product","Van een probleem","Van een uitvinding"],"i":"trui","e":"Een jas is gemaakt van een materiaal.","l":2},
+    {"n":90,"q":"Een jas van wol is warm. Wat is warm?","a":"Een eigenschap van wol","w":["Een onderdeel van de jas","Een product","Een apparaat"],"i":"trui","e":"Warm is een eigenschap van wol.","l":2},
+    {"n":91,"q":"Een kopje is gemaakt van porselein. Wat is porselein?","a":"Een materiaal","w":["Een product","Een apparaat","Een uitvinder"],"i":"materialen","e":"Porselein is een materiaal.","l":2},
+    {"n":92,"q":"Welk woord past niet in het rijtje: katoen, ijzer, wol, kopje?","a":"kopje","w":["katoen","ijzer","wol"],"i":"materialen","e":"Katoen, ijzer en wol zijn materialen. Een kopje is een product.","l":2},
+    {"n":93,"q":"Welk woord past niet in het rijtje: tv, computer, radio, wol?","a":"wol","w":["tv","computer","radio"],"i":"apparaten","e":"Tv, computer en radio zijn apparaten.","l":2},
+    {"n":94,"q":"Welk woord past niet bij afkijken van dieren: blade, klittenband, kangoeroe, stekker?","a":"stekker","w":["blade","klittenband","kangoeroe"],"i":"stekker","e":"Een stekker is niet afgekeken van een dier.","l":2},
+    {"n":95,"q":"Welk woord past niet in het rijtje: probleem, oplossing, uitvinding, wol?","a":"wol","w":["probleem","oplossing","uitvinding"],"i":"puzzel","e":"Wol is een materiaal.","l":2},
+    {"n":96,"q":"Wat moet je doen om techniek van dieren af te kijken?","a":"Goed kijken hoe dieren iets doen","w":["Dieren pakken","Dieren wegsturen","Niets doen"],"i":"kangoeroe","e":"Dat is afkijken.","l":2},
+    {"n":97,"q":"Waarom is een blade techniek?","a":"Mensen bedachten hem om iets te kunnen wat ze niet konden","w":["Hij groeit in de natuur","Hij is een dier","Hij is een weer"],"i":"blade","e":"Techniek helpt ons iets te kunnen wat we eigenlijk niet konden.","l":2},
+    {"n":98,"q":"Tijn wil lampjes laten branden. Wat heeft hij nodig?","a":"Elektriciteit","w":["Wol","Een kangoeroe","Een fietsketting"],"i":"stekker","e":"Veel apparaten hebben elektriciteit nodig.","l":2},
+    {"n":99,"q":"Tijn trapt op de pedalen. Wat gebeurt er?","a":"De ketting zet de banden in beweging","w":["De stekker gaat in het stopcontact","De jas wordt warmer","De hond rent weg"],"i":"fietsketting","e":"Door te trappen zet je de banden in beweging.","l":2},
+    {"n":100,"q":"Tijn sloopt een speelgoedauto. Wat heeft hij nodig?","a":"Het goede gereedschap","w":["Een jas van ijzer","Een kangoeroe","Een tv"],"i":"slopen","e":"Met het goede gereedschap gaat slopen veel beter.","l":2},
+    {"n":101,"q":"Wat is het verschil tussen techniek en een uitvinding?","a":"Techniek is alles wat mensen hebben gemaakt of bedacht, een uitvinding is iets nieuws dat nog niet bestond","w":["Techniek is iets nieuws, een uitvinding is alles wat mensen hebben gemaakt","Techniek is natuur, een uitvinding is een dier","Er is geen verschil"],"i":"gloeilamp","e":"Een uitvinding is iets nieuws, techniek is alles wat mensen bedachten.","l":3},
+    {"n":102,"q":"Wat is het verschil tussen een probleem en een oplossing?","a":"Een probleem is iets moeilijks, een oplossing is het antwoord","w":["Een probleem is het antwoord, een oplossing is iets moeilijks","Een probleem is een materiaal, een oplossing een jas","Er is geen verschil"],"i":"puzzel","e":"Bij een oplossing los je het probleem op.","l":3},
+    {"n":103,"q":"Wat is het verschil tussen een uitvinding en een uitvinder?","a":"Een uitvinding is iets nieuws, een uitvinder is de persoon die het bedenkt","w":["Een uitvinding is een persoon, een uitvinder is iets nieuws","Een uitvinding is een dier, een uitvinder een materiaal","Er is geen verschil"],"i":"uitvinder","e":"De uitvinder bedenkt de uitvinding.","l":3},
+    {"n":104,"q":"Wat is het verschil tussen een materiaal en een product?","a":"Een materiaal is waar iets van gemaakt is, een product is wat in een fabriek is gemaakt","w":["Een materiaal is wat in een fabriek is gemaakt, een product is waar iets van gemaakt is","Een materiaal is een dier, een product is een plant","Er is geen verschil"],"i":"materialen","e":"Van een materiaal maak je een product.","l":3},
+    {"n":105,"q":"Wat is het verschil tussen een onderdeel en een apparaat?","a":"Een onderdeel is een deel van een apparaat, een apparaat is het geheel","w":["Een onderdeel is het geheel, een apparaat is een deel","Een onderdeel is een materiaal, een apparaat een dier","Er is geen verschil"],"i":"onderdelen","e":"Een apparaat bestaat uit onderdelen.","l":3},
+    {"n":106,"q":"Wat is het verschil tussen een eigenschap en kwaliteit?","a":"Een eigenschap hoort typisch bij een materiaal, kwaliteit zegt hoe goed iets is","w":["Een eigenschap zegt hoe goed iets is, kwaliteit hoort bij een materiaal","Een eigenschap is een dier, kwaliteit een apparaat","Er is geen verschil"],"i":"materialen","e":"Wol is warm (eigenschap). Een goede jas heeft kwaliteit.","l":3},
+    {"n":107,"q":"Wat is het verschil tussen elektriciteit en gereedschap?","a":"Elektriciteit laat een apparaat werken, gereedschap gebruik je om iets te maken of te slopen","w":["Elektriciteit gebruik je om te slopen, gereedschap laat een apparaat werken","Elektriciteit is een materiaal, gereedschap een dier","Er is geen verschil"],"i":"gereedschap","e":"Stroom laat een apparaat werken, gereedschap helpt bij klussen.","l":3},
+    {"n":108,"q":"Welke zin klopt over klittenband en de blade?","a":"Klittenband komt van een hond, de blade van een kangoeroe","w":["Klittenband komt van een kangoeroe, de blade van een hond","Allebei komen ze van een kangoeroe","Allebei komen ze van een hond"],"i":"klittenband","e":"Klittenband: klitjes van een hond. De blade: poten van een kangoeroe.","l":3},
+    {"n":109,"q":"Wat is NIET waar over techniek?","a":"Techniek is altijd een grote machine","w":["Techniek is overal om je heen","Een paperclip is techniek","Techniek is bedacht door mensen"],"i":"paperclip","e":"Ook kleine dingen zijn techniek.","l":3},
+    {"n":110,"q":"Wat is NIET waar over een uitvinder?","a":"Een uitvinder maakt dingen kapot","w":["Een uitvinder bedenkt iets nieuws","Een uitvinder kijkt soms naar de natuur","Een uitvinder lost problemen op"],"i":"uitvinder","e":"Een uitvinder bedenkt iets nieuws.","l":3},
+    {"n":111,"q":"Wat is NIET waar over een apparaat?","a":"Een apparaat heeft maar één onderdeel","w":["Een apparaat heeft vaak veel onderdelen","Veel apparaten werken met elektriciteit","Je kunt een apparaat slopen"],"i":"onderdelen","e":"Een apparaat heeft vaak veel onderdelen.","l":3},
+    {"n":112,"q":"Wat is NIET waar over materialen?","a":"Een materiaal is hetzelfde als een product","w":["Elk materiaal heeft eigenschappen","Katoen is een materiaal","Wol is warm"],"i":"materialen","e":"Een materiaal is niet hetzelfde als een product.","l":3},
+    {"n":113,"q":"Wat is NIET waar over eigenschappen?","a":"Wol is koud en ijzer is warm","w":["Wol is warm","IJzer is koud","Materialen kunnen buigzaam of ruw zijn"],"i":"materialen","e":"Wol is warm en ijzer is koud.","l":3},
+    {"n":114,"q":"Wat is NIET waar over kwaliteit?","a":"Kwaliteit zegt hoe groot iets is","w":["Kwaliteit zegt hoe goed iets is","Kwaliteit hangt af van het materiaal","Materiaal kan van goede of slechte kwaliteit zijn"],"i":"materialen","e":"Kwaliteit zegt hoe goed iets is.","l":3},
+    {"n":115,"q":"Wat is NIET waar over afkijken van dieren?","a":"Mensen kijken techniek af van stenen","w":["Mensen kijken techniek af van dieren","De blade is afgekeken van een kangoeroe","Klittenband is afgekeken van een hond"],"i":"kangoeroe","e":"Mensen kijken techniek af van dieren.","l":3},
+    {"n":116,"q":"Wat is NIET waar over gereedschap?","a":"Gereedschap gebruik je alleen in de keuken","w":["Gereedschap gebruik je bij klussen","Gereedschap gebruik je ook in de keuken","Met goed gereedschap gaat slopen beter"],"i":"gereedschap","e":"Gereedschap gebruik je bij klussen en in de keuken.","l":3},
+    {"n":117,"q":"Welk materiaal past bij een warme winterjas?","a":"Wol","w":["IJzer","Glas","Papier"],"i":"trui","e":"Wol is warm.","l":3},
+    {"n":118,"q":"Welke eigenschap is nodig voor een brandweerjas?","a":"Tegen vuur kunnen","w":["Buigzaam zijn als rubber","Doorzichtig zijn","Zacht zijn als wol"],"i":"brandweerjas","e":"Een brandweerjas moet tegen vuur kunnen.","l":3},
+    {"n":119,"q":"Welke eigenschap is nodig voor een ridderharnas?","a":"Tegen een zwaardstoot kunnen","w":["Winddicht zijn","Warm zijn","Heel licht zijn"],"i":"harnas","e":"Een harnas moet een zwaardstoot tegenhouden.","l":3},
+    {"n":120,"q":"Waarom is wol geschikt voor een trui?","a":"Wol is warm","w":["Wol is koud","Wol is ruw als steen","Wol is van ijzer"],"i":"trui","e":"Wol is warm.","l":3},
+    {"n":121,"q":"Waarom kiest een ridder een harnas en geen trui?","a":"Een harnas kan tegen een zwaardstoot, een trui niet","w":["Een trui is koud","Een harnas is van wol","Een trui is een apparaat"],"i":"harnas","e":"Een ridderharnas moet tegen een zwaardstoot kunnen.","l":3},
+    {"n":122,"q":"Wat is een product van slechte kwaliteit?","a":"Een product van een materiaal dat niet goed genoeg is","w":["Een product met te veel onderdelen","Een product zonder eigenschappen","Een product met een uitvinder"],"i":"materialen","e":"De kwaliteit hangt af van het materiaal.","l":3},
+    {"n":123,"q":"Wat hangt af van het materiaal?","a":"De kwaliteit van een product","w":["De naam van de uitvinder","Het weer","De prijs van elektriciteit"],"i":"materialen","e":"De kwaliteit van een product hangt af van het materiaal.","l":3},
+    {"n":124,"q":"Waarom is het slim om bij een probleem naar de natuur te kijken?","a":"Veel uitvindingen worden gedaan door naar de natuur te kijken","w":["De natuur heeft alles al opgelost","Dieren verkopen techniek","De natuur geeft gratis gereedschap"],"i":"kangoeroe","e":"Veel uitvindingen komen uit het kijken naar de natuur.","l":3},
+    {"n":125,"q":"Een uitvinder ziet een kangoeroe springen en bedenkt iets voor sporters. Wat heeft hij gedaan?","a":"Techniek afgekeken van een dier","w":["Een materiaal getest","Een apparaat gesloopt","Een jas gedragen"],"i":"blade","e":"Mensen kijken veel techniek af van dieren. De blade is afgekeken van de poten van een kangoeroe.","l":3},
+    {"n":126,"q":"Een radio doet het niet meer. Wat doe je bij het slopen?","a":"Je haalt hem uit elkaar en kijkt naar de onderdelen","w":["Je gooit hem in de zee","Je wast hem","Je verbrandt hem"],"i":"slopen","e":"Bij slopen haal je een apparaat uit elkaar.","l":3},
+    {"n":127,"q":"Een kind sloopt een oud apparaat met gereedschap. Wat ontdekt het kind?","a":"Dat er veel meer onderdelen in zitten dan je dacht","w":["Dat er maar één onderdeel in zit","Dat het apparaat van wol is","Dat het apparaat een dier is"],"i":"slopen","e":"In een apparaat zitten vaak veel meer onderdelen dan je dacht.","l":3},
+    {"n":128,"q":"Welke volgorde klopt bij het bedenken van een uitvinding?","a":"Eerst een probleem, dan een oplossing bedenken, dan een uitvinding maken","w":["Eerst een uitvinding, dan een probleem, dan een oplossing","Eerst een oplossing, dan een uitvinding, dan een probleem","Eerst een uitvinding maken, dan een oplossing, dan een probleem"],"i":"puzzel","e":"Eerst is er een probleem, dan zoek je een oplossing.","l":3},
+    {"n":129,"q":"Welke volgorde klopt voor het ontstaan van klittenband?","a":"Klitjes in de vacht, ergernis van de uitvinder, klittenband","w":["Klittenband, klitjes in de vacht, ergernis van de uitvinder","Ergernis van de uitvinder, klittenband, klitjes in de vacht","Klittenband, ergernis van de uitvinder, klitjes in de vacht"],"i":"klittenband","e":"De uitvinder ergerde zich aan klitjes en bedacht klittenband.","l":3},
+    {"n":130,"q":"Welke volgorde klopt bij het maken van een product?","a":"Materiaal, fabriek, product","w":["Product, fabriek, materiaal","Fabriek, product, materiaal","Product, materiaal, fabriek"],"i":"materialen","e":"Een product is iets dat in een fabriek is gemaakt, van een materiaal.","l":3},
+    {"n":131,"q":"Welke combinatie van materiaal en eigenschap klopt?","a":"Wol: warm, ijzer: koud","w":["Wol: koud, ijzer: warm","Wol: koud, ijzer: koud","Wol: warm, ijzer: warm"],"i":"materialen","e":"Wol is warm en ijzer is koud.","l":3},
+    {"n":132,"q":"Welke combinatie van kledingstuk en eigenschap klopt?","a":"Brandweerjas: tegen vuur, harnas: tegen een zwaardstoot, trui: warm","w":["Brandweerjas: warm, harnas: tegen vuur, trui: tegen een zwaardstoot","Brandweerjas: tegen een zwaardstoot, harnas: warm, trui: tegen vuur","Brandweerjas: tegen vuur, harnas: warm, trui: tegen een zwaardstoot"],"i":"brandweerjas","e":"Elk kledingstuk heeft eigen eigenschappen nodig.","l":3},
+    {"n":133,"q":"Welke combinatie van dier en uitvinding klopt?","a":"Kangoeroe: blade, hond: klittenband","w":["Kangoeroe: klittenband, hond: blade","Kangoeroe: fiets, hond: tv","Kangoeroe: paperclip, hond: blade"],"i":"kangoeroe","e":"De blade komt van de kangoeroe en klittenband van de hond.","l":3},
+    {"n":134,"q":"Welke twee dingen horen bij afkijken?","a":"Dier en uitvinding","w":["Wol en ijzer","Stekker en stroom","Probleem en jas"],"i":"kangoeroe","e":"Je kijkt naar een dier en bedenkt een uitvinding.","l":3},
+    {"n":135,"q":"Welke twee dingen horen bij in beweging zetten?","a":"Stroom en fietsketting","w":["Wol en katoen","Harnas en jas","Hond en kangoeroe"],"i":"fietsketting","e":"Stroom en een fietsketting kunnen iets in beweging zetten.","l":3},
+    {"n":136,"q":"Welke twee dingen horen bij een materiaal?","a":"Eigenschap en kwaliteit","w":["Stekker en tv","Hond en blade","Kangoeroe en klittenband"],"i":"materialen","e":"Eigenschappen en kwaliteit horen bij een materiaal.","l":3},
+    {"n":137,"q":"Welke twee dingen horen bij een product?","a":"Fabriek en jas","w":["Natuur en dier","Kangoeroe en hond","Klittenband en vacht"],"i":"apparaten","e":"Een product wordt in een fabriek gemaakt, bijvoorbeeld een jas.","l":3},
+    {"n":138,"q":"Welke twee woorden horen bij wat techniek doet?","a":"Makkelijker en sneller","w":["Moeilijker en langzamer","Kapot en nat","Koud en nat"],"i":"apparaten","e":"Techniek maakt dingen makkelijker, sneller of beter.","l":3},
+    {"n":139,"q":"Waar of niet waar: een uitvinding is iets nieuws dat nog niet bestond.","a":"Waar","w":["Niet waar"],"i":"gloeilamp","e":"Dat is een uitvinding.","l":3},
+    {"n":140,"q":"Waar of niet waar: een materiaal is hetzelfde als een product.","a":"Niet waar","w":["Waar"],"i":"materialen","e":"Van een materiaal maak je een product.","l":3},
+    {"n":141,"q":"Waar of niet waar: onderdelen van een apparaat zijn samen nodig om het te laten werken.","a":"Waar","w":["Niet waar"],"i":"onderdelen","e":"Dat klopt.","l":3},
+    {"n":142,"q":"Waar of niet waar: met goed gereedschap gaat slopen beter.","a":"Waar","w":["Niet waar"],"i":"gereedschap","e":"Dat staat in het boek.","l":3},
+    {"n":143,"q":"Waar of niet waar: een product van goed materiaal heeft vaak een betere kwaliteit.","a":"Waar","w":["Niet waar"],"i":"materialen","e":"De kwaliteit hangt af van het materiaal.","l":3},
+    {"n":144,"q":"Waar of niet waar: wol en ijzer hebben dezelfde eigenschappen.","a":"Niet waar","w":["Waar"],"i":"materialen","e":"Wol is warm en ijzer is koud.","l":3},
+    {"n":145,"q":"Waar of niet waar: klittenband is afgekeken van een kangoeroe.","a":"Niet waar","w":["Waar"],"i":"klittenband","e":"Klittenband komt van de vacht van een hond.","l":3},
+    {"n":146,"q":"Waar of niet waar: de poten van een kangoeroe waren het voorbeeld voor de blade.","a":"Waar","w":["Niet waar"],"i":"blade","e":"Dat klopt.","l":3},
+    {"n":147,"q":"Waar of niet waar: een uitvinder bedenkt iets voor het eerst.","a":"Waar","w":["Niet waar"],"i":"uitvinder","e":"Dat is een uitvinder.","l":3},
+    {"n":148,"q":"Waar of niet waar: door te trappen zet je je banden in beweging.","a":"Waar","w":["Niet waar"],"i":"fietsketting","e":"Dat gebeurt via de ketting.","l":3},
+    {"n":149,"q":"Waar of niet waar: een winddichte jas laat de wind door.","a":"Niet waar","w":["Waar"],"i":"regenjas","e":"Winddicht betekent dat de wind er niet doorheen kan.","l":3},
+    {"n":150,"q":"Waar of niet waar: een buigzaam materiaal breekt direct.","a":"Niet waar","w":["Waar"],"i":"buigzaam","e":"Buigzaam betekent dat je het kunt buigen.","l":3},
+    {"n":151,"q":"Welk woord hoort bij 'iets nieuws bedenken dat nog niet bestond'?","a":"Uitvinding","w":["Eigenschap","Kwaliteit","Onderdeel"],"i":"gloeilamp","e":"Een uitvinding is iets nieuws bedenken of maken dat nog niet bestond.","l":4},
+    {"n":152,"q":"Wie bedenkt of maakt iets voor het eerst?","a":"Een uitvinder","w":["Een brandweerman","Een ridder","Een sporter"],"i":"uitvinder","e":"Een uitvinder is een persoon die iets voor het eerst heeft bedacht of gemaakt.","l":4},
+    {"n":153,"q":"Wat zet je in beweging als je op de pedalen van een fiets trapt?","a":"De banden","w":["De stekker","De kangoeroe","De wol"],"i":"fietsketting","e":"Door te trappen zet je je banden in beweging.","l":4},
+    {"n":154,"q":"Welk woord uit de woordenlijst betekent ook 'de machine'?","a":"Apparaat","w":["Materiaal","Product","Eigenschap"],"i":"apparaten","e":"Een apparaat is een ding dat je gebruikt om iets sneller te doen of te maken, de machine.","l":4},
+    {"n":155,"q":"Wat gebeurt er met een tv als er geen elektriciteit is?","a":"Hij werkt niet","w":["Hij werkt harder","Hij wordt een product","Hij gaat slopen"],"i":"stekker","e":"Een tv werkt met elektriciteit, de stroom waardoor een apparaat werkt.","l":4},
+    {"n":156,"q":"Welke twee apparaten noemt de woordenlijst bij elektriciteit?","a":"De tv en de computer","w":["De paperclip en de jas","De fietsketting en het kopje","De blade en het klittenband"],"i":"stekker","e":"Elektriciteit is de stroom waardoor een apparaat werkt, zoals de tv of de computer.","l":4},
+    {"n":157,"q":"Wat gebruik je bij het klussen en ook in de keuken?","a":"Gereedschap","w":["Een uitvinding","Katoen","Een product"],"i":"keukengereedschap","e":"Je gebruikt gereedschap niet alleen bij het klussen, maar ook in de keuken.","l":4},
+    {"n":158,"q":"Wat is katoen?","a":"Een materiaal","w":["Een apparaat","Een uitvinder","Een onderdeel"],"i":"materialen","e":"Een materiaal is waar iets van gemaakt is, bijvoorbeeld katoen of ijzer.","l":4},
+    {"n":159,"q":"Een kopje wordt in een fabriek gemaakt. Wat is een kopje dan?","a":"Een product","w":["Een materiaal","Een eigenschap","Een probleem"],"i":"apparaten","e":"Een product is iets dat in een fabriek is gemaakt, zoals een jas of een kopje.","l":4},
+    {"n":160,"q":"Wat vind je als je een apparaat sloopt?","a":"Veel onderdelen, vaak meer dan je dacht","w":["Alleen één onderdeel","Alleen een stekker","Een kangoeroe"],"i":"slopen","e":"In een apparaat zitten vaak veel meer onderdelen dan je dacht.","l":4},
+    {"n":161,"q":"Welke eigenschap heeft een materiaal dat je kunt buigen?","a":"Buigzaam","w":["Ruw","Winddicht","Warm"],"i":"buigzaam","e":"Sommige materialen zijn buigzaam.","l":4},
+    {"n":162,"q":"Welke eigenschap past bij een jas die de wind tegenhoudt?","a":"Winddicht","w":["Buigzaam","Ruw","Koud"],"i":"regenjas","e":"Sommige materialen zijn winddicht.","l":4},
+    {"n":163,"q":"Wat doet techniek bij een probleem?","a":"Het helpt om het probleem op te lossen","w":["Het helpt om het probleem te vergeten","Het maakt het probleem groter","Het verstopt het probleem"],"i":"puzzel","e":"Als mensen een probleem ontdekken, lossen ze het vaak op met techniek.","l":4},
+    {"n":164,"q":"Waarvan hangt de kwaliteit van een jas af?","a":"Van het materiaal","w":["Van de uitvinder","Van de kleur","Van de winkel"],"i":"trui","e":"De kwaliteit van een product hangt af van het materiaal dat gebruikt is.","l":4},
+    {"n":165,"q":"Een jas is van slecht materiaal gemaakt. Wat is er dan slecht aan de jas?","a":"De kwaliteit","w":["De uitvinding","De elektriciteit","De oplossing"],"i":"trui","e":"Materiaal kan van goede of slechte kwaliteit zijn.","l":4},
+    {"n":166,"q":"Welk materiaal noemt de woordenlijst als voorbeeld van warm?","a":"Wol","w":["IJzer","Het harnas","Het kopje"],"i":"trui","e":"Een eigenschap is bijvoorbeeld: wol is warm.","l":4},
+    {"n":167,"q":"Welk materiaal noemt de woordenlijst als voorbeeld van koud?","a":"IJzer","w":["Wol","Een trui","Een tv"],"i":"materialen","e":"Een eigenschap is bijvoorbeeld: ijzer is koud.","l":4},
+    {"n":168,"q":"Wat heeft een computer nodig om te werken?","a":"Elektriciteit","w":["Katoen","Een paperclip","Gereedschap"],"i":"apparaten","e":"Veel apparaten hebben elektriciteit nodig, zoals de tv of de computer.","l":4},
+    {"n":169,"q":"Wat hebben stroom en een fietsketting gemeen?","a":"Allebei kunnen ze iets in beweging zetten","w":["Allebei kunnen ze iets laten smelten","Allebei zijn ze een materiaal","Allebei zijn ze een probleem"],"i":"fietsketting","e":"Stroom kan iets in beweging zetten, en een fietsketting ook.","l":4},
+    {"n":170,"q":"Een materiaal dat je kunt buigen noem je ...","a":"buigzaam","w":["winddicht","ruw","warm"],"i":"buigzaam","e":"Buigzaam betekent dat je een materiaal kunt buigen.","l":4},
+    {"n":171,"q":"Welk kledingstuk moet tegen vuur kunnen?","a":"De jas van een brandweerman","w":["Het harnas van een ridder","Een regenjas","Een trui"],"i":"brandweerjas","e":"Een jas van een brandweerman moet tegen vuur kunnen.","l":4},
+    {"n":172,"q":"Welk kledingstuk moet tegen een zwaardstoot kunnen?","a":"Het harnas van een ridder","w":["De jas van een brandweerman","Een regenjas","Een trui"],"i":"harnas","e":"Een ridderharnas moet tegen een zwaardstoot kunnen.","l":4},
+    {"n":173,"q":"Wat deed de uitvinder van het klittenband met zijn ergernis over de klitjes in de vacht van zijn hond?","a":"Hij bedacht er klittenband mee","w":["Hij maakte er een blade van","Hij maakte er een jas van","Hij maakte er een paperclip van"],"i":"klittenband","e":"De uitvinder stoorde zich aan de klitjes in de vacht van zijn hond en bedacht klittenband.","l":4},
+    {"n":174,"q":"Wat hebben de blade en klittenband gemeen?","a":"Allebei zijn ze afgekeken van dieren","w":["Allebei zijn ze gemaakt van wol","Allebei werken ze op elektriciteit","Allebei zijn ze een materiaal"],"i":"blade","e":"De blade is afgekeken van een kangoeroe en klittenband van een hond.","l":4},
+    {"n":175,"q":"Wat kun je met een apparaat doen?","a":"Iets sneller doen of maken","w":["Iets duurder maken","Het weer veranderen","Dieren laten praten"],"i":"apparaten","e":"Een apparaat is een ding dat je kunt gebruiken om iets sneller te doen of te maken.","l":4},
+    {"n":176,"q":"Waarom is een paperclip een goed voorbeeld dat techniek niet alleen grote machines is?","a":"Hij is klein maar door mensen bedacht en gemaakt","w":["Hij is groot en gebouwd door robots","Hij is een dier","Hij is een materiaal"],"i":"paperclip","e":"Ook kleine dingen zijn techniek.","l":4},
+    {"n":177,"q":"Een uitvinder zoekt een oplossing voor een probleem. Wat is zijn eerste stap?","a":"Het probleem goed begrijpen","w":["De oplossing weggooien","Een jas aantrekken","Wachten tot de zon schijnt"],"i":"uitvinder","e":"Eerst moet je weten wat het probleem is.","l":4},
+    {"n":178,"q":"Wanneer is een materiaal geschikt voor een product?","a":"Als de eigenschappen passen bij wat het product moet kunnen","w":["Als het materiaal mooi is","Als het materiaal duur is","Als het materiaal zwaar is"],"i":"materialen","e":"De eigenschappen maken het materiaal geschikt of niet.","l":4},
+    {"n":179,"q":"Welk materiaal is niet geschikt voor een brandweerjas?","a":"Een materiaal dat niet tegen vuur kan","w":["Een materiaal dat tegen vuur kan","Een materiaal van goede kwaliteit","Een materiaal dat bij het doel past"],"i":"brandweerjas","e":"Een jas van een brandweerman moet tegen vuur kunnen.","l":4},
+    {"n":180,"q":"Een fiets heeft veel onderdelen. Wat gebeurt er als één belangrijk onderdeel kapotgaat?","a":"De fiets werkt misschien niet meer goed","w":["De fiets werkt beter","Er verandert niets","De fiets wordt groter"],"i":"onderdelen","e":"Onderdelen zijn samen nodig om het apparaat te laten werken.","l":4},
+    {"n":181,"q":"Welk voorbeeld werkt NIET met elektriciteit?","a":"Een fiets","w":["Een tv","Een computer","Een radio"],"i":"fietsketting","e":"Een fiets werkt door trappen.","l":4},
+    {"n":182,"q":"Welke zin klopt over een tv en een fiets?","a":"Een tv werkt met elektriciteit, een fiets met trappen","w":["Een tv werkt met trappen, een fiets met elektriciteit","Allebei werken ze met elektriciteit","Allebei werken ze met trappen"],"i":"apparaten","e":"Een tv heeft stroom nodig, een fiets zet je in beweging door te trappen.","l":4},
+    {"n":183,"q":"Een uitvinder wil een jas bedenken voor een bergbeklimmer. Welke eigenschappen zijn nodig?","a":"Warm en winddicht","w":["Buigzaam en ruw","Koud en doorzichtig","Zwaar en hard"],"i":"regenjas","e":"Voor een berg heb je warmte en winddichtheid nodig.","l":4},
+    {"n":184,"q":"Welke jas past bij een brandweerman en welke bij een ridder?","a":"Brandweerjas tegen vuur, harnas tegen een zwaardstoot","w":["Brandweerjas tegen een zwaardstoot, harnas tegen vuur","Allebei tegen wind","Allebei tegen regen"],"i":"brandweerjas","e":"De eigenschappen zijn gekozen voor het doel.","l":4},
+    {"n":185,"q":"Welke volgorde klopt bij techniek afkijken van een dier?","a":"Kijken naar het dier, begrijpen hoe het werkt, het voor mensen nabouwen","w":["Nabouwen, kijken naar het dier, begrijpen hoe het werkt","Begrijpen hoe het werkt, nabouwen, kijken naar het dier","Kijken naar het dier, nabouwen, begrijpen hoe het werkt"],"i":"kangoeroe","e":"Eerst kijken, dan begrijpen, dan nabouwen.","l":4},
+    {"n":186,"q":"Welk rijtje noemt een natuurvoorbeeld, een apparaat en een materiaal, in die volgorde?","a":"Kangoeroe, tv, wol","w":["Tv, wol, kangoeroe","Wol, kangoeroe, tv","Kangoeroe, wol, tv"],"i":"materialen","e":"Een kangoeroe is een dier, een tv een apparaat en wol een materiaal.","l":4},
+    {"n":187,"q":"Welk voorbeeld laat zien dat techniek iets sneller maakt?","a":"Op de fiets naar school gaan in plaats van lopen","w":["Lopen in plaats van fietsen","Een jas dragen zonder reden","Een kopje vasthouden"],"i":"fietsketting","e":"Techniek helpt ons om dingen makkelijker, sneller of beter te maken.","l":4},
+    {"n":188,"q":"Welk woord is een materiaal en geen product?","a":"Katoen","w":["Jas","Kopje","Fiets"],"i":"materialen","e":"Katoen is een materiaal. De rest zijn producten.","l":4},
+    {"n":189,"q":"Waar of niet waar: een paperclip is techniek.","a":"Waar","w":["Niet waar"],"i":"paperclip","e":"Niet alleen grote machines zijn techniek, ook een paperclip.","l":4},
+    {"n":190,"q":"Waar of niet waar: katoen is een product.","a":"Niet waar","w":["Waar"],"i":"materialen","e":"Katoen is een materiaal. Een jas is een product.","l":4},
+    {"n":191,"q":"Waar of niet waar: een apparaat werkt ook zonder zijn onderdelen.","a":"Niet waar","w":["Waar"],"i":"onderdelen","e":"De onderdelen zijn samen nodig om het apparaat te laten werken.","l":4},
+    {"n":192,"q":"Waar of niet waar: de kwaliteit van een brandweerjas hangt af van het materiaal.","a":"Waar","w":["Niet waar"],"i":"brandweerjas","e":"De kwaliteit van een product hangt af van het materiaal dat gebruikt is.","l":4},
+    {"n":193,"q":"Waar of niet waar: winddicht is een eigenschap van een materiaal.","a":"Waar","w":["Niet waar"],"i":"regenjas","e":"Sommige materialen zijn winddicht, andere warm of buigzaam.","l":4},
+    {"n":194,"q":"Waar of niet waar: een uitvinder kan een probleem oplossen door naar de natuur te kijken.","a":"Waar","w":["Niet waar"],"i":"kangoeroe","e":"Veel uitvindingen worden gedaan door te kijken naar de natuur.","l":4},
+    {"n":195,"q":"Waar of niet waar: gereedschap gebruik je alleen bij het klussen.","a":"Niet waar","w":["Waar"],"i":"keukengereedschap","e":"Je gebruikt gereedschap ook in de keuken.","l":4},
+    {"n":196,"q":"Waar of niet waar: een fietsketting kan iets in beweging zetten.","a":"Waar","w":["Niet waar"],"i":"fietsketting","e":"Door te trappen zet je je banden in beweging.","l":4},
+    {"n":197,"q":"Waar of niet waar: een ridderharnas moet tegen vuur kunnen.","a":"Niet waar","w":["Waar"],"i":"harnas","e":"Een ridderharnas moet tegen een zwaardstoot kunnen. Een brandweerjas moet tegen vuur kunnen.","l":4},
+    {"n":198,"q":"Waar of niet waar: een kopje is een materiaal.","a":"Niet waar","w":["Waar"],"i":"apparaten","e":"Een kopje is een product. Een materiaal is waar iets van gemaakt is.","l":4},
+    {"n":199,"q":"Waar of niet waar: een uitvinding is altijd een grote machine.","a":"Niet waar","w":["Waar"],"i":"uitvinder","e":"Techniek en uitvindingen kunnen ook klein zijn, zoals een paperclip.","l":4},
+    {"n":200,"q":"Waar of niet waar: een oplossing is iets moeilijks waar niet direct een antwoord voor is.","a":"Niet waar","w":["Waar"],"i":"puzzel","e":"Dat is een probleem. Een oplossing is het antwoord op een probleem.","l":4}
+  ],
+  "mascot":{"name":"Tijn","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} draait even na...","{mascot} zoekt het juiste onderdeel!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} draait een rondje van blijdschap!","Klik! Alles past. {mascot} is trots.","Wat een slimme uitvinding!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} liep vast!","Krak! Er schoot een tandje uit bij {mascot}.","Bijna! Op naar de volgende klus!"]},"endTitles":["Supertechnicus! Wat een topscore!","Techniekexpert! Super gedaan!","Goed gedraaid, uitvinder!","Goed geprobeerd! Oefenen maakt je een meester in techniek!"],"confetti":["⚙️","⭐","💡","🎉","✨","🔧","🌟"],"modeSizes":[10,20,50,"all"],"levelNames":["Makkelijk","Gewoon","Pittig","Expert"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

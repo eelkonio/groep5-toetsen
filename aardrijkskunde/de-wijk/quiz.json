@@ -1,0 +1,36 @@
+{
+  "title": "De Wijk-Quiz",
+  "fullName": "Wereldzaken thema 1: De wijk",
+  "webPath": "./",
+  "homeHref": "toetsen.html",
+  "pageTitle": "De Wijk-Quiz met Wijkie",
+  "subject": "Aardrijkskunde",
+  "theme": "Thema 1: De wijk",
+  "description": "Een quiz met 200 vragen over de wijk voor groep 5: woonplaats, winkels, plattegrond, afval, water, gas en stroom.",
+  "intro": "Weet jij alles over de wijk? Test het met {count} verschillende vragen over woonplaats, winkels, plattegrond, afval, water, gas en stroom.",
+  "source": "Gebaseerd op Wereldzaken, groep 5, thema 1: De wijk.",
+  "headerEmoji": "🏘️",
+  "skyline": "🏠🏡🌳🏫🛒🌷🏢🚲🌳🏠",
+  "confetti": ["🎉", "⭐", "🎈", "🏠", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Wijkie",
+    "description": "een lachend huisje met een rood dak, armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Wijkmeester! Wat een topscore!",
+    "Wijkexpert! Super gedaan!",
+    "Goed bezig, wijkwijs!",
+    "Goed geprobeerd! Oefenen maakt je slimmer!"
+  ],
+  "phrases": {
+    "right": ["Je bent een echte wijkexpert!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

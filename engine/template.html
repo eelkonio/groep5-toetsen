@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}}</title>
+<meta name="description" content="{{description}}">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">{{headerEmoji}}</span> {{title}}</h1>
+  <div class="top-actions">
+    {{homeLink}}
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/{{poseBlij}}" alt="{{mascotName}}, {{mascotDescription}}"></div></div>
+      <h2 id="start-title">Hoi! Ik ben {{mascotName}}!</h2>
+      <p>{{intro}}</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/{{poseDenkt}}" alt="{{mascotName}} denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/{{poseFeest}}" alt="{{mascotName}} viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">{{skyline}}</div>
+<footer>{{footer}}</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {{data}};
+</script>
+<script>
+{{js}}
+</script>
+</body>
+</html>

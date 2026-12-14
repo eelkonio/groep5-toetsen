@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water-Quiz met Drupje</title>
+<meta name="description" content="Een quiz met 200 vragen in vier niveaus over water voor groep 5: duinen en dijken, rivieren, kanalen, sluizen, drinkwater en waterzuivering.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">💧</span> Water-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Drupje, een vrolijke lichtblauwe waterdruppel met armen en benen"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Drupje!</h2>
+      <p>Duik erin! Drupje de waterdruppel test je met <strong id="total-questions">200</strong> vragen in vier niveaus over duinen en dijken, rivieren, kanalen, sluizen, drinkwater en waterzuivering.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Drupje denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Drupje viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🌊⛵🌬️🚢🏖️🌉🚰🐟🌊💧</div>
+<footer>Gebaseerd op Wereldzaken, groep 5, thema 4: Water.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Wat beschermt Nederland tegen de zee?","a":"Duinen en dijken","w":["Windmolens en sluizen","Kanalen en rivieren","Vrachtschepen en boeien"],"i":"dijk","e":"Gelukkig wordt ons land beschermd door duinen en dijken.","l":1},
+    {"n":2,"q":"Wat gebeurt er met het land zonder duinen en dijken?","a":"Het zou overstromen","w":["Het zou verdrogen","Het zou groter worden","Het zou gaan vliegen"],"i":"overstroming","e":"Zonder duinen en dijken zou het land overstromen.","l":1},
+    {"n":3,"q":"Ligt Nederland voor een groot deel boven of onder de zeespiegel?","a":"Onder de zeespiegel","w":["Boven de zeespiegel","Precies op de zeespiegel"],"i":"zeespiegel","e":"Nederland ligt voor een groot deel onder de zeespiegel.","l":1},
+    {"n":4,"q":"De zee is op veel plekken ... dan het land.","a":"hoger","w":["lager","droger","warmer"],"i":"zeespiegel","e":"De zee is op veel plekken hoger dan het land.","l":1},
+    {"n":5,"q":"Wat doen dijken?","a":"Ze beschermen het land tegen de zee","w":["Ze maken stroom","Ze brengen vracht","Ze maken drinkwater"],"i":"dijk","e":"Dijken beschermen ons land tegen de zee.","l":1},
+    {"n":6,"q":"Wat maken windmolens op zee?","a":"Stroom","w":["Water","Vracht","Wind"],"i":"windmolens-zee","e":"Die molens maken stroom voor huizen en fabrieken.","l":1},
+    {"n":7,"q":"Waarom is de zee een goede plek voor windmolens?","a":"Het waait er vaak hard","w":["Er zijn daar veel kaarten","Het is er altijd stil","Het is er zout"],"i":"windmolens-zee","e":"Omdat het op zee vaak hard waait, is het een goede plek voor windmolens.","l":1},
+    {"n":8,"q":"Voor wie maken windmolens stroom?","a":"Voor huizen en fabrieken","w":["Alleen voor schepen","Voor vissen","Voor de duinen"],"i":"windmolens-zee","e":"De molens maken stroom voor huizen en fabrieken.","l":1},
+    {"n":9,"q":"Wat doen vrachtschepen op zee?","a":"Ze brengen vracht van de ene plek naar de andere","w":["Ze maken stroom","Ze beschermen het land","Ze pompen water"],"i":"vrachtschip","e":"Over de zee varen vrachtschepen. Zij brengen hun vracht van de ene plek naar de andere.","l":1},
+    {"n":10,"q":"Wat kun je op sommige kaarten zien, naast plaatsnamen?","a":"De hoogte van het land","w":["Hoeveel mensen er wonen","Wat het weer morgen wordt"],"i":"hoogtekaart","e":"Op sommige kaarten kun je de hoogte van het land zien.","l":1},
+    {"n":11,"q":"Wat vind je op andere kaarten over de zee?","a":"De diepte van de zee","w":["De snelheid van de wind","De prijzen van de schepen"],"i":"dieptekaart","e":"Op andere kaarten vind je de diepte van de zee.","l":1},
+    {"n":12,"q":"Hoeveel grote rivieren stromen er door Nederland volgens het boek?","a":"Drie","w":["Twee","Vijf","Zeven"],"i":"rivier","e":"Door Nederland stromen drie grote rivieren.","l":1},
+    {"n":13,"q":"Welke rivier is een van de drie grote rivieren?","a":"De Maas","w":["De Nijl","De Amazone"],"i":"rivier","e":"De Neder-Rijn, de Maas en de Waal zijn de drie grote rivieren.","l":1},
+    {"n":14,"q":"Welke rivier is een regenrivier?","a":"De Maas","w":["De Waal","De Neder-Rijn"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":1},
+    {"n":15,"q":"Wat gebeurt er met het water in de Maas als er veel regen valt?","a":"Het stijgt","w":["Het daalt","Het bevriest","Het verdwijnt"],"i":"regenrivier","e":"Als er veel regen valt, stijgt het water in de Maas.","l":1},
+    {"n":16,"q":"Wat is een kanaal?","a":"Een door mensen gegraven waterweg","w":["Een natuurlijke rivier","Een dijk in zee","Een waterzuivering"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven.","l":1},
+    {"n":17,"q":"Wat verbindt een kanaal?","a":"Twee rivieren of zeeën, of een rivier met een stad","w":["Twee duinen","Twee windmolens","Twee dijken"],"i":"kanaal","e":"Kanalen verbinden twee rivieren of zeeën met elkaar, of een rivier met een stad.","l":1},
+    {"n":18,"q":"Waarom zijn er sluizen?","a":"Het water in een rivier en een kanaal staat niet altijd even hoog","w":["Om stroom te maken","Om water te zuiveren","Om duinen te maken"],"i":"sluis","e":"Omdat het water niet altijd even hoog staat, zijn er sluizen.","l":1},
+    {"n":19,"q":"Wat kan het water in een sluis doen?","a":"Stijgen en dalen","w":["Bevriezen","Branden","Verdwijnen"],"i":"sluis","e":"In een sluis kan het water stijgen en dalen.","l":1},
+    {"n":20,"q":"Wanneer moet een schip door een sluis?","a":"Als het water in een rivier en een kanaal niet even hoog staat","w":["Als het hard waait","Als het schip vol is","Als het regent"],"i":"sluis","e":"Dan moet een schip door een sluis.","l":1},
+    {"n":21,"q":"Een rivier stroomt altijd van ... naar ...","a":"hoog, laag","w":["laag, hoog","links, rechts","noord, zuid"],"i":"rivier","e":"Een rivier stroomt altijd van hoog naar laag.","l":1},
+    {"n":22,"q":"Wat is stroomafwaarts?","a":"Varen met de stroom mee","w":["Varen tegen de stroom in","Varen op zee","Varen door een sluis"],"i":"stroomafwaarts","e":"Vaar je omlaag met de stroom mee, dan vaar je stroomafwaarts.","l":1},
+    {"n":23,"q":"Wat is stroomopwaarts?","a":"Varen tegen de stroom in","w":["Varen met de stroom mee","Varen over zee","Varen in een kanaal"],"i":"stroomopwaarts","e":"Vaar je tegen de stroom in, dan vaar je stroomopwaarts.","l":1},
+    {"n":24,"q":"Wat is rivierwater?","a":"Het water dat door de rivier stroomt","w":["Water uit de kraan","Water onder de grond","Water uit de wc"],"i":"rivier","e":"Rivierwater is het water dat door de rivier stroomt.","l":1},
+    {"n":25,"q":"Wat is grondwater?","a":"Water dat onder de grond zit","w":["Water dat in een rivier stroomt","Water in de zee","Water in een wolk"],"i":"grondwater","e":"Onder de grond zit ook water. Dat water noemen we grondwater.","l":1},
+    {"n":26,"q":"Wat doen ze in een waterwingebied?","a":"Water uit de grond omhoog pompen","w":["Water in de grond stoppen","Schepen laten varen","Stroom maken"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond naar boven.","l":1},
+    {"n":27,"q":"Waarvoor pompen we water uit de grond?","a":"Bijvoorbeeld om er drinkwater van te maken","w":["Om windmolens te laten draaien","Om dijken te bouwen","Om kanalen te graven"],"i":"waterwingebied","e":"Van het water uit de grond maken we bijvoorbeeld drinkwater.","l":1},
+    {"n":28,"q":"Wat is flessenwater vaak?","a":"Grondwater","w":["Zeewater","Water uit het riool"],"i":"flessenwater","e":"Flessenwater kun je in de winkel kopen. Dat is vaak grondwater.","l":1},
+    {"n":29,"q":"Waar komt het water terecht dat je hebt gebruikt om te wassen?","a":"In het riool","w":["In de duinen","In een dijk","In een windmolen"],"i":"riool","e":"Al het water dat we gebruiken om te wassen komt in het riool terecht.","l":1},
+    {"n":30,"q":"Waar komt het water terecht waarmee je de wc doorspoelt?","a":"In het riool","w":["In de sluis","In het waterwingebied","In de duinen"],"i":"riool","e":"Het water van de wc komt in het riool terecht.","l":1},
+    {"n":31,"q":"Wat is een waterzuivering?","a":"Een fabriek die water schoonmaakt","w":["Een fabriek die stroom maakt","Een dijk in zee","Een kanaal tussen twee rivieren"],"i":"waterzuivering","e":"De waterzuivering is een fabriek die water schoonmaakt.","l":1},
+    {"n":32,"q":"Wat gebeurt er met het rioolwater in de waterzuivering?","a":"Het wordt schoongemaakt","w":["Het wordt zout gemaakt","Het wordt omhoog gepompt","Het wordt bevroren"],"i":"waterzuivering","e":"Het water wordt in de waterzuivering schoongemaakt.","l":1},
+    {"n":33,"q":"Waar gaat het water heen als het schoon genoeg is?","a":"Terug naar de rivier","w":["Naar de duinen","Naar de wc","Naar de windmolen"],"i":"waterzuivering","e":"Als het water schoon genoeg is, gaat het weer terug naar de rivier.","l":1},
+    {"n":34,"q":"Waar of niet waar: Nederland ligt voor een groot deel onder de zeespiegel.","a":"Waar","w":["Niet waar"],"i":"zeespiegel","e":"Nederland ligt voor een groot deel onder de zeespiegel.","l":1},
+    {"n":35,"q":"Waar of niet waar: dijken beschermen ons land tegen de zee.","a":"Waar","w":["Niet waar"],"i":"dijk","e":"Dijken beschermen ons land tegen de zee.","l":1},
+    {"n":36,"q":"Waar of niet waar: windmolens op zee maken stroom.","a":"Waar","w":["Niet waar"],"i":"windmolens-zee","e":"Windmolens maken stroom voor huizen en fabrieken.","l":1},
+    {"n":37,"q":"Waar of niet waar: kanalen zijn door mensen gegraven.","a":"Waar","w":["Niet waar"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven.","l":1},
+    {"n":38,"q":"Waar of niet waar: in een sluis kan het water stijgen en dalen.","a":"Waar","w":["Niet waar"],"i":"sluis","e":"In een sluis kan het water stijgen en dalen.","l":1},
+    {"n":39,"q":"Waar of niet waar: een rivier stroomt altijd van laag naar hoog.","a":"Niet waar","w":["Waar"],"i":"rivier","e":"Een rivier stroomt altijd van hoog naar laag.","l":1},
+    {"n":40,"q":"Waar of niet waar: grondwater zit onder de grond.","a":"Waar","w":["Niet waar"],"i":"grondwater","e":"Grondwater zit onder de grond.","l":1},
+    {"n":41,"q":"Waar of niet waar: de Maas is een regenrivier.","a":"Waar","w":["Niet waar"],"i":"regenrivier","e":"Als er veel regen valt, stijgt het water in de Maas.","l":1},
+    {"n":42,"q":"Waar of niet waar: het water van de wc komt in het riool.","a":"Waar","w":["Niet waar"],"i":"riool","e":"Dat water komt in het riool terecht.","l":1},
+    {"n":43,"q":"Waar of niet waar: de waterzuivering is een fabriek die water schoonmaakt.","a":"Waar","w":["Niet waar"],"i":"waterzuivering","e":"Dat is de waterzuivering.","l":1},
+    {"n":44,"q":"Waar of niet waar: zonder duinen en dijken zou het land overstromen.","a":"Waar","w":["Niet waar"],"i":"overstroming","e":"Duinen en dijken beschermen ons land.","l":1},
+    {"n":45,"q":"Waar of niet waar: de zee is overal lager dan het land.","a":"Niet waar","w":["Waar"],"i":"zeespiegel","e":"De zee is op veel plekken hoger dan het land.","l":1},
+    {"n":46,"q":"Drupje de waterdruppel wordt doorgespoeld door de wc. Waar komt hij terecht?","a":"In het riool","w":["In het waterwingebied","In de windmolen"],"i":"mascot-blij","e":"Water van de wc komt in het riool terecht.","l":1},
+    {"n":47,"q":"Drupje wil weten waar drinkwater vandaan kan komen. Wat is een antwoord?","a":"Uit grondwater","w":["Uit een windmolen","Uit een sluis"],"i":"mascot-denkt","e":"Van water uit de grond maken we bijvoorbeeld drinkwater.","l":1},
+    {"n":48,"q":"Waar vaart een vrachtschip?","a":"Over de zee","w":["Over de duinen","Door het riool"],"i":"vrachtschip","e":"Over de zee varen vrachtschepen.","l":1},
+    {"n":49,"q":"Wat is de Waal?","a":"Een grote rivier in Nederland","w":["Een kanaal","Een windmolen"],"i":"rivier","e":"De Waal is een van de drie grote rivieren.","l":1},
+    {"n":50,"q":"Welke van deze is geen rivier?","a":"Sluis","w":["Maas","Waal","Neder-Rijn"],"i":"sluis","e":"De Maas, de Waal en de Neder-Rijn zijn rivieren. Een sluis niet.","l":1},
+    {"n":51,"q":"Welk rijtje bestaat uit de drie grote rivieren?","a":"Neder-Rijn, Maas en Waal","w":["Maas, Waal en Amazone","Waal, Nijl en Maas","Neder-Rijn, Donau en Waal"],"i":"rivier","e":"De Neder-Rijn, de Maas en de Waal stromen door Nederland.","l":2},
+    {"n":52,"q":"Wat gebeurt er als het in het gebied van de Maas veel regent?","a":"Het water in de Maas stijgt","w":["Het water in de Maas daalt","De Maas droogt op","De Maas stroomt omhoog"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":2},
+    {"n":53,"q":"Waarom noem je de Maas een regenrivier?","a":"Het water stijgt als er veel regen valt","w":["Er zit altijd regen in","Het is een kanaal","Het is zout"],"i":"regenrivier","e":"Bij veel regen stijgt het water in de Maas.","l":2},
+    {"n":54,"q":"Een schip vaart van een rivier naar een kanaal, maar het water staat niet even hoog. Wat is nodig?","a":"Een sluis","w":["Een dijk","Een windmolen","Een duin"],"i":"sluis","e":"In een sluis kan het water stijgen en dalen.","l":2},
+    {"n":55,"q":"Een schip vaart omlaag met de stroom mee. Hoe heet dat?","a":"Stroomafwaarts","w":["Stroomopwaarts","Zeewaarts"],"i":"stroomafwaarts","e":"Met de stroom mee varen is stroomafwaarts.","l":2},
+    {"n":56,"q":"Een schip vaart tegen de stroom in. Hoe heet dat?","a":"Stroomopwaarts","w":["Stroomafwaarts","Zeewaarts"],"i":"stroomopwaarts","e":"Tegen de stroom in varen is stroomopwaarts.","l":2},
+    {"n":57,"q":"Wie hebben de kanalen gegraven?","a":"Mensen","w":["De rivieren zelf","De zee","De wind"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven.","l":2},
+    {"n":58,"q":"Een kanaal verbindt ...","a":"twee rivieren of twee zeeën","w":["twee duinen","twee windmolens","twee dijken"],"i":"kanaal","e":"Kanalen verbinden twee rivieren of zeeën met elkaar.","l":2},
+    {"n":59,"q":"Een kanaal kan ook een rivier verbinden met een ...","a":"stad","w":["duin","regenwolk","windmolen"],"i":"kanaal","e":"Kanalen verbinden ook een rivier met een stad.","l":2},
+    {"n":60,"q":"Op welke kaart zie je hoe hoog het land is?","a":"Op een kaart met de hoogte van het land","w":["Op een kaart met de diepte van de zee","Op een stratenplan van een dorp"],"i":"hoogtekaart","e":"Op sommige kaarten kun je de hoogte van het land zien.","l":2},
+    {"n":61,"q":"Op welke kaart zie je hoe diep de zee is?","a":"Op een kaart met de diepte van de zee","w":["Op een kaart met de hoogte van het land","Op een stratenplan van een dorp"],"i":"dieptekaart","e":"Op andere kaarten vind je de diepte van de zee.","l":2},
+    {"n":62,"q":"Windmolens op zee maken stroom voor ...","a":"huizen en fabrieken","w":["dijken en duinen","schepen en sluizen","kanalen en rivieren"],"i":"windmolens-zee","e":"Die molens maken stroom voor huizen en fabrieken.","l":2},
+    {"n":63,"q":"Waarom staan er windmolens op zee?","a":"Het waait er vaak hard","w":["Er zijn daar veel huizen","Schepen blijven er stilstaan","Het is er warm"],"i":"windmolens-zee","e":"Op zee waait het vaak hard.","l":2},
+    {"n":64,"q":"Wat brengen vrachtschepen van de ene plek naar de andere?","a":"Vracht","w":["Stroom","Regen","Duinen"],"i":"vrachtschip","e":"Vrachtschepen brengen hun vracht van plek naar plek.","l":2},
+    {"n":65,"q":"Welk water pompen ze omhoog in een waterwingebied?","a":"Grondwater","w":["Rivierwater","Zeewater","Rioolwater"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond naar boven.","l":2},
+    {"n":66,"q":"Welk water stroomt door de rivier?","a":"Rivierwater","w":["Grondwater","Rioolwater","Flessenwater"],"i":"rivier","e":"Rivierwater is het water dat door de rivier stroomt.","l":2},
+    {"n":67,"q":"Waar komt water terecht dat je hebt gebruikt om te wassen?","a":"In het riool","w":["In het waterwingebied","In de duinen"],"i":"riool","e":"Dat water komt in het riool terecht.","l":2},
+    {"n":68,"q":"Hoe komt schoon water weer terug in de natuur?","a":"Het gaat terug naar de rivier","w":["Het gaat terug naar de wc","Het gaat naar de duinen"],"i":"waterzuivering","e":"Als het water schoon genoeg is, gaat het weer terug naar de rivier.","l":2},
+    {"n":69,"q":"Wat voor soort gebouw is de waterzuivering?","a":"Een fabriek","w":["Een dijk","Een sluis","Een kanaal"],"i":"waterzuivering","e":"De waterzuivering is een fabriek die water schoonmaakt.","l":2},
+    {"n":70,"q":"Waarom wordt gebruikt water schoongemaakt?","a":"Zodat het weer terug naar de rivier kan","w":["Zodat het weer door de wc kan","Zodat het de duinen beschermt"],"i":"waterzuivering","e":"Als het water schoon genoeg is, gaat het terug naar de rivier.","l":2},
+    {"n":71,"q":"Waar of niet waar: de Waal is een van de drie grote rivieren.","a":"Waar","w":["Niet waar"],"i":"rivier","e":"Neder-Rijn, Maas en Waal zijn de drie grote rivieren.","l":2},
+    {"n":72,"q":"Waar of niet waar: stroomopwaarts betekent met de stroom mee.","a":"Niet waar","w":["Waar"],"i":"stroomopwaarts","e":"Stroomopwaarts is tegen de stroom in.","l":2},
+    {"n":73,"q":"Waar of niet waar: stroomafwaarts betekent met de stroom mee.","a":"Waar","w":["Niet waar"],"i":"stroomafwaarts","e":"Stroomafwaarts is omlaag met de stroom mee.","l":2},
+    {"n":74,"q":"Waar of niet waar: een kanaal verbindt twee rivieren of zeeën.","a":"Waar","w":["Niet waar"],"i":"kanaal","e":"Kanalen verbinden rivieren of zeeën met elkaar.","l":2},
+    {"n":75,"q":"Waar of niet waar: op veel plekken is de zee lager dan het land in Nederland.","a":"Niet waar","w":["Waar"],"i":"zeespiegel","e":"Nederland ligt voor een groot deel onder de zeespiegel. De zee is op veel plekken hoger dan het land.","l":2},
+    {"n":76,"q":"Waar of niet waar: windmolens op zee maken stroom voor huizen en fabrieken.","a":"Waar","w":["Niet waar"],"i":"windmolens-zee","e":"Dat staat zo in het boek.","l":2},
+    {"n":77,"q":"Waar of niet waar: flessenwater is vaak grondwater.","a":"Waar","w":["Niet waar"],"i":"flessenwater","e":"Flessenwater is vaak grondwater.","l":2},
+    {"n":78,"q":"Waar of niet waar: rivierwater zit onder de grond.","a":"Niet waar","w":["Waar"],"i":"rivier","e":"Rivierwater stroomt door de rivier. Grondwater zit onder de grond.","l":2},
+    {"n":79,"q":"Waar of niet waar: wc-water komt in het riool terecht.","a":"Waar","w":["Niet waar"],"i":"riool","e":"Het water van de wc komt in het riool.","l":2},
+    {"n":80,"q":"Waar of niet waar: het water uit de waterzuivering gaat naar de wc.","a":"Niet waar","w":["Waar"],"i":"waterzuivering","e":"Het schone water gaat terug naar de rivier.","l":2},
+    {"n":81,"q":"Waar of niet waar: bij veel regen stijgt het water in de Maas.","a":"Waar","w":["Niet waar"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":2},
+    {"n":82,"q":"Waar of niet waar: een rivier stroomt altijd van hoog naar laag.","a":"Waar","w":["Niet waar"],"i":"rivier","e":"Een rivier stroomt altijd van hoog naar laag.","l":2},
+    {"n":83,"q":"Welk woord hoort niet in het rijtje: Maas, Waal, Neder-Rijn, sluis?","a":"sluis","w":["Maas","Waal","Neder-Rijn"],"i":"sluis","e":"Maas, Waal en Neder-Rijn zijn rivieren. Een sluis niet.","l":2},
+    {"n":84,"q":"Welk woord hoort niet in het rijtje: riool, waterzuivering, rivier, windmolen?","a":"windmolen","w":["riool","waterzuivering","rivier"],"i":"windmolens-zee","e":"Riool, waterzuivering en rivier horen bij de weg van het gebruikte water.","l":2},
+    {"n":85,"q":"Welke van deze beschermt het land tegen de zee?","a":"Een dijk","w":["Een sluis","Een kanaal","Een windmolen"],"i":"dijk","e":"Dijken beschermen ons land tegen de zee.","l":2},
+    {"n":86,"q":"Welke van deze maakt stroom?","a":"Een windmolen","w":["Een dijk","Een sluis","Een kanaal"],"i":"windmolens-zee","e":"Windmolens maken stroom.","l":2},
+    {"n":87,"q":"Welke van deze laat het water stijgen en dalen voor boten?","a":"Een sluis","w":["Een dijk","Een windmolen","Een duin"],"i":"sluis","e":"In een sluis stijgt en daalt het water.","l":2},
+    {"n":88,"q":"Welke van deze maakt gebruikt water schoon?","a":"Een waterzuivering","w":["Een sluis","Een dijk","Een windmolen"],"i":"waterzuivering","e":"De waterzuivering is een fabriek die water schoonmaakt.","l":2},
+    {"n":89,"q":"Welke van deze is door mensen gegraven?","a":"Een kanaal","w":["De Maas","De Waal","De Neder-Rijn"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven.","l":2},
+    {"n":90,"q":"Waar zit grondwater?","a":"Onder de grond","w":["In de lucht","In de zee","In een wolk"],"i":"grondwater","e":"Onder de grond zit water: het grondwater.","l":2},
+    {"n":91,"q":"Wat maken ze bijvoorbeeld van het water dat uit de grond wordt gepompt?","a":"Drinkwater","w":["Rioolwater","Zeewater","Regenwater"],"i":"drinkwater","e":"Van water uit de grond maken we bijvoorbeeld drinkwater.","l":2},
+    {"n":92,"q":"Drupje valt als regen in het gebied van de Maas. Er valt veel regen. Wat gebeurt er met het water in de Maas?","a":"Het stijgt","w":["Het daalt","Het stopt"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":2},
+    {"n":93,"q":"Drupje wordt doorgespoeld door de wc. Wat is zijn eerste stop?","a":"Het riool","w":["De waterzuivering","De rivier"],"i":"riool","e":"Eerst komt het water in het riool terecht.","l":2},
+    {"n":94,"q":"Drupje wordt schoongemaakt. Waar is hij nu?","a":"In de waterzuivering","w":["In het waterwingebied","In de sluis"],"i":"waterzuivering","e":"In de waterzuivering wordt het water schoongemaakt.","l":2},
+    {"n":95,"q":"Drupje gaat omhoog in een sluis. Wat gebeurt er?","a":"Het water in de sluis stijgt","w":["Het water stroomt weg","De sluis valt om"],"i":"sluis","e":"In een sluis kan het water stijgen.","l":2},
+    {"n":96,"q":"Drupje vaart stroomafwaarts. Welke kant op?","a":"Met de stroom mee, omlaag","w":["Tegen de stroom in, omhoog","Over het land"],"i":"stroomafwaarts","e":"Stroomafwaarts is met de stroom mee.","l":2},
+    {"n":97,"q":"Welke zin over de zee is juist?","a":"Over de zee varen vrachtschepen en er staan windmolens","w":["Op zee rijden vrachtauto's","Op zee staan duinen","Op zee staan alleen sluizen"],"i":"windmolens-zee","e":"Over de zee varen vrachtschepen en windmolens maken er stroom.","l":2},
+    {"n":98,"q":"Welke zin over rivieren is juist?","a":"Een rivier stroomt van hoog naar laag","w":["Een rivier stroomt van laag naar hoog","Een rivier is door mensen gegraven","Een rivier is altijd even hoog"],"i":"rivier","e":"Een rivier stroomt altijd van hoog naar laag.","l":2},
+    {"n":99,"q":"Welke zin over kanalen is juist?","a":"Kanalen zijn door mensen gegraven","w":["Kanalen stromen altijd naar boven","Kanalen zijn een soort dijk"],"i":"kanaal","e":"Kanalen zijn gegraven door mensen.","l":2},
+    {"n":100,"q":"Welke zin over de Maas is juist?","a":"De Maas is een regenrivier","w":["De Maas is een kanaal","De Maas is door mensen gegraven"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":2},
+    {"n":101,"q":"Wat is het verschil tussen stroomafwaarts en stroomopwaarts?","a":"Afwaarts is met de stroom mee, opwaarts is tegen de stroom in","w":["Afwaarts is tegen de stroom in, opwaarts is met de stroom mee","Afwaarts is op zee, opwaarts is op een kanaal","Er is geen verschil"],"i":"stroomafwaarts","e":"Afwaarts is omlaag met de stroom mee. Opwaarts is tegen de stroom in.","l":3},
+    {"n":102,"q":"Wat is het verschil tussen rivierwater en grondwater?","a":"Rivierwater stroomt door de rivier, grondwater zit onder de grond","w":["Rivierwater zit onder de grond, grondwater stroomt door de rivier","Rivierwater is gebruikt, grondwater is nieuw","Er is geen verschil"],"i":"grondwater","e":"Rivierwater stroomt door de rivier. Grondwater zit onder de grond.","l":3},
+    {"n":103,"q":"Wat is het verschil tussen een rivier en een kanaal?","a":"Een rivier stroomt van nature, een kanaal is door mensen gegraven","w":["Een kanaal stroomt van nature, een rivier is door mensen gegraven","Een rivier is altijd zout, een kanaal is zoet","Er is geen verschil"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven.","l":3},
+    {"n":104,"q":"Wat is het verschil tussen een sluis en een dijk?","a":"Een dijk beschermt tegen de zee, in een sluis stijgt en daalt het water voor boten","w":["Een sluis beschermt tegen de zee, een dijk laat boten stijgen en dalen","Een dijk maakt stroom, een sluis maakt drinkwater","Er is geen verschil"],"i":"sluis","e":"Dijken beschermen ons land tegen de zee. Een sluis laat boten van rivier naar kanaal varen.","l":3},
+    {"n":105,"q":"Wat is het verschil tussen het riool en de waterzuivering?","a":"Door het riool stroomt het vuile water weg, in de waterzuivering wordt het schoongemaakt","w":["In het riool wordt het water schoongemaakt, in de waterzuivering stroomt het weg","Het riool maakt stroom, de waterzuivering ook","Er is geen verschil"],"i":"riool","e":"Eerst komt het gebruikte water in het riool, daarna wordt het schoongemaakt.","l":3},
+    {"n":106,"q":"Welke volgorde klopt voor het water dat je hebt gebruikt?","a":"Eerst het riool, dan de waterzuivering, dan de rivier","w":["Eerst de rivier, dan het riool, dan de waterzuivering","Eerst de waterzuivering, dan het riool, dan de rivier","Eerst het riool, dan de rivier, dan de waterzuivering"],"i":"waterzuivering","e":"Het water komt in het riool, wordt schoongemaakt en gaat dan terug naar de rivier.","l":3},
+    {"n":107,"q":"Hoe wordt grondwater drinkwater?","a":"Het wordt in een waterwingebied omhoog gepompt en wordt dan drinkwater","w":["Het wordt in een waterzuivering omhoog gepompt","Het stroomt door een sluis","Het wordt door een windmolen gemaakt"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond om er drinkwater van te maken.","l":3},
+    {"n":108,"q":"Welke combinatie over water klopt?","a":"Rivierwater: in de rivier, grondwater: onder de grond, rioolwater: in het riool","w":["Rivierwater: in het riool, grondwater: in de rivier, rioolwater: onder de grond","Rivierwater: onder de grond, grondwater: in het riool, rioolwater: in de rivier","Rivierwater: onder de grond, grondwater: in de rivier, rioolwater: in het riool"],"i":"grondwater","e":"Elk water zit op zijn eigen plek.","l":3},
+    {"n":109,"q":"Wat laat een kaart met de hoogte zien en wat een kaart met de diepte?","a":"Hoogte van het land en diepte van de zee","w":["Diepte van het land en hoogte van de zee","Hoogte van de wolken en diepte van de rivier","Allebei de hoogte van het land"],"i":"hoogtekaart","e":"Sommige kaarten tonen de hoogte van het land, andere de diepte van de zee.","l":3},
+    {"n":110,"q":"Waarom heeft Nederland duinen en dijken nodig?","a":"De zee is op veel plekken hoger dan het land","w":["Het land ligt overal hoger dan de zee","Er valt veel regen","Er staan veel windmolens"],"i":"zeespiegel","e":"Zonder duinen en dijken zou het land overstromen, omdat de zee hoger is dan het land.","l":3},
+    {"n":111,"q":"Wat is NIET waar over windmolens op zee?","a":"Ze maken water voor de kraan","w":["Ze maken stroom","Ze staan waar het vaak hard waait","Ze leveren stroom aan huizen en fabrieken"],"i":"windmolens-zee","e":"Windmolens maken stroom, geen water.","l":3},
+    {"n":112,"q":"Wat is NIET waar over een sluis?","a":"Een sluis beschermt het land tegen de zee","w":["Een sluis laat water stijgen en dalen","Een sluis helpt boten van rivier naar kanaal","Een sluis is nodig als het water niet even hoog staat"],"i":"sluis","e":"Dijken en duinen beschermen tegen de zee, een sluis niet.","l":3},
+    {"n":113,"q":"Wat is NIET waar over de Maas?","a":"De Maas is door mensen gegraven","w":["De Maas is een van de drie grote rivieren","De Maas is een regenrivier","Het water van de Maas stijgt bij veel regen"],"i":"regenrivier","e":"De Maas is een rivier, geen kanaal.","l":3},
+    {"n":114,"q":"Wat is NIET waar over flessenwater?","a":"Het is meestal rioolwater","w":["Het is vaak grondwater","Je koopt het in de winkel","Je kunt het drinken"],"i":"flessenwater","e":"Flessenwater is vaak grondwater.","l":3},
+    {"n":115,"q":"Wat is NIET waar over de waterzuivering?","a":"Hier wordt stroom gemaakt","w":["Het is een fabriek","Het maakt gebruikt water schoon","Het schone water gaat terug naar de rivier"],"i":"waterzuivering","e":"In de waterzuivering wordt water schoongemaakt.","l":3},
+    {"n":116,"q":"Een boot wil van een kanaal naar een rivier die lager ligt. Wat doet het water in de sluis?","a":"Het daalt","w":["Het stijgt","Het maakt stroom","Het bevriest"],"i":"sluis","e":"In de sluis daalt het water tot de hoogte van de rivier.","l":3},
+    {"n":117,"q":"Een boot wil van een rivier naar een kanaal dat hoger ligt. Wat doet het water in de sluis?","a":"Het stijgt","w":["Het daalt","Het maakt stroom","Het bevriest"],"i":"sluis","e":"In de sluis stijgt het water tot de hoogte van het kanaal.","l":3},
+    {"n":118,"q":"Na veel regen staat de Maas hoger. Wat is er gebeurd?","a":"Het water in de Maas is gestegen","w":["De Maas is een kanaal geworden","De Maas stroomt nu omhoog","De zee is gedaald"],"i":"regenrivier","e":"Als er veel regen valt, stijgt het water in de Maas.","l":3},
+    {"n":119,"q":"Welke twee zijn allebei een grote rivier in Nederland?","a":"Maas en Waal","w":["Maas en sluis","Waal en kanaal","Neder-Rijn en dijk"],"i":"rivier","e":"De Maas en de Waal horen bij de drie grote rivieren.","l":3},
+    {"n":120,"q":"Welke twee beschermen het land tegen de zee?","a":"Duinen en dijken","w":["Duinen en sluizen","Dijken en kanalen","Sluizen en windmolens"],"i":"dijk","e":"Duinen en dijken beschermen ons land.","l":3},
+    {"n":121,"q":"Welke twee horen bij het maken van drinkwater uit de grond?","a":"Grondwater en waterwingebied","w":["Rioolwater en waterzuivering","Zeewater en dijk","Rivierwater en sluis"],"i":"waterwingebied","e":"In een waterwingebied wordt grondwater omhoog gepompt.","l":3},
+    {"n":122,"q":"Welke twee horen bij het schoonmaken van gebruikt water?","a":"Riool en waterzuivering","w":["Riool en windmolen","Sluis en waterzuivering","Dijk en riool"],"i":"riool","e":"Het gebruikte water gaat door het riool naar de waterzuivering.","l":3},
+    {"n":123,"q":"Welke twee horen bij het varen van schepen?","a":"Vrachtschip en sluis","w":["Vrachtschip en dijk","Vrachtschip en grondwater","Vrachtschip en riool"],"i":"vrachtschip","e":"Schepen varen en gaan soms door een sluis.","l":3},
+    {"n":124,"q":"Drupje drinkt een kopje thee uit de kraan. Waar kan het water vandaan komen?","a":"Bijvoorbeeld uit grondwater dat in een waterwingebied is opgepompt","w":["Uit een windmolen","Uit een sluis","Uit de dijk"],"i":"drinkwater","e":"Van water uit de grond maken we bijvoorbeeld drinkwater.","l":3},
+    {"n":125,"q":"Drupje wil van de Waal naar de Maas. Wat kan twee rivieren met elkaar verbinden?","a":"Een kanaal","w":["Een dijk","Een duin","Een waterzuivering"],"i":"kanaal","e":"Kanalen verbinden twee rivieren of zeeën met elkaar.","l":3},
+    {"n":126,"q":"Drupje valt in een regenrivier. Welke rivier is dat in het boek?","a":"De Maas","w":["De Waal","De Neder-Rijn","Het kanaal"],"i":"regenrivier","e":"De Maas is een regenrivier.","l":3},
+    {"n":127,"q":"Welke zin over rivierwater en grondwater klopt?","a":"Rivierwater stroomt erboven, grondwater zit eronder","w":["Grondwater stroomt erboven, rivierwater zit eronder","Allebei zitten ze onder de grond","Allebei stromen ze door de rivier"],"i":"grondwater","e":"Rivierwater stroomt door de rivier. Grondwater zit onder de grond.","l":3},
+    {"n":128,"q":"Veel land ligt lager dan de zee. Wat zou er zonder dijken gebeuren?","a":"Het land zou overstromen","w":["De zee zou opdrogen","De rivieren zouden stoppen","De windmolens zouden stilstaan"],"i":"overstroming","e":"Zonder duinen en dijken zou het land overstromen.","l":3},
+    {"n":129,"q":"Wat is een goede reden om een windmolen op zee te zetten?","a":"Op zee waait het vaak hard","w":["Op zee is meer ruimte voor huizen","Op zee staat altijd een sluis","In de duinen is nooit wind"],"i":"windmolens-zee","e":"Omdat het op zee vaak hard waait, is het een goede plek.","l":3},
+    {"n":130,"q":"Op sommige kaarten zie je of een plek hoog of laag ligt. Wat laat zo'n kaart zien?","a":"De hoogte van het land","w":["De diepte van de zee","De route van een sluis","De windrichting"],"i":"hoogtekaart","e":"Op sommige kaarten kun je de hoogte van het land zien.","l":3},
+    {"n":131,"q":"Een kaart laat zien dat de zee dicht bij de kust ondiep is en verder weg diep. Wat laat die kaart zien?","a":"De diepte van de zee","w":["De hoogte van het land","De route van een sluis","De windrichting"],"i":"dieptekaart","e":"Op sommige kaarten vind je de diepte van de zee.","l":3},
+    {"n":132,"q":"Welk rijtje noemt alleen soorten water uit het boek?","a":"Rivierwater, grondwater en flessenwater","w":["Rivierwater, stroomwater en luchtwater","Grondwater, windwater en duinwater","Flessenwater, dijkwater en sluiswater"],"i":"flessenwater","e":"Rivierwater, grondwater en flessenwater komen in het thema voor.","l":3},
+    {"n":133,"q":"Welke zin over drinkwater klopt?","a":"Drinkwater wordt bijvoorbeeld gemaakt van water uit de grond","w":["Drinkwater wordt gemaakt van water uit de wc zonder schoonmaken","Drinkwater komt rechtstreeks uit de zee","Drinkwater komt uit windmolens"],"i":"drinkwater","e":"Van water uit de grond maken we bijvoorbeeld drinkwater.","l":3},
+    {"n":134,"q":"Welke zin over het riool klopt?","a":"Al het water van wassen en de wc komt in het riool","w":["Alleen regenwater komt in het riool","Het riool brengt water naar de kraan","Het riool staat langs de dijk"],"i":"riool","e":"Gebruikt water komt in het riool terecht.","l":3},
+    {"n":135,"q":"Wat moet een schip doen als het water in rivier en kanaal niet even hoog staat?","a":"Door een sluis varen","w":["Door een waterzuivering varen","Over de dijk varen","Door het riool varen"],"i":"sluis","e":"Als het water in een rivier en een kanaal niet even hoog staat, moet een schip door een sluis.","l":3},
+    {"n":136,"q":"Welke combinatie klopt?","a":"Dijk: beschermen, sluis: stijgen en dalen, windmolen: stroom maken","w":["Dijk: stroom maken, sluis: beschermen, windmolen: stijgen en dalen","Dijk: stijgen en dalen, sluis: stroom maken, windmolen: beschermen","Dijk: stroom maken, sluis: stijgen en dalen, windmolen: beschermen"],"i":"dijk","e":"Een dijk beschermt, in een sluis stijgt en daalt het water, een windmolen maakt stroom.","l":3},
+    {"n":137,"q":"Welke combinatie over rivieren en kanalen klopt?","a":"Rivier: van hoog naar laag, kanaal: gegraven, Maas: regenrivier","w":["Rivier: gegraven, kanaal: van hoog naar laag, Maas: regenrivier","Rivier: van hoog naar laag, kanaal: regenrivier, Maas: gegraven","Rivier: regenrivier, kanaal: van hoog naar laag, Maas: gegraven"],"i":"rivier","e":"Een rivier stroomt van hoog naar laag, een kanaal is gegraven en de Maas is een regenrivier.","l":3},
+    {"n":138,"q":"Wat gebeurt er op zee?","a":"Vrachtschepen varen en windmolens maken stroom","w":["Duinen varen en dijken maken stroom","Sluizen varen en kanalen maken stroom","Rivieren varen en riolen maken stroom"],"i":"vrachtschip","e":"Over de zee varen vrachtschepen en windmolens maken er stroom.","l":3},
+    {"n":139,"q":"Waar of niet waar: zowel duinen als dijken beschermen tegen de zee.","a":"Waar","w":["Niet waar"],"i":"dijk","e":"Beide beschermen ons land.","l":3},
+    {"n":140,"q":"Waar of niet waar: een sluis beschermt het land tegen de zee.","a":"Niet waar","w":["Waar"],"i":"sluis","e":"Dat doen duinen en dijken. Een sluis laat boten van rivier naar kanaal varen.","l":3},
+    {"n":141,"q":"Waar of niet waar: gebruikt rioolwater gaat zonder schoonmaken terug naar de rivier.","a":"Niet waar","w":["Waar"],"i":"waterzuivering","e":"Het wordt eerst in de waterzuivering schoongemaakt.","l":3},
+    {"n":142,"q":"Waar of niet waar: windmolens zijn handig op zee, omdat het daar vaak hard waait.","a":"Waar","w":["Niet waar"],"i":"windmolens-zee","e":"Op zee waait het vaak hard.","l":3},
+    {"n":143,"q":"Waar of niet waar: stroomopwaarts varen is tegen de stroom in varen.","a":"Waar","w":["Niet waar"],"i":"stroomopwaarts","e":"Stroomopwaarts is tegen de stroom in.","l":3},
+    {"n":144,"q":"Waar of niet waar: wat je met de wc doorspoelt, komt in het riool.","a":"Waar","w":["Niet waar"],"i":"riool","e":"Dat water komt in het riool terecht.","l":3},
+    {"n":145,"q":"Waar of niet waar: in een waterwingebied wordt grondwater uit de grond gehaald.","a":"Waar","w":["Niet waar"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond naar boven.","l":3},
+    {"n":146,"q":"Waar of niet waar: sommige kaarten laten de diepte van de zee zien.","a":"Waar","w":["Niet waar"],"i":"dieptekaart","e":"Op sommige kaarten vind je de diepte van de zee.","l":3},
+    {"n":147,"q":"Waar of niet waar: op een kaart met de hoogte van het land zie je hoe diep de zee is.","a":"Niet waar","w":["Waar"],"i":"hoogtekaart","e":"Dat zie je op een kaart met de diepte van de zee.","l":3},
+    {"n":148,"q":"Waar of niet waar: het water in een rivier en in een kanaal staat altijd even hoog.","a":"Niet waar","w":["Waar"],"i":"sluis","e":"Daarom zijn er sluizen.","l":3},
+    {"n":149,"q":"Waar of niet waar: in de waterzuivering wordt zeewater gemaakt tot drinkwater.","a":"Niet waar","w":["Waar"],"i":"waterzuivering","e":"In de waterzuivering wordt gebruikt water schoongemaakt.","l":3},
+    {"n":150,"q":"Waar of niet waar: een kanaal kan een rivier met een stad verbinden.","a":"Waar","w":["Niet waar"],"i":"kanaal","e":"Kanalen verbinden ook een rivier met een stad.","l":3},
+    {"n":151,"q":"Hoe komt een schip van de rivier in een kanaal als het water niet even hoog staat?","a":"Het vaart een sluis in, waar het water stijgt of daalt","w":["Het vaart over de dijk","Het wacht tot het gaat regenen","Het vaart dwars door de duinen"],"i":"sluis","e":"In een sluis kan het water stijgen en dalen. Zo kunnen boten toch van een rivier naar een kanaal varen.","l":4},
+    {"n":152,"q":"Waarom stroomt het water in een rivier altijd dezelfde kant op?","a":"Het stroomt altijd van hoog naar laag","w":["Windmolens duwen het vooruit","Sluizen pompen het rond","Het volgt de kanalen"],"i":"rivier","e":"Een rivier stroomt altijd van hoog naar laag.","l":4},
+    {"n":153,"q":"Waarom zou een groot deel van Nederland overstromen zonder duinen en dijken?","a":"Het land ligt voor een groot deel onder de zeespiegel","w":["Er varen te veel vrachtschepen","Er staan te veel windmolens","De rivieren zijn gegraven"],"i":"overstroming","e":"Nederland ligt voor een groot deel onder de zeespiegel. De zee is op veel plekken hoger dan het land. Duinen en dijken beschermen ons.","l":4},
+    {"n":154,"q":"Wat is het werk van duinen en dijken samen?","a":"Het land beschermen tegen de zee","w":["Schepen omhoog en omlaag brengen","Stroom maken voor huizen","Rioolwater schoonmaken"],"i":"duinen","e":"Gelukkig wordt ons land beschermd door duinen en dijken.","l":4},
+    {"n":155,"q":"Waar pompen we water uit de grond naar boven?","a":"In een waterwingebied","w":["In een waterzuivering","Bij een sluis","Op een dijk"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond naar boven.","l":4},
+    {"n":156,"q":"Wat heeft een windmolen op zee nodig om stroom te maken?","a":"Veel wind","w":["Veel regen","Een kanaal","Een rivier"],"i":"windmolens-zee","e":"Op zee waait het vaak hard. Daarom is het een goede plek voor windmolens die stroom maken.","l":4},
+    {"n":157,"q":"Je wilt weten hoe hoog het land in Nederland ligt. Welke kaart kies je?","a":"Een kaart met de hoogte van het land","w":["Een kaart met de diepte van de zee","Een kaart met alleen plaatsnamen","Een kaart met de snelheid van schepen"],"i":"hoogtekaart","e":"Op sommige kaarten kun je de hoogte van het land zien.","l":4},
+    {"n":158,"q":"Wat zijn de Neder-Rijn, de Maas en de Waal?","a":"De drie grote rivieren in Nederland","w":["Drie kanalen","Drie sluizen","Drie dijken langs de zee"],"i":"rivier","e":"Door Nederland stromen drie grote rivieren: de Neder-Rijn, de Maas en de Waal.","l":4},
+    {"n":159,"q":"Een schip vaart omlaag met de stroom mee. Hoe heet het tegenovergestelde?","a":"Stroomopwaarts","w":["Zeewaarts","Kanaalwaarts","Sluiswaarts"],"i":"stroomopwaarts","e":"Met de stroom mee is stroomafwaarts. Tegen de stroom in is stroomopwaarts.","l":4},
+    {"n":160,"q":"Welke twee dingen kan een kanaal met elkaar verbinden?","a":"Een rivier en een stad","w":["Een dijk en een duin","Een windmolen en een schip","Een riool en een wc"],"i":"kanaal","e":"Kanalen verbinden twee rivieren of zeeën met elkaar, of een rivier met een stad.","l":4},
+    {"n":161,"q":"Wat gebeurt er met het water waarmee je hebt gewassen, voordat het weer in de rivier komt?","a":"Het wordt schoongemaakt","w":["Het wordt omhoog gepompt","Het wordt ondergronds bewaard","Het wordt een windmolen"],"i":"waterzuivering","e":"Het water uit het riool wordt schoongemaakt. Als het schoon genoeg is, gaat het weer terug naar de rivier.","l":4},
+    {"n":162,"q":"Welke plek is volgens het leerblad een goede plek voor windmolens?","a":"Op zee","w":["In een sluis","In het riool","Onder de grond"],"i":"windmolens-zee","e":"Omdat het op zee vaak hard waait, is het een goede plek voor windmolens.","l":4},
+    {"n":163,"q":"Wanneer gaat water uit de waterzuivering terug naar de rivier?","a":"Als het schoon genoeg is","w":["Als het gaat regenen","Als de sluis open staat","Als het harder gaat waaien"],"i":"waterzuivering","e":"Als het water schoon genoeg is, gaat het weer terug naar de rivier.","l":4},
+    {"n":164,"q":"Drupje kijkt naar een kaart met de diepte van de zee. Wat ziet hij?","a":"Hoe diep de zee is","w":["Hoe hoog de duinen zijn","Waar de sluizen staan","Waar de rivieren beginnen"],"i":"dieptekaart","e":"Op sommige kaarten vind je de diepte van de zee.","l":4},
+    {"n":165,"q":"Welke waterweg is door mensen gegraven en kan een rivier met een stad verbinden?","a":"Een kanaal","w":["De Maas","De Waal","De Neder-Rijn"],"i":"kanaal","e":"Kanalen zijn door mensen gegraven. Ze verbinden ook een rivier met een stad.","l":4},
+    {"n":166,"q":"Hoe heet de fabriek die gebruikt water weer schoonmaakt?","a":"De waterzuivering","w":["Het waterwingebied","De sluis","De windmolen"],"i":"waterzuivering","e":"De fabriek waar water wordt schoongemaakt, noemen we de waterzuivering.","l":4},
+    {"n":167,"q":"Hoe heet de plek waar water uit de grond omhoog wordt gepompt om er drinkwater van te maken?","a":"Een waterwingebied","w":["Een waterzuivering","Een sluis","Een dijk"],"i":"waterwingebied","e":"In een waterwingebied pompen we water uit de grond naar boven, bijvoorbeeld om er drinkwater van te maken.","l":4},
+    {"n":168,"q":"Welk water stijgt als er veel regen valt?","a":"De Maas","w":["De Waal","De Neder-Rijn","Een kanaal"],"i":"regenrivier","e":"De Maas is een regenrivier. Als er veel regen valt, stijgt het water in de Maas.","l":4},
+    {"n":169,"q":"Wat gebeurt er in een sluis, zodat boten van een rivier naar een kanaal kunnen varen?","a":"Het water stijgt of daalt","w":["Het water bevriest","Het water wordt stroom","Het water verdwijnt in het riool"],"i":"sluis","e":"In een sluis kan het water stijgen en dalen. Zo kunnen boten toch van een rivier naar een kanaal varen.","l":4},
+    {"n":170,"q":"Welke plek hoort niet bij de weg van het water van de wc?","a":"Het waterwingebied","w":["Het riool","De waterzuivering","De rivier"],"i":"riool","e":"Het water van de wc gaat naar het riool, naar de waterzuivering en dan terug naar de rivier. Het waterwingebied hoort daar niet bij.","l":4},
+    {"n":171,"q":"Welk water kun je in de winkel kopen en is vaak grondwater?","a":"Flessenwater","w":["Rioolwater","Rivierwater","Kanaalwater"],"i":"flessenwater","e":"In de winkel kun je flessenwater kopen. Dat is vaak grondwater.","l":4},
+    {"n":172,"q":"Een schip vaart van de Waal naar een kanaal dat hoger ligt. Welke volgorde klopt?","a":"Het schip vaart de sluis in, het water stijgt, het schip vaart het kanaal op","w":["Het water daalt, dan vaart het schip het kanaal op","Het schip vaart over de dijk, dan stijgt het water","Het water stijgt, dan vaart het schip de sluis in"],"i":"sluis","e":"In de sluis stijgt het water tot de hoogte van het kanaal.","l":4},
+    {"n":173,"q":"Welke volgorde klopt voor het water dat je gebruikt?","a":"Kraan, wc, riool, waterzuivering, rivier","w":["Kraan, wc, rivier, riool, waterzuivering","Kraan, riool, wc, waterzuivering, rivier","Kraan, wc, waterzuivering, riool, rivier"],"i":"waterzuivering","e":"Het water gaat door de wc naar het riool, wordt schoongemaakt en gaat terug naar de rivier.","l":4},
+    {"n":174,"q":"Een schip vaart tegen de stroom in. Gaat het dan omhoog of omlaag?","a":"Omhoog","w":["Omlaag","Het staat stil","Het vaart over het land"],"i":"stroomopwaarts","e":"Vaar je tegen de stroom in, dan vaar je stroomopwaarts. Een rivier stroomt van hoog naar laag, dus dan ga je omhoog.","l":4},
+    {"n":175,"q":"Wat is een regenrivier?","a":"Een rivier waarvan het water stijgt als er veel regen valt","w":["Een regenrivier is door mensen gegraven","Een regenrivier stroomt van laag naar hoog","Een regenrivier bestaat uit zout water"],"i":"regenrivier","e":"De Maas is een regenrivier: bij veel regen stijgt het water.","l":4},
+    {"n":176,"q":"Waarom heet varen met de stroom mee stroomafwaarts, dus 'omlaag'?","a":"Een rivier stroomt van hoog naar laag","w":["Boten varen onder water","De zee ligt lager dan de wolken","Sluizen laten water dalen"],"i":"stroomafwaarts","e":"Omlaag met de stroom mee is stroomafwaarts, omdat een rivier van hoog naar laag stroomt.","l":4},
+    {"n":177,"q":"Welke zin over de rivieren in Nederland klopt?","a":"Er stromen drie grote rivieren door Nederland en de Maas is een regenrivier","w":["Er stromen twee grote rivieren door Nederland: de Maas en de Waal","De Waal is een regenrivier en de Maas is een kanaal","Alle rivieren in Nederland zijn door mensen gegraven"],"i":"rivier","e":"Door Nederland stromen drie grote rivieren. De Maas is een regenrivier.","l":4},
+    {"n":178,"q":"Welk woord hoort niet in het rijtje: grondwater, rivierwater, flessenwater, dijk?","a":"dijk","w":["grondwater","rivierwater","flessenwater"],"i":"dijk","e":"Grondwater, rivierwater en flessenwater zijn soorten water. Een dijk is geen water maar beschermt het land tegen de zee.","l":4},
+    {"n":179,"q":"Welk woord hoort niet bij het varen van boten: sluis, kanaal, rivier, riool?","a":"riool","w":["sluis","kanaal","rivier"],"i":"riool","e":"Sluis, kanaal en rivier horen bij het varen van boten. Het riool voert gebruikt water weg.","l":4},
+    {"n":180,"q":"Op een hoogtekaart zie je dat een rivier van een hoge naar een lage plek loopt. In welke richting stroomt het water?","a":"Van hoog naar laag","w":["Van laag naar hoog","Eerst omhoog en dan omlaag","Het water staat stil"],"i":"hoogtekaart","e":"Een rivier stroomt altijd van hoog naar laag.","l":4},
+    {"n":181,"q":"Een vrachtschip vaart stroomafwaarts door Nederland. Wat klopt?","a":"Het vaart met de stroom mee, omlaag","w":["Het vaart tegen de stroom in, omhoog","Het vaart door een duin","Het vaart door een riool"],"i":"stroomafwaarts","e":"Vaar je omlaag met de stroom mee, dan vaar je stroomafwaarts.","l":4},
+    {"n":182,"q":"Welke zin over de waterzuivering klopt?","a":"Het schone water gaat daarna terug naar de rivier","w":["Het schone water gaat daarna terug naar de wc","Het schone water gaat daarna de duinen in","Het schone water gaat daarna naar de windmolens"],"i":"waterzuivering","e":"De waterzuivering is een fabriek die water schoonmaakt. Als het water schoon genoeg is, gaat het terug naar de rivier.","l":4},
+    {"n":183,"q":"Drupje is doorgespoeld door de wc en zat daarna in het riool. Wat is zijn volgende stop?","a":"De waterzuivering","w":["Het waterwingebied","De sluis","Het kanaal"],"i":"waterzuivering","e":"Het water uit het riool wordt in de waterzuivering schoongemaakt.","l":4},
+    {"n":184,"q":"Drupje gaat van de wc naar het riool en dan naar de waterzuivering. Wat is zijn laatste stop?","a":"De rivier","w":["Het waterwingebied","De sluis","De dijk"],"i":"rivier","e":"Als het water schoon genoeg is, gaat het weer terug naar de rivier.","l":4},
+    {"n":185,"q":"Waarom noemen we Nederland een rivierenland?","a":"Er stromen grote rivieren zoals de Maas en de Waal doorheen","w":["Er is geen zee","Alle wegen zijn rivieren","Er zijn geen kanalen"],"i":"rivier","e":"Door Nederland stromen drie grote rivieren.","l":4},
+    {"n":186,"q":"Waarom is een kaart met de diepte van de zee handig?","a":"Je ziet hoe diep de zee op verschillende plekken is","w":["Je ziet hoe hoog de dijken zijn","Je ziet waar de windmolens stilstaan","Je ziet hoeveel regen er valt"],"i":"dieptekaart","e":"Op sommige kaarten vind je de diepte van de zee.","l":4},
+    {"n":187,"q":"Een vrachtschip en een windmolen staan allebei op zee. Wat doet de windmolen?","a":"Stroom maken","w":["Vracht brengen","Water schoonmaken","Boten laten stijgen"],"i":"windmolens-zee","e":"Windmolens maken stroom voor huizen en fabrieken. Vrachtschepen brengen vracht van de ene plek naar de andere.","l":4},
+    {"n":188,"q":"Wat kun je op kaarten vinden, naast de hoogte van het land en de diepte van de zee?","a":"Plaatsnamen","w":["Rioolleidingen","De namen van alle vrachtschepen","Het aantal windmolens"],"i":"hoogtekaart","e":"Op kaarten kun je niet alleen plaatsnamen vinden. Op sommige kaarten zie je ook de hoogte van het land of de diepte van de zee.","l":4},
+    {"n":189,"q":"Waar of niet waar: het water uit de waterzuivering gaat terug naar de rivier.","a":"Waar","w":["Niet waar"],"i":"waterzuivering","e":"Als het water schoon genoeg is, gaat het weer terug naar de rivier.","l":4},
+    {"n":190,"q":"Waar of niet waar: een sluis maakt stroom voor huizen en fabrieken.","a":"Niet waar","w":["Waar"],"i":"sluis","e":"Windmolens maken stroom. In een sluis stijgt en daalt het water voor boten.","l":4},
+    {"n":191,"q":"Waar of niet waar: een kanaal kan twee zeeën met elkaar verbinden.","a":"Waar","w":["Niet waar"],"i":"kanaal","e":"Kanalen verbinden twee rivieren of zeeën met elkaar.","l":4},
+    {"n":192,"q":"Waar of niet waar: rivierwater is water dat onder de grond zit.","a":"Niet waar","w":["Waar"],"i":"rivier","e":"Rivierwater stroomt door de rivier. Water onder de grond heet grondwater.","l":4},
+    {"n":193,"q":"Waar of niet waar: vrachtschepen brengen hun vracht over de zee.","a":"Waar","w":["Niet waar"],"i":"vrachtschip","e":"Over de zee varen vrachtschepen. Zij brengen hun vracht van de ene plek naar de andere.","l":4},
+    {"n":194,"q":"Waar of niet waar: op kaarten kun je alleen plaatsnamen vinden.","a":"Niet waar","w":["Waar"],"i":"hoogtekaart","e":"Op sommige kaarten zie je ook de hoogte van het land. Op andere kaarten vind je de diepte van de zee.","l":4},
+    {"n":195,"q":"Waar of niet waar: de Neder-Rijn is een van de drie grote rivieren die door Nederland stromen.","a":"Waar","w":["Niet waar"],"i":"rivier","e":"De Neder-Rijn, de Maas en de Waal zijn de drie grote rivieren.","l":4},
+    {"n":196,"q":"Waar of niet waar: een schip dat stroomafwaarts vaart, vaart tegen de stroom in.","a":"Niet waar","w":["Waar"],"i":"stroomafwaarts","e":"Stroomafwaarts is met de stroom mee. Tegen de stroom in is stroomopwaarts.","l":4},
+    {"n":197,"q":"Waar of niet waar: het water van de wc komt eerst in het riool en daarna in de waterzuivering.","a":"Waar","w":["Niet waar"],"i":"riool","e":"Het water komt in het riool terecht en wordt daarna in de waterzuivering schoongemaakt.","l":4},
+    {"n":198,"q":"Waar of niet waar: windmolens staan op zee, omdat het daar bijna nooit waait.","a":"Niet waar","w":["Waar"],"i":"windmolens-zee","e":"Op zee waait het juist vaak hard. Daarom is het een goede plek voor windmolens.","l":4},
+    {"n":199,"q":"Waar of niet waar: een schip dat stroomopwaarts vaart, vaart met de stroom mee.","a":"Niet waar","w":["Waar"],"i":"stroomopwaarts","e":"Stroomopwaarts is tegen de stroom in.","l":4},
+    {"n":200,"q":"Waar of niet waar: een schip moet door een sluis als het water in een rivier en een kanaal niet even hoog staat.","a":"Waar","w":["Niet waar"],"i":"sluis","e":"Als het water in een rivier en een kanaal niet even hoog staat, moet een schip door een sluis.","l":4}
+  ],
+  "mascot":{"name":"Drupje","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} druppelt even na...","{mascot} laat het antwoord stromen!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} spettert van blijdschap!","Plons! Goed gedaan!","{mascot} maakt een golf van enthousiasme!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} is weggespoeld!","Plons! {mascot} viel in een plas.","Bijna! Op naar de volgende golf!"]},"endTitles":["Waterkampioen! Wat een topscore!","Waterexpert! Super gedaan!","Goed gezwommen, waterrat!","Goed geprobeerd! Oefenen laat je boven water komen!"],"confetti":["💧","⭐","🌊","🎉","✨","🎊","🌟"],"modeSizes":[10,20,50,"all"],"levelNames":["Makkelijk","Gewoon","Pittig","Expert"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

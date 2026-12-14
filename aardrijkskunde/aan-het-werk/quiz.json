@@ -1,0 +1,37 @@
+{
+  "title": "Aan het werk-Quiz",
+  "fullName": "Wereldzaken thema 3: Aan het werk",
+  "pageTitle": "Aan het werk-Quiz met Wout",
+  "subject": "Aardrijkskunde",
+  "theme": "Thema 3: Aan het werk!",
+  "description": "Een quiz met 200 vragen in vier niveaus over aan het werk voor groep 5: bedrijven, beroepen, het pretpark, het stratenplan, landbouw en de atlas.",
+  "intro": "Zet je helm op! Wout de bouwhelm test je met {count} vragen in vier niveaus over bedrijven, beroepen, het pretpark, het stratenplan, landbouw en de atlas.",
+  "source": "Gebaseerd op Wereldzaken, groep 5, thema 3: Aan het werk!",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "👷",
+  "skyline": "🏗️🏭🎢🍽️🚜🌾🐄🏠🔨🏗️",
+  "confetti": ["🔨", "⭐", "🎉", "🏗️", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Wout",
+    "description": "een vrolijke gele bouwhelm met armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Bouwmeester! Wat een topscore!",
+    "Vakman! Super gedaan!",
+    "Goed gewerkt, harde werker!",
+    "Goed geprobeerd! Oefenen maakt je een vakman!"
+  ],
+  "phrases": {
+    "think": ["{mascot} zet zijn helm recht en denkt na...", "{mascot} bouwt mee aan het antwoord!"],
+    "right": ["{mascot} slaat de spijker op zijn kop!", "Goed gebouwd! {mascot} doet een dansje.", "Dat is vakwerk!"],
+    "wrong": ["Oeps! {mascot} struikelde over een emmer cement!", "Au! De helm van {mascot} viel van zijn hoofd.", "Bijna! Op naar de volgende klus!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Wijk-Quiz met Wijkie</title>
+<meta name="description" content="Een quiz met 200 vragen over de wijk voor groep 5: woonplaats, winkels, plattegrond, afval, water, gas en stroom.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🏘️</span> De Wijk-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Wijkie, een lachend huisje met een rood dak, armen en benen"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Wijkie!</h2>
+      <p>Weet jij alles over de wijk? Test het met <strong id="total-questions">200</strong> verschillende vragen over woonplaats, winkels, plattegrond, afval, water, gas en stroom.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Wijkie denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Wijkie viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🏠🏡🌳🏫🛒🌷🏢🚲🌳🏠</div>
+<footer>Gebaseerd op Wereldzaken, groep 5, thema 1: De wijk.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Welk schoolvak geeft antwoord op vragen als: Hoe leven mensen in andere gebieden?","a":"aardrijkskunde","w":["rekenen","taal","gym"],"i":"","e":"Aardrijkskunde gaat over hoe mensen leven en hoe plekken eruitzien."},
+    {"n":2,"q":"Wat is aardrijkskunde?","a":"Een schoolvak","w":["Een soort winkel","Een kaart met kleuren","Een verkeersplein"],"i":"aardrijkskunde","e":"Aardrijkskunde is een schoolvak."},
+    {"n":3,"q":"Welke vraag past bij aardrijkskunde?","a":"Hoe zien andere landen eruit?","w":["Hoeveel is 7 + 8?","Hoe schrijf je het woord 'huis'?","Wie wint de voetbalwedstrijd?"],"i":"","e":"Aardrijkskunde geeft antwoord op vragen over hoe andere landen eruitzien."},
+    {"n":4,"q":"Welke vraag past ook bij aardrijkskunde?","a":"Hoe leven de mensen daar?","w":["Hoeveel is 6 x 4?","Hoe spel je het woord 'fiets'?","Hoe lang duurt de pauze?"],"i":"","e":"Aardrijkskunde vertelt hoe mensen in andere gebieden leven."},
+    {"n":5,"q":"Hoe ziet hun woonplaats eruit? Bij welk schoolvak hoort die vraag?","a":"aardrijkskunde","w":["gym","muziek","tekenen"],"i":"","e":"Vragen over hoe een woonplaats eruitziet horen bij aardrijkskunde."},
+    {"n":6,"q":"Waar of niet waar: aardrijkskunde is een schoolvak.","a":"Waar","w":["Niet waar"],"i":"","e":"Aardrijkskunde is een schoolvak."},
+    {"n":7,"q":"Waar of niet waar: bij aardrijkskunde leer je hoe mensen in andere gebieden leven.","a":"Waar","w":["Niet waar"],"i":"aardrijkskunde","e":"Aardrijkskunde geeft antwoord op de vraag hoe mensen in andere gebieden leven."},
+    {"n":8,"q":"Waar of niet waar: aardrijkskunde is een winkel waar je boeken koopt.","a":"Niet waar","w":["Waar"],"i":"","e":"Aardrijkskunde is een schoolvak, geen winkel."},
+    {"n":9,"q":"Aardrijkskunde vertelt ook hoe jouw ... eruitziet. Dat is de plaats waar je woont.","a":"woonplaats","w":["gasmeter","afval","legenda"],"i":"","e":"De plaats waar je woont is je woonplaats."},
+    {"n":10,"q":"Thema 1 van Wereldzaken heet:","a":"De wijk","w":["Het park","De supermarkt","De rotonde"],"i":"","e":"Thema 1 gaat over de wijk."},
+    {"n":11,"q":"Wat is je woonplaats?","a":"De plaats waar je woont","w":["Een winkel in de buurt","Een tekening van bovenaf","Een rond verkeersplein"],"i":"woonplaats","e":"Je woonplaats is de plaats waar je woont."},
+    {"n":12,"q":"Hoe noem je de plaats waar jij woont?","a":"woonplaats","w":["legenda","rotonde","afval"],"i":"","e":"De plaats waar je woont heet je woonplaats."},
+    {"n":13,"q":"Waaruit bestaat een woonplaats?","a":"Uit verschillende wijken","w":["Uit één gasmeter","Alleen uit een park","Uit één winkel"],"i":"woonplaats","e":"Een woonplaats bestaat uit verschillende wijken."},
+    {"n":14,"q":"Wat is een wijk?","a":"Een buurt waar vooral woonhuizen staan","w":["Een grote winkel met zelfbediening","Een lijst bij een plattegrond","Alles wat mensen weggooien"],"i":"wijk","e":"Een wijk is een buurt waar vooral woonhuizen staan."},
+    {"n":15,"q":"Wat vind je in een wijk?","a":"Huizen of flats waarin mensen wonen","w":["Alleen maar fabrieken","Alleen maar een stortplaats","Alleen maar rotondes"],"i":"wijk","e":"In een wijk vind je huizen of flats waarin mensen wonen."},
+    {"n":16,"q":"Welke twee gebouwen staan volgens het boek ook in een wijk?","a":"Een school en een buurtwinkel","w":["Een stortplaats en een fabriek","Een gasmeter en een legenda","Een rotonde en een route"],"i":"","e":"In een wijk staan ook een school en een buurtwinkel."},
+    {"n":17,"q":"Een woonplaats bestaat uit verschillende ...","a":"wijken","w":["legenda's","richtingen","routes"],"i":"","e":"Een woonplaats bestaat uit verschillende wijken."},
+    {"n":18,"q":"In een wijk vind je huizen of ... waarin mensen wonen.","a":"flats","w":["fabrieken","stortplaatsen","kabels"],"i":"","e":"In een wijk wonen mensen in huizen of flats."},
+    {"n":19,"q":"Waar of niet waar: een woonplaats bestaat uit verschillende wijken.","a":"Waar","w":["Niet waar"],"i":"woonplaats","e":"Een woonplaats bestaat uit verschillende wijken."},
+    {"n":20,"q":"Waar of niet waar: in een wijk staan vooral woonhuizen.","a":"Waar","w":["Niet waar"],"i":"wijk","e":"Een wijk is een buurt waar vooral woonhuizen staan."},
+    {"n":21,"q":"Waar of niet waar: een wijk is een tekening van bovenaf.","a":"Niet waar","w":["Waar"],"i":"","e":"Een tekening van bovenaf heet een plattegrond."},
+    {"n":22,"q":"Waar of niet waar: in een wijk kan ook een school staan.","a":"Waar","w":["Niet waar"],"i":"wijk","e":"In een wijk staan ook andere gebouwen, zoals een school."},
+    {"n":23,"q":"Waar of niet waar: een wijk bestaat uit verschillende woonplaatsen.","a":"Niet waar","w":["Waar"],"i":"","e":"Het is andersom: een woonplaats bestaat uit verschillende wijken."},
+    {"n":24,"q":"Wat is groter: een woonplaats of een wijk?","a":"Een woonplaats","w":["Een wijk","Ze zijn even groot"],"i":"","e":"Een woonplaats bestaat uit verschillende wijken."},
+    {"n":25,"q":"Jij woont in een wijk. Waar is die wijk een deel van?","a":"Een woonplaats","w":["Een gasmeter","Een rotonde","Een stortplaats"],"i":"","e":"Een wijk is een deel van een woonplaats."},
+    {"n":26,"q":"Welke tekening laat zien hoe je wijk er van boven uitziet?","a":"plattegrond","w":["legenda","route","richting"],"i":"","e":"Een tekening van je wijk van bovenaf heet een plattegrond."},
+    {"n":27,"q":"Hoe heet een buurt waar vooral woonhuizen staan?","a":"wijk","w":["winkelcentrum","rotonde","riolering"],"i":"","e":"Een buurt waar vooral woonhuizen staan heet een wijk."},
+    {"n":28,"q":"Vul in: je huis staat in een ... en die ligt in je ...","a":"wijk, woonplaats","w":["woonplaats, wijk","park, route","legenda, symbool"],"i":"","e":"Je huis staat in een wijk en de wijk ligt in je woonplaats."},
+    {"n":29,"q":"Een buurtwinkel staat vaak in een ...","a":"wijk","w":["stortplaats","fabriek","gasmeter"],"i":"","e":"Een buurtwinkel is een winkel in de buurt, dus in een wijk."},
+    {"n":30,"q":"Waar of niet waar: je woonplaats is de plaats waar je woont.","a":"Waar","w":["Niet waar"],"i":"","e":"Je woonplaats is de plaats waar je woont."},
+    {"n":31,"q":"Wat is een buurtwinkel?","a":"Een (meestal kleine) winkel in de buurt","w":["Veel verschillende winkels bij elkaar","Een grote winkel met zelfbediening","Een grote tuin waar iedereen mag komen"],"i":"buurtwinkel","e":"Een buurtwinkel is een meestal kleine winkel in de buurt."},
+    {"n":32,"q":"Wat is een winkelcentrum?","a":"Veel verschillende winkels bij elkaar","w":["Een kleine winkel in de buurt","Een rond verkeersplein","Een tekening van bovenaf"],"i":"winkelcentrum","e":"In een winkelcentrum zitten veel verschillende winkels bij elkaar."},
+    {"n":33,"q":"Wat is een supermarkt?","a":"Een grote winkel met zelfbediening","w":["Een kleine winkel in de buurt","Een grote tuin waar iedereen mag komen","Een lijst bij een plattegrond"],"i":"supermarkt","e":"Een supermarkt is een grote winkel met zelfbediening."},
+    {"n":34,"q":"Waar ga je naartoe als je verschillende dingen wilt kopen?","a":"Naar een winkelcentrum","w":["Naar een stortplaats","Naar een rotonde","Naar een gasmeter"],"i":"","e":"In een winkelcentrum zijn veel verschillende winkels."},
+    {"n":35,"q":"Wat is er vaak ook in een winkelcentrum?","a":"Een supermarkt","w":["Een stortplaats","Een gasmeter","Een rotonde"],"i":"","e":"Vaak is er in een winkelcentrum ook een supermarkt."},
+    {"n":36,"q":"Hoe heet een kleine winkel in je buurt?","a":"buurtwinkel","w":["winkelcentrum","supermarkt","park"],"i":"","e":"Een (meestal kleine) winkel in de buurt heet een buurtwinkel."},
+    {"n":37,"q":"Een supermarkt is een grote winkel met ...","a":"zelfbediening","w":["een rotonde","een legenda","een stortplaats"],"i":"","e":"In een supermarkt pak je zelf je boodschappen: zelfbediening."},
+    {"n":38,"q":"Hoe heet het als er veel verschillende winkels bij elkaar zijn?","a":"winkelcentrum","w":["buurtwinkel","supermarkt","park"],"i":"","e":"Veel verschillende winkels bij elkaar noem je een winkelcentrum."},
+    {"n":39,"q":"Een buurtwinkel is meestal een ... winkel.","a":"kleine","w":["grote","ronde","vliegende"],"i":"","e":"Een buurtwinkel is meestal klein."},
+    {"n":40,"q":"Waar of niet waar: een winkelcentrum is één kleine winkel.","a":"Niet waar","w":["Waar"],"i":"winkelcentrum","e":"Een winkelcentrum zijn veel verschillende winkels bij elkaar."},
+    {"n":41,"q":"Waar of niet waar: in een winkelcentrum zijn veel verschillende winkels.","a":"Waar","w":["Niet waar"],"i":"","e":"Een winkelcentrum zijn veel verschillende winkels bij elkaar."},
+    {"n":42,"q":"Waar of niet waar: een supermarkt is een grote winkel.","a":"Waar","w":["Niet waar"],"i":"supermarkt","e":"Een supermarkt is een grote winkel met zelfbediening."},
+    {"n":43,"q":"Waar of niet waar: een buurtwinkel is meestal heel groot.","a":"Niet waar","w":["Waar"],"i":"buurtwinkel","e":"Een buurtwinkel is meestal klein."},
+    {"n":44,"q":"Waar of niet waar: een supermarkt is een winkel met zelfbediening.","a":"Waar","w":["Niet waar"],"i":"","e":"In een supermarkt pak je zelf je boodschappen."},
+    {"n":45,"q":"Welke winkel is meestal het kleinst?","a":"De buurtwinkel","w":["De supermarkt","Het winkelcentrum"],"i":"","e":"Een buurtwinkel is meestal een kleine winkel."},
+    {"n":46,"q":"Wat staat er op de parkeerplaats van de supermarkt?","a":"Grote bakken voor afval","w":["Een gasmeter","Een legenda","Een rotonde"],"i":"supermarkt","e":"Op de parkeerplaats van de supermarkt staan grote bakken waar je afval in kunt gooien."},
+    {"n":47,"q":"Waar of niet waar: een winkelcentrum heeft vaak ook een supermarkt.","a":"Waar","w":["Niet waar"],"i":"","e":"Vaak is er in een winkelcentrum ook een supermarkt."},
+    {"n":48,"q":"Mama moet brood, kaas en een nieuwe jas kopen. Waar gaat ze het beste naartoe?","a":"Naar een winkelcentrum","w":["Naar de rotonde","Naar de stortplaats","Naar het park"],"i":"","e":"In een winkelcentrum zijn veel verschillende winkels."},
+    {"n":49,"q":"Je wilt alleen even een pak melk halen, vlakbij huis. Waar ga je dan naartoe?","a":"Naar een buurtwinkel","w":["Naar een fabriek","Naar de stortplaats","Naar een rotonde"],"i":"","e":"Een buurtwinkel is een winkel in de buurt."},
+    {"n":50,"q":"Een kleine winkel in de buurt en een grote winkel met zelfbediening. Welke twee woorden horen daarbij?","a":"buurtwinkel en supermarkt","w":["winkelcentrum en park","rotonde en route","legenda en symbool"],"i":"","e":"Klein en in de buurt is een buurtwinkel. Groot met zelfbediening is een supermarkt."},
+    {"n":51,"q":"Wat is een plattegrond?","a":"Een tekening van bijvoorbeeld je buurt, alsof je er bovenop kijkt","w":["Een lijst met woorden","Een kleine winkel","Een rond verkeersplein"],"i":"plattegrond","e":"Een plattegrond is een tekening van bovenaf."},
+    {"n":52,"q":"Hoe teken je een buurt op een plattegrond?","a":"Alsof je er bovenop kijkt","w":["Alsof je er onderdoor kijkt","Alsof je er achteraan loopt","Alsof je er met je ogen dicht naar kijkt"],"i":"plattegrond","e":"Op een plattegrond teken je alsof je er bovenop kijkt."},
+    {"n":53,"q":"Hoe heet een tekening van je wijk van bovenaf?","a":"plattegrond","w":["legenda","symbool","route"],"i":"","e":"Een tekening van bovenaf heet een plattegrond."},
+    {"n":54,"q":"Wat is een legenda?","a":"Een lijst bij een plattegrond waarop je kunt zien wat de tekens en kleuren betekenen","w":["Een tekening van bovenaf","Een grote winkel","Een kachel die het hele huis verwarmt"],"i":"","e":"Een legenda hoort bij een plattegrond en legt tekens en kleuren uit."},
+    {"n":55,"q":"Wat hoort bij een plattegrond?","a":"Een legenda","w":["Een gasmeter","Een afvalbak","Een supermarkt"],"i":"","e":"Bij een plattegrond hoort een legenda."},
+    {"n":56,"q":"Waar zie je wat de tekens en kleuren op een plattegrond betekenen?","a":"In de legenda","w":["In de riolering","In de supermarkt","Op de stortplaats"],"i":"","e":"In de legenda staat wat de tekens en kleuren betekenen."},
+    {"n":57,"q":"Wat is een symbool?","a":"Een kleur of teken in een legenda","w":["Een tekening van bovenaf","Een grote winkel","De weg die je moet gaan"],"i":"","e":"Een symbool is een kleur of teken in een legenda."},
+    {"n":58,"q":"Wat staat er in een legenda?","a":"Symbolen","w":["Boodschappenlijstjes","Voetballers","Telefoonnummers"],"i":"","e":"In een legenda staan symbolen."},
+    {"n":59,"q":"Wat zie je op de plattegrond van je huis?","a":"Waar de leidingen voor gas, water en elektriciteit lopen","w":["Hoe laat het is","Waar de fabriek staat","Hoeveel boodschappen je doet"],"i":"","e":"Op de plattegrond van je huis zie je waar de leidingen lopen."},
+    {"n":60,"q":"Hoe weet je welke leiding voor gas is en welke voor water of elektriciteit?","a":"Door de symbolen in de legenda","w":["Door te proeven","Door aan de gasmeter te draaien","Door het afval te tellen"],"i":"","e":"De symbolen in de legenda laten zien welke leiding waarvoor is."},
+    {"n":61,"q":"Waar of niet waar: een plattegrond is een tekening van bovenaf.","a":"Waar","w":["Niet waar"],"i":"plattegrond","e":"Een plattegrond teken je alsof je er bovenop kijkt."},
+    {"n":62,"q":"Waar of niet waar: een legenda legt uit wat de tekens en kleuren betekenen.","a":"Waar","w":["Niet waar"],"i":"","e":"Dat is precies wat een legenda doet."},
+    {"n":63,"q":"Waar of niet waar: een symbool is een kleur of teken in een legenda.","a":"Waar","w":["Niet waar"],"i":"","e":"Een symbool is een kleur of teken in een legenda."},
+    {"n":64,"q":"Waar of niet waar: bij een plattegrond hoort een legenda.","a":"Waar","w":["Niet waar"],"i":"","e":"Bij een plattegrond hoort een legenda."},
+    {"n":65,"q":"Waar of niet waar: een legenda is een grote winkel.","a":"Niet waar","w":["Waar"],"i":"","e":"Een legenda is een lijst bij een plattegrond."},
+    {"n":66,"q":"Waar of niet waar: op de plattegrond van een wijk staan symbolen.","a":"Waar","w":["Niet waar"],"i":"","e":"Ook bij de plattegrond van de wijk staan symbolen."},
+    {"n":67,"q":"Waar of niet waar: op de plattegrond van een wijk kan een symbool voor een rotonde staan.","a":"Waar","w":["Niet waar"],"i":"","e":"Een rotonde is een voorbeeld van een symbool op de plattegrond van de wijk."},
+    {"n":68,"q":"Waar of niet waar: een legenda is een tekening van je buurt.","a":"Niet waar","w":["Waar"],"i":"","e":"Een tekening van je buurt is een plattegrond. Een legenda is de lijst erbij."},
+    {"n":69,"q":"Waar of niet waar: in een legenda staan symbolen.","a":"Waar","w":["Niet waar"],"i":"","e":"In een legenda staan de symbolen."},
+    {"n":70,"q":"Waar of niet waar: een plattegrond laat zien hoe iets er van opzij uitziet.","a":"Niet waar","w":["Waar"],"i":"","e":"Een plattegrond laat zien hoe iets er van boven uitziet."},
+    {"n":71,"q":"Je snapt een teken op de plattegrond niet. Waar kijk je dan?","a":"In de legenda","w":["Bij de gasmeter","Bij de afvalbak","In de riolering"],"i":"","e":"In de legenda staat wat de tekens betekenen."},
+    {"n":72,"q":"Welke twee woorden horen bij elkaar?","a":"Plattegrond en legenda","w":["Plattegrond en stortplaats","Legenda en supermarkt","Symbool en fabriek"],"i":"","e":"Bij een plattegrond hoort een legenda."},
+    {"n":73,"q":"Een symbool staat in een ...","a":"legenda","w":["gasmeter","afvalbak","supermarkt"],"i":"","e":"Een symbool is een kleur of teken in een legenda."},
+    {"n":74,"q":"Met een plattegrond laat je zien hoe je ... van boven eruitziet.","a":"wijk","w":["gasmeter","afvalbak","kabel"],"i":"","e":"Je kunt een plattegrond maken van je wijk."},
+    {"n":75,"q":"De tekens en kleuren in een legenda noem je ...","a":"symbolen","w":["richtingen","routes","woonplaatsen"],"i":"","e":"Een kleur of teken in een legenda heet een symbool."},
+    {"n":76,"q":"Wat is een richting?","a":"De kant die je opgaat","w":["De weg die je moet gaan","Een lijst bij een plattegrond","Een rond verkeersplein"],"i":"","e":"Een richting is de kant die je opgaat."},
+    {"n":77,"q":"Wat is een route?","a":"De weg die je moet gaan","w":["De kant die je opgaat","Een grote tuin","Een winkel in de buurt"],"i":"","e":"Een route is de weg die je moet gaan."},
+    {"n":78,"q":"Hoe heet de kant die je opgaat?","a":"richting","w":["route","legenda","symbool"],"i":"","e":"De kant die je opgaat is de richting."},
+    {"n":79,"q":"Hoe heet de weg die je moet gaan?","a":"route","w":["richting","legenda","symbool"],"i":"","e":"De weg die je moet gaan is de route."},
+    {"n":80,"q":"Welke richtingen kun je kiezen bij een straathoek?","a":"Links, rechts of rechtdoor","w":["Boven, onder of tussendoor","Heet, koud of lauw","Vooruit, omhoog of ronddraaien"],"i":"","e":"Bij een straathoek kun je links, rechts of rechtdoor."},
+    {"n":81,"q":"Als je de route kent, weet je bij elke straathoek welke ... je op moet.","a":"richting","w":["gasmeter","legenda","winkel"],"i":"","e":"Je weet bij elke straathoek welke richting je op moet."},
+    {"n":82,"q":"Je gaat elke week naar de supermarkt. Wat ken je dan vast wel?","a":"De route","w":["De gasmeter","De legenda","De stortplaats"],"i":"","e":"Als je elke week naar de supermarkt gaat, ken je vast de route."},
+    {"n":83,"q":"Waar of niet waar: links, rechts en rechtdoor zijn richtingen.","a":"Waar","w":["Niet waar"],"i":"","e":"Links, rechts en rechtdoor zijn richtingen."},
+    {"n":84,"q":"Waar of niet waar: de route is de kant die je opgaat.","a":"Niet waar","w":["Waar"],"i":"","e":"De kant die je opgaat is de richting. De route is de weg die je moet gaan."},
+    {"n":85,"q":"Waar of niet waar: een richting is de weg die je moet gaan.","a":"Niet waar","w":["Waar"],"i":"","e":"De weg die je moet gaan is de route. De richting is de kant die je opgaat."},
+    {"n":86,"q":"Waar of niet waar: je kunt een route lopen van je huis naar de supermarkt.","a":"Waar","w":["Niet waar"],"i":"","e":"De weg van je huis naar de supermarkt is een route."},
+    {"n":87,"q":"Je loopt naar de supermarkt. Bij de hoek ga je naar links. Wat is 'links'?","a":"Een richting","w":["Een route","Een symbool","Een legenda"],"i":"","e":"Links is de kant die je opgaat: een richting."},
+    {"n":88,"q":"De hele weg van je huis naar de supermarkt noem je de ...","a":"route","w":["richting","legenda","rotonde"],"i":"","e":"De weg die je moet gaan is de route."},
+    {"n":89,"q":"Rechtdoor is een ...","a":"richting","w":["route","symbool","winkel"],"i":"","e":"Rechtdoor is een richting."},
+    {"n":90,"q":"Je loopt van je huis door het park naar de supermarkt. Hoe heet de weg die je loopt?","a":"route","w":["richting","legenda","winkelcentrum"],"i":"","e":"De weg die je moet gaan is de route."},
+    {"n":91,"q":"Wat is een park?","a":"Een grote tuin waar iedereen mag komen","w":["Een grote winkel met zelfbediening","Een buurt waar vooral woonhuizen staan","Een rond verkeersplein"],"i":"park","e":"Een park is een grote tuin waar iedereen mag komen."},
+    {"n":92,"q":"Wat is een rotonde?","a":"Een rond verkeersplein","w":["Een grote tuin waar iedereen mag komen","Een tekening van bovenaf","Een lijst bij een plattegrond"],"i":"rotonde","e":"Een rotonde is een rond verkeersplein."},
+    {"n":93,"q":"Hoe heet een grote tuin waar iedereen mag komen?","a":"park","w":["wijk","winkelcentrum","rotonde"],"i":"","e":"Een grote tuin waar iedereen mag komen heet een park."},
+    {"n":94,"q":"Hoe heet een rond verkeersplein?","a":"rotonde","w":["park","plattegrond","legenda"],"i":"","e":"Een rond verkeersplein heet een rotonde."},
+    {"n":95,"q":"Wie mag er in een park komen?","a":"Iedereen","w":["Alleen kinderen","Alleen de afvaldienst","Niemand"],"i":"","e":"In een park mag iedereen komen."},
+    {"n":96,"q":"Volgens het boek zijn je vriendjes misschien in het park aan het ...","a":"voetballen","w":["de gasmeter aflezen","de riolering schoonmaken","een fabriek bouwen"],"i":"","e":"In het park kunnen je vriendjes aan het voetballen zijn."},
+    {"n":97,"q":"Welke vorm heeft een rotonde?","a":"Rond","w":["Vierkant","Driehoekig","Als een ster"],"i":"","e":"Een rotonde is een rond verkeersplein."},
+    {"n":98,"q":"Waar of niet waar: een park is een grote tuin waar iedereen mag komen.","a":"Waar","w":["Niet waar"],"i":"","e":"Een park is een grote tuin waar iedereen mag komen."},
+    {"n":99,"q":"Waar of niet waar: een rotonde is een rond verkeersplein.","a":"Waar","w":["Niet waar"],"i":"","e":"Een rotonde is een rond verkeersplein."},
+    {"n":100,"q":"Waar of niet waar: in een park mag alleen de buurman komen.","a":"Niet waar","w":["Waar"],"i":"park","e":"In een park mag iedereen komen."},
+    {"n":101,"q":"Waar of niet waar: een rotonde is een kleine winkel.","a":"Niet waar","w":["Waar"],"i":"rotonde","e":"Een rotonde is een rond verkeersplein."},
+    {"n":102,"q":"Waar of niet waar: een rotonde is vierkant.","a":"Niet waar","w":["Waar"],"i":"rotonde","e":"Een rotonde is rond."},
+    {"n":103,"q":"Auto's rijden in een rondje over een ...","a":"rotonde","w":["park","gasmeter","supermarkt"],"i":"","e":"Een rotonde is een rond verkeersplein."},
+    {"n":104,"q":"Op je route naar de supermarkt ga je misschien door het ...","a":"park","w":["gasmeter","riolering","afvalbak"],"i":"","e":"Misschien ga je op weg naar de supermarkt door het park."},
+    {"n":105,"q":"Waar kun je met je vriendjes voetballen?","a":"In het park","w":["Op de rotonde","In de fabriek","In de riolering"],"i":"","e":"Een park is een grote tuin waar iedereen mag komen, ook om te voetballen."},
+    {"n":106,"q":"Wat is afval?","a":"Alles wat mensen weggooien","w":["Alles wat mensen kopen","Alles wat mensen eten","Een lijst bij een plattegrond"],"i":"afvalbak","e":"Afval is alles wat mensen weggooien."},
+    {"n":107,"q":"Hoe heet alles wat mensen weggooien?","a":"afval","w":["symbool","route","elektriciteit"],"i":"","e":"Alles wat mensen weggooien heet afval."},
+    {"n":108,"q":"Waar gooi je afval in?","a":"In een afvalbak","w":["In de gasmeter","In de legenda","In de kabel"],"i":"","e":"Afval gooi je in een afvalbak."},
+    {"n":109,"q":"Wat doet de afvaldienst?","a":"De afvalbakken leegmaken","w":["Plattegronden tekenen","Boodschappen verkopen","Rondjes rijden om de rotonde"],"i":"afvalauto","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":110,"q":"Wie maakt de afvalbakken leeg?","a":"De afvaldienst","w":["De supermarkt","De buurtwinkel","Het park"],"i":"","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":111,"q":"Waar brengt de afvaldienst het afval naartoe?","a":"Naar een stortplaats of naar de fabriek","w":["Naar de supermarkt","Naar het park","Naar de rotonde"],"i":"","e":"De afvaldienst brengt het afval naar een stortplaats of naar de fabriek."},
+    {"n":112,"q":"De afvaldienst brengt het afval naar een ... of naar de fabriek.","a":"stortplaats","w":["rotonde","wijk","winkelcentrum"],"i":"","e":"Het afval gaat naar een stortplaats of naar de fabriek."},
+    {"n":113,"q":"Waar of niet waar: afval is alles wat mensen weggooien.","a":"Waar","w":["Niet waar"],"i":"","e":"Afval is alles wat mensen weggooien."},
+    {"n":114,"q":"Waar of niet waar: de afvaldienst maakt de afvalbakken leeg.","a":"Waar","w":["Niet waar"],"i":"afvalauto","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":115,"q":"Waar of niet waar: de afvaldienst brengt het afval naar het park.","a":"Niet waar","w":["Waar"],"i":"afvalauto","e":"Het afval gaat naar een stortplaats of naar de fabriek."},
+    {"n":116,"q":"Waar of niet waar: het afval gaat soms naar de fabriek.","a":"Waar","w":["Niet waar"],"i":"","e":"De afvaldienst brengt het afval naar een stortplaats of naar de fabriek."},
+    {"n":117,"q":"Waar of niet waar: afval is alles wat mensen kopen.","a":"Niet waar","w":["Waar"],"i":"","e":"Afval is alles wat mensen weggooien."},
+    {"n":118,"q":"Je hebt een lege chipszak. Wat is dat?","a":"Afval","w":["Een symbool","Een route","Een legenda"],"i":"","e":"Alles wat je weggooit is afval."},
+    {"n":119,"q":"Een bananenschil, een leeg pak melk en een kapot speelgoedje. Wat zijn dat samen?","a":"Afval","w":["Elektriciteit","Een plattegrond","Riolering"],"i":"","e":"Alles wat mensen weggooien is afval."},
+    {"n":120,"q":"Wat gebeurt er met het afval uit de afvalbak?","a":"De afvaldienst haalt het op","w":["Het gaat door de riolering","Het gaat naar de gasmeter","Het blijft er voor altijd"],"i":"","e":"De afvaldienst maakt de afvalbakken leeg en brengt het afval weg."},
+    {"n":121,"q":"Les 2 heet 'Werkers in de buurt'. Welke werkers komen daarin voor?","a":"De mensen van de afvaldienst","w":["De burgemeester","De dokter","De piloot"],"i":"","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":122,"q":"Waar of niet waar: een stortplaats is een plek waar afval naartoe kan.","a":"Waar","w":["Niet waar"],"i":"","e":"De afvaldienst brengt afval naar een stortplaats."},
+    {"n":123,"q":"Waar of niet waar: een fabriek is een plek waar afval naartoe kan.","a":"Waar","w":["Niet waar"],"i":"","e":"De afvaldienst brengt afval ook naar de fabriek."},
+    {"n":124,"q":"De afvaldienst maakt de ... leeg.","a":"afvalbakken","w":["gasmeters","plattegronden","wijken"],"i":"afvalbak","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":125,"q":"Je wilt je lege fles weggooien. Wat zoek je?","a":"Een afvalbak","w":["Een gasmeter","Een legenda","Een rotonde"],"i":"","e":"Afval gooi je in een afvalbak."},
+    {"n":126,"q":"Wat is de goede volgorde?","a":"Afval weggooien, afvalbak leegmaken, afval naar de stortplaats of fabriek","w":["Eerst naar de stortplaats, dan in de afvalbak, dan de afvaldienst","Eerst de afvaldienst, dan de afvalbak, dan weggooien","Eerst de fabriek, dan weggooien, dan de afvalbak"],"i":"afvalauto","e":"Eerst gooi je afval weg. Dan maakt de afvaldienst de afvalbak leeg en brengt het afval naar een stortplaats of de fabriek."},
+    {"n":127,"q":"Welk ding is afval?","a":"Een leeg pak sap dat je weggooit","w":["Een nieuwe voetbal","Een volle tas boodschappen","Een cadeau voor je verjaardag"],"i":"","e":"Afval is alles wat mensen weggooien."},
+    {"n":128,"q":"Waar of niet waar: de afvaldienst brengt het afval naar een stortplaats.","a":"Waar","w":["Niet waar"],"i":"","e":"Een stortplaats is een van de plekken waar het afval naartoe gaat."},
+    {"n":129,"q":"Waar of niet waar: de afvaldienst maakt de gasmeter leeg.","a":"Niet waar","w":["Waar"],"i":"","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":130,"q":"De afvaldienst rijdt een ... langs alle afvalbakken in de wijk.","a":"route","w":["legenda","gasmeter","rotonde"],"i":"","e":"De weg die je moet gaan is de route."},
+    {"n":131,"q":"Wat is elektriciteit?","a":"Een ander woord voor stroom","w":["Een ander woord voor water","Een ander woord voor afval","Een ander woord voor route"],"i":"elektriciteit","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":132,"q":"Hoe heet een ander woord voor stroom?","a":"elektriciteit","w":["riolering","symbool","legenda"],"i":"","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":133,"q":"Een ander woord voor elektriciteit is ...","a":"stroom","w":["gas","water","afval"],"i":"","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":134,"q":"Hoe komt elektriciteit je huis binnen?","a":"Via een kabel of leiding","w":["Via de afvaldienst","Via de rotonde","Via de supermarkt"],"i":"kabel","e":"Elektriciteit komt via een kabel of leiding je huis binnen."},
+    {"n":135,"q":"Welke drie dingen komen via kabels of leidingen je huis binnen?","a":"Elektriciteit, gas en water","w":["Afval, route en richting","Park, wijk en winkel","Legenda, symbool en plattegrond"],"i":"","e":"Elektriciteit, gas en water komen je huis binnen."},
+    {"n":136,"q":"Waar of niet waar: elektriciteit is een ander woord voor stroom.","a":"Waar","w":["Niet waar"],"i":"elektriciteit","e":"Elektriciteit en stroom betekenen hetzelfde."},
+    {"n":137,"q":"Waar of niet waar: elektriciteit is een ander woord voor gas.","a":"Niet waar","w":["Waar"],"i":"","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":138,"q":"Waar of niet waar: elektriciteit komt via een kabel of leiding je huis binnen.","a":"Waar","w":["Niet waar"],"i":"","e":"Elektriciteit komt via een kabel of leiding je huis binnen."},
+    {"n":139,"q":"Waar of niet waar: elektriciteit komt je huis binnen met de afvalauto.","a":"Niet waar","w":["Waar"],"i":"elektriciteit","e":"Elektriciteit komt via een kabel of leiding je huis binnen."},
+    {"n":140,"q":"Waar of niet waar: stroom en elektriciteit betekenen hetzelfde.","a":"Waar","w":["Niet waar"],"i":"","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":141,"q":"Onder de foto bij les 3 staat: Er gaat een nieuwe ... naar jouw huis.","a":"kabel","w":["gasmeter","afvalbak","rotonde"],"i":"","e":"Een nieuwe kabel gaat naar jouw huis."},
+    {"n":142,"q":"Welke twee woorden betekenen hetzelfde?","a":"Stroom en elektriciteit","w":["Gas en water","Afval en route","Wijk en winkel"],"i":"","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":143,"q":"Net als gas en water komt ... via een kabel of leiding je huis binnen.","a":"elektriciteit","w":["afval","een route","het park"],"i":"","e":"Elektriciteit komt net als gas en water je huis binnen."},
+    {"n":144,"q":"Net als elektriciteit en water komt ... via een leiding je huis binnen.","a":"gas","w":["afval","een supermarkt","de fabriek"],"i":"","e":"Gas komt net als elektriciteit en water je huis binnen."},
+    {"n":145,"q":"Wat komt je huis binnen via een kabel?","a":"Stroom","w":["Afval","De buurtwinkel","Een legenda"],"i":"","e":"Stroom is een ander woord voor elektriciteit en komt via een kabel je huis binnen."},
+    {"n":146,"q":"Wat is de riolering?","a":"Alle leidingen waardoor vuil water weg kan stromen","w":["Alle leidingen waardoor gas ons huis binnenkomt","Een lijst bij een plattegrond","Een kachel die het hele huis verwarmt"],"i":"riolering","e":"De riolering zijn alle leidingen waardoor vuil water weg kan stromen."},
+    {"n":147,"q":"Hoe heet alle leidingen waardoor vuil water weg kan stromen?","a":"riolering","w":["gasmeter","elektriciteit","legenda"],"i":"","e":"Die leidingen heten samen de riolering."},
+    {"n":148,"q":"Waarvoor wordt water bijvoorbeeld gebruikt?","a":"Voor de centrale verwarming en de wc","w":["Voor de rotonde en het park","Voor de supermarkt en de buurtwinkel","Voor de stortplaats en de fabriek"],"i":"water","e":"Water wordt bijvoorbeeld gebruikt voor de centrale verwarming en de wc."},
+    {"n":149,"q":"Het water moet het huis ook weer uit. Hoe gaat dat?","a":"Via de riolering","w":["Via de kabel","Via de gasmeter","Via de afvalbak"],"i":"","e":"Het water gaat het huis uit via de riolering."},
+    {"n":150,"q":"Welk water stroomt door de riolering?","a":"Vuil water","w":["Gas","Stroom","Afval uit de afvalbak"],"i":"","e":"Door de riolering stroomt vuil water weg."},
+    {"n":151,"q":"Waar gaat het water uit de wc naartoe?","a":"Naar de riolering","w":["Naar de gasmeter","Naar de afvalbak","Naar de kabel"],"i":"","e":"Het water moet het huis uit via de riolering."},
+    {"n":152,"q":"Waar of niet waar: water komt via een leiding je huis binnen.","a":"Waar","w":["Niet waar"],"i":"water","e":"Net als gas en elektriciteit komt water via een leiding je huis binnen."},
+    {"n":153,"q":"Waar of niet waar: water wordt bijvoorbeeld gebruikt voor de centrale verwarming en de wc.","a":"Waar","w":["Niet waar"],"i":"","e":"Water wordt bijvoorbeeld gebruikt voor de centrale verwarming en de wc."},
+    {"n":154,"q":"Waar of niet waar: het vuile water gaat via de riolering het huis uit.","a":"Waar","w":["Niet waar"],"i":"riolering","e":"Het vuile water gaat via de riolering het huis uit."},
+    {"n":155,"q":"Waar of niet waar: de riolering zijn leidingen voor gas.","a":"Niet waar","w":["Waar"],"i":"","e":"De riolering zijn leidingen waardoor vuil water weg kan stromen."},
+    {"n":156,"q":"Waar of niet waar: de riolering is een kachel.","a":"Niet waar","w":["Waar"],"i":"riolering","e":"De riolering zijn leidingen voor vuil water."},
+    {"n":157,"q":"Waar of niet waar: water komt je huis binnen via de riolering.","a":"Niet waar","w":["Waar"],"i":"","e":"Via de riolering gaat het water het huis uit."},
+    {"n":158,"q":"Net als gas en elektriciteit komt ... via een leiding je huis binnen.","a":"water","w":["afval","een route","een wijk"],"i":"","e":"Water komt net als gas en elektriciteit je huis binnen."},
+    {"n":159,"q":"Naast de wc gebruik je water bijvoorbeeld ook voor de ...","a":"centrale verwarming","w":["gasmeter","supermarkt","rotonde"],"i":"","e":"Water wordt gebruikt voor de centrale verwarming en de wc."},
+    {"n":160,"q":"Wat moet na gebruik via de riolering het huis weer uit?","a":"Water","w":["Gas","Stroom","Boodschappen"],"i":"","e":"Al dat water moet ook het huis weer uit, via de riolering."},
+    {"n":161,"q":"Waarvoor gebruik je gas?","a":"Om te koken","w":["Om een plattegrond te tekenen","Om afvalbakken leeg te maken","Om te voetballen"],"i":"","e":"Gas gebruik je om te koken."},
+    {"n":162,"q":"Wat is een gasmeter?","a":"Het apparaat dat meet hoeveel gas je in een huis gebruikt","w":["Een apparaat dat vuil water wegbrengt","Een lijst bij een plattegrond","Een kachel die het hele huis verwarmt"],"i":"gasmeter","e":"Een gasmeter meet hoeveel gas je in een huis gebruikt."},
+    {"n":163,"q":"Hoe heet het apparaat dat meet hoeveel gas je gebruikt?","a":"gasmeter","w":["riolering","rotonde","legenda"],"i":"","e":"Dat apparaat heet de gasmeter."},
+    {"n":164,"q":"Waar kun je zien hoeveel gas je precies gebruikt?","a":"Op de gasmeter","w":["Op de plattegrond van de wijk","In de legenda","In de riolering"],"i":"","e":"Hoeveel gas je precies gebruikt, staat op de gasmeter."},
+    {"n":165,"q":"Wat meet de gasmeter?","a":"Hoeveel gas je in een huis gebruikt","w":["Hoeveel afval je weggooit","Hoeveel water in de wc zit","Hoeveel boodschappen je doet"],"i":"gasmeter","e":"De gasmeter meet hoeveel gas je in een huis gebruikt."},
+    {"n":166,"q":"Waar of niet waar: gas gebruik je om te koken.","a":"Waar","w":["Niet waar"],"i":"","e":"Gas gebruik je om te koken."},
+    {"n":167,"q":"Waar of niet waar: de gasmeter meet hoeveel gas je gebruikt.","a":"Waar","w":["Niet waar"],"i":"gasmeter","e":"De gasmeter meet hoeveel gas je gebruikt."},
+    {"n":168,"q":"Waar of niet waar: gas komt via een leiding je huis binnen.","a":"Waar","w":["Niet waar"],"i":"","e":"Net als water en elektriciteit komt gas via een leiding je huis binnen."},
+    {"n":169,"q":"Waar of niet waar: de gasmeter meet hoeveel afval je weggooit.","a":"Niet waar","w":["Waar"],"i":"gasmeter","e":"De gasmeter meet hoeveel gas je gebruikt."},
+    {"n":170,"q":"Je kookt met ...","a":"gas","w":["afval","riolering","een legenda"],"i":"","e":"Gas gebruik je om te koken."},
+    {"n":171,"q":"Waar of niet waar: op de plattegrond van je huis kun je zien waar de leiding voor gas loopt.","a":"Waar","w":["Niet waar"],"i":"","e":"Op de plattegrond van je huis zie je waar de leidingen voor gas, water en elektriciteit lopen."},
+    {"n":172,"q":"Waar of niet waar: een gasmeter is een kachel.","a":"Niet waar","w":["Waar"],"i":"","e":"Een gasmeter meet hoeveel gas je gebruikt. Een kachel verwarmt het huis."},
+    {"n":173,"q":"Wat is een centrale verwarming?","a":"Een kachel die vanuit één plek het hele huis verwarmt","w":["Het apparaat dat meet hoeveel gas je gebruikt","Alle leidingen waardoor vuil water weg kan stromen","Een lijst bij een plattegrond"],"i":"centrale-verwarming","e":"Een centrale verwarming is een kachel die vanuit één plek het hele huis verwarmt."},
+    {"n":174,"q":"Hoe heet een kachel die vanuit één plek het hele huis verwarmt?","a":"centrale verwarming","w":["gasmeter","riolering","elektriciteit"],"i":"","e":"Dat is de centrale verwarming."},
+    {"n":175,"q":"Wat pompt de kachel van de centrale verwarming door de leidingen?","a":"Warm water","w":["Afval","Elektriciteit","Boodschappen"],"i":"centrale-verwarming","e":"De kachel pompt warm water door de leidingen in je huis."},
+    {"n":176,"q":"Waar pompt de kachel warm water doorheen?","a":"Door de leidingen in je huis","w":["Door de afvalbakken","Door de route","Door de legenda"],"i":"","e":"De kachel pompt warm water door de leidingen in je huis."},
+    {"n":177,"q":"Waar of niet waar: een centrale verwarming verwarmt het hele huis vanuit één plek.","a":"Waar","w":["Niet waar"],"i":"","e":"Een centrale verwarming verwarmt vanuit één plek het hele huis."},
+    {"n":178,"q":"Waar of niet waar: de kachel van de centrale verwarming pompt warm water door de leidingen.","a":"Waar","w":["Niet waar"],"i":"centrale-verwarming","e":"De kachel pompt warm water door de leidingen in je huis."},
+    {"n":179,"q":"Waar of niet waar: een centrale verwarming meet hoeveel gas je gebruikt.","a":"Niet waar","w":["Waar"],"i":"centrale-verwarming","e":"Dat doet de gasmeter. De centrale verwarming verwarmt het huis."},
+    {"n":180,"q":"Waar of niet waar: een centrale verwarming is een soort kachel.","a":"Waar","w":["Niet waar"],"i":"","e":"Een centrale verwarming is een kachel die het hele huis verwarmt."},
+    {"n":181,"q":"Dit kind onderzoekt de wereld met een vergrootglas en een globe. Bij welk schoolvak hoort dit plaatje?","a":"aardrijkskunde","w":["rekenen","gym","muziek"],"i":"aardrijkskunde","e":"Aardrijkskunde gaat over de wereld en hoe mensen daar leven."},
+    {"n":182,"q":"Op dit plaatje zie je een hele plaats met huizen, flats en een park. Wat is dit voor de mensen die er wonen?","a":"hun woonplaats","w":["hun legenda","hun riolering","hun gasmeter"],"i":"woonplaats","e":"De plaats waar je woont is je woonplaats."},
+    {"n":183,"q":"Op dit plaatje staan vooral woonhuizen en een school. Hoe heet zo'n buurt?","a":"wijk","w":["winkelcentrum","rotonde","fabriek"],"i":"wijk","e":"Een buurt waar vooral woonhuizen staan is een wijk."},
+    {"n":184,"q":"Wat voor winkel zie je op dit plaatje?","a":"Een buurtwinkel","w":["Een winkelcentrum","Een fabriek","Een park"],"i":"buurtwinkel","e":"Een kleine winkel in de buurt is een buurtwinkel."},
+    {"n":185,"q":"Op dit plaatje staan veel verschillende winkels naast elkaar. Hoe heet dit?","a":"winkelcentrum","w":["buurtwinkel","wijk","park"],"i":"winkelcentrum","e":"Veel verschillende winkels bij elkaar is een winkelcentrum."},
+    {"n":186,"q":"Op dit plaatje zie je een grote winkel met een parkeerplaats en winkelwagentjes. Wat is het?","a":"supermarkt","w":["buurtwinkel","fabriek","stortplaats"],"i":"supermarkt","e":"Een grote winkel met zelfbediening is een supermarkt."},
+    {"n":187,"q":"Dit is een tekening van bovenaf. Hoe heet zo'n tekening?","a":"plattegrond","w":["legenda","route","symbool"],"i":"plattegrond","e":"Een tekening van bovenaf is een plattegrond."},
+    {"n":188,"q":"Waar zijn deze kinderen aan het voetballen?","a":"In het park","w":["In de supermarkt","In de fabriek","Op de stortplaats"],"i":"park","e":"Een park is een grote tuin waar iedereen mag komen."},
+    {"n":189,"q":"Op dit plaatje rijden auto's in een rondje. Wat is dit?","a":"rotonde","w":["legenda","gasmeter","supermarkt"],"i":"rotonde","e":"Een rond verkeersplein is een rotonde."},
+    {"n":190,"q":"Waar gooit dit kind zijn lege pak in?","a":"In een afvalbak","w":["In een gasmeter","In de riolering","In een kabel"],"i":"afvalbak","e":"Afval gooi je in een afvalbak."},
+    {"n":191,"q":"Bij welke dienst hoort dit plaatje met de afvalauto?","a":"de afvaldienst","w":["de supermarkt","de gasmeter","het park"],"i":"afvalauto","e":"De afvaldienst maakt de afvalbakken leeg."},
+    {"n":192,"q":"Dit plaatje laat een enorme berg afval zien. Hoe heet deze plek?","a":"stortplaats","w":["park","wijk","supermarkt"],"i":"stortplaats","e":"De afvaldienst brengt het afval naar een stortplaats."},
+    {"n":193,"q":"Dit gebouw heeft schoorstenen en een afvalauto rijdt erin. Hoe heet dit gebouw?","a":"fabriek","w":["supermarkt","woonplaats","rotonde"],"i":"fabriek","e":"De afvaldienst brengt het afval ook naar de fabriek."},
+    {"n":194,"q":"Op dit plaatje leggen mensen een nieuwe ... naar een huis.","a":"kabel","w":["afvalbak","rotonde","legenda"],"i":"kabel","e":"Er gaat een nieuwe kabel naar het huis."},
+    {"n":195,"q":"Wat laat de lamp op dit plaatje branden?","a":"elektriciteit","w":["gas","water","afval"],"i":"elektriciteit","e":"Elektriciteit is een ander woord voor stroom."},
+    {"n":196,"q":"Wat stroomt er uit de kraan op dit plaatje?","a":"water","w":["gas","elektriciteit","afval"],"i":"water","e":"Water komt via een leiding je huis binnen."},
+    {"n":197,"q":"Onder de grond lopen leidingen waar vuil water door wegstroomt. Hoe heet dat?","a":"riolering","w":["gasmeter","plattegrond","centrale verwarming"],"i":"riolering","e":"De riolering zijn alle leidingen waardoor vuil water weg kan stromen."},
+    {"n":198,"q":"Er branden blauwe vlammetjes onder de pan. Wat gebruik je om te koken?","a":"gas","w":["afval","route","legenda"],"i":"gas-koken","e":"Gas gebruik je om te koken."},
+    {"n":199,"q":"Dit apparaat heeft cijfers en meet hoeveel gas je gebruikt. Hoe heet het?","a":"gasmeter","w":["centrale verwarming","legenda","rotonde"],"i":"gasmeter","e":"Een gasmeter meet hoeveel gas je in een huis gebruikt."},
+    {"n":200,"q":"Dit apparaat is een kachel die vanuit één plek het hele huis verwarmt en pompt warm water door de leidingen in je huis. Hoe heet dit?","a":"centrale verwarming","w":["gasmeter","riolering","kabel"],"i":"centrale-verwarming","e":"De kachel van de centrale verwarming pompt warm water door de leidingen in je huis."}
+  ],
+  "mascot":{"name":"Wijkie","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","Je bent een echte wijkexpert!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!"]},"endTitles":["Wijkmeester! Wat een topscore!","Wijkexpert! Super gedaan!","Goed bezig, wijkwijs!","Goed geprobeerd! Oefenen maakt je slimmer!"],"confetti":["🎉","⭐","🎈","🏠","✨","🎊","🌟"],"modeSizes":[10,20,50,"all"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

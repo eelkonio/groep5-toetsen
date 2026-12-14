@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grieken en Romeinen-Quiz met Rufus</title>
+<meta name="description" content="Een quiz met 200 vragen in vier niveaus over de Romeinen voor groep 5: het Romeinse rijk, de limes, handel, bouwwerken, eten en spelen en de goden.">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#1d2b4f;
+  --paper:#fffdf5;
+  --sky:#cdeeff;
+  --cream:#fff4d6;
+  --red:#c62828;
+  --red-soft:#fde1e1;
+  --green:#15803d;
+  --green-soft:#d9f7e3;
+  --yellow:#ffd23f;
+  --focus:#ff9f1c;
+  --shadow:0 6px 0 rgba(29,43,79,.18);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;display:flex;flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  font-size:18px;line-height:1.45;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--cream) 70%) fixed;
+}
+[hidden]{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,3vw,28px);max-width:980px;width:100%;margin:0 auto}
+.logo{margin:0;font-size:clamp(1.25rem,3.2vw,1.8rem);font-weight:800;display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 clamp(12px,3vw,28px) 24px}
+
+.btn{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-height:52px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(29,43,79,.18)}
+.btn:focus-visible,.ans:focus-visible,.mode:focus-visible,#qtext:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.btn.primary{background:var(--red);color:#fff;font-size:1.2rem}
+.btn.small{min-height:44px;padding:6px 14px;font-size:.95rem}
+.btn.ghost{box-shadow:none}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.card{
+  background:var(--paper);border:4px solid var(--ink);border-radius:24px;
+  padding:clamp(14px,3vw,28px);box-shadow:var(--shadow);
+}
+.screen{animation:fadeIn .35s ease-out}
+
+/* Startscherm */
+.hero{text-align:center}
+.hero h2{margin:8px 0 6px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}
+.hero p{margin:6px auto;max-width:34em}
+.hero .mascot-wrap{margin:0 auto}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 8px}
+.mode{
+  font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:20px;
+  padding:14px 12px;min-height:96px;cursor:pointer;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .08s;
+}
+.mode:hover{transform:translateY(-3px) rotate(-1deg)}
+.mode:active{transform:translateY(2px)}
+.mode .emoji{font-size:2rem;line-height:1}
+.mode .name{font-weight:800;font-size:1.25rem}
+.mode .count{font-size:1rem}
+.small-note{font-size:.9rem;opacity:.85}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.level{
+  font:inherit;font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);
+  border-radius:999px;padding:8px 18px;min-height:48px;cursor:pointer;
+  box-shadow:0 4px 0 rgba(29,43,79,.18);transition:transform .08s;
+}
+.level:hover{transform:translateY(-2px)}
+.level:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.level[aria-pressed="true"]{background:var(--yellow)}
+.qlevel{
+  display:inline-block;margin:0 0 8px;padding:2px 12px;font-weight:800;font-size:.95rem;
+  background:var(--cream);border:2px solid var(--ink);border-radius:999px;
+}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:4px 0 14px}
+.hud-progress{flex:1 1 220px;min-width:180px}
+.bar{height:16px;background:#fff;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .4s ease}
+.hud-item{font-weight:800;font-size:1.15rem;white-space:nowrap}
+.score{position:relative}
+.pts{position:absolute;left:100%;top:-8px;margin-left:6px;color:var(--green);font-weight:800;opacity:0}
+.pts.show{animation:floatUp 1.2s ease-out}
+.streak.hot{color:var(--red)}
+.pop{animation:pop .45s ease-out}
+
+/* Quiz */
+.quiz-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.mascot-col{display:flex;align-items:center;gap:14px}
+.mascot-wrap{position:relative;width:clamp(100px,22vw,180px);flex:none;transform-origin:50% 90%}
+.mascot-frame{background:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;aspect-ratio:1}
+.mascot-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.bubble{
+  position:relative;flex:1;margin:0;background:#fff;border:3px solid var(--ink);border-radius:18px;
+  padding:10px 14px;font-weight:700;min-height:3.4em;display:flex;align-items:center;
+}
+.bubble::before{
+  content:"";position:absolute;top:50%;left:-13px;margin-top:-10px;
+  border:10px solid transparent;border-left:0;border-right:12px solid var(--ink);
+}
+.mascot-wrap.thinking{animation:think 2.4s ease-in-out infinite}
+.mascot-wrap.happy{animation:dance .9s ease-out 1,bounce 1s ease-in-out .9s 2}
+.mascot-wrap.party{animation:spinJump .9s ease-out 1,bounce .7s ease-in-out .9s 4}
+.mascot-wrap.oops{animation:slip .9s ease-out 1,wobble .5s ease-in-out .9s 3}
+.banana{position:absolute;left:0;top:55%;font-size:2.2rem;pointer-events:none;animation:peel 1.1s ease-out forwards}
+
+.qimg{
+  display:block;margin:0 auto 14px;width:min(100%,280px);height:auto;aspect-ratio:1;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;object-fit:contain;
+}
+.qtext{margin:0 0 6px;font-size:clamp(1.3rem,3.4vw,1.85rem);line-height:1.3}
+.qtext:focus{outline:none}
+.qtext:focus-visible{outline:4px solid var(--focus)}
+.card.enter{animation:slideIn .35s ease-out}
+
+.answers{display:grid;gap:12px;margin-top:14px}
+.answers.tf{grid-template-columns:1fr 1fr}
+.ans{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;font-weight:700;font-size:clamp(1.05rem,2.5vw,1.3rem);color:var(--ink);
+  background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;
+}
+.ans:hover:not(:disabled){transform:translateY(-2px)}
+.ans:disabled{cursor:default;color:var(--ink)}
+.ans .key{
+  flex:none;width:36px;height:36px;border-radius:50%;background:var(--yellow);
+  border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:1rem;
+}
+.ans .mark{margin-left:auto;font-size:1.6rem;font-weight:800}
+.ans.correct{background:var(--green-soft);border-color:var(--green);animation:glow .9s ease 2}
+.ans.correct .key{background:var(--green);color:#fff;border-color:var(--green)}
+.ans.correct .mark{color:var(--green)}
+.ans.wrong{background:var(--red-soft);border-color:var(--red);animation:shake .5s}
+.ans.wrong .key{background:var(--red);color:#fff;border-color:var(--red)}
+.ans.wrong .mark{color:var(--red)}
+.ans.dim{opacity:.6}
+.ans.picked{background:var(--yellow);border-color:var(--ink)}
+.ans.half{background:var(--yellow);border-color:var(--ink)}
+.ans.half .key{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qmulti{margin:8px 0 0;font-weight:800;font-size:1.1rem}
+.btn.check{margin-top:14px}
+.btn.check:disabled{opacity:.55;cursor:default;transform:none}
+.fb-pts.half{background:var(--ink)}
+.hint{margin:12px 0 0;font-size:.9rem;opacity:.85}
+
+.feedback{margin-top:16px;padding:14px 16px;border-radius:16px;border:3px dashed var(--ink);background:#fff;animation:pop .35s ease-out}
+.feedback.ok{border-color:var(--green);background:var(--green-soft)}
+.feedback.no{border-color:var(--red);background:var(--red-soft)}
+.fb-title{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+.fb-info{margin:0 0 12px}
+.fb-pts{display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:var(--green);color:#fff;font-size:1rem}
+
+/* Eindscherm */
+.end-card{text-align:center}
+.end-card .mascot-wrap{margin:0 auto 8px}
+.end-card h2{margin:6px 0;font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.stars{margin:4px 0 10px;font-size:2.6rem;letter-spacing:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 20px}
+.stat{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.stat dt{font-size:.95rem}
+.stat dd{margin:0;font-size:2rem;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.skyline{text-align:center;font-size:2rem;letter-spacing:6px;padding:6px 0 14px;opacity:.9;user-select:none}
+footer{text-align:center;font-size:.85rem;padding:0 12px 16px;opacity:.85}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetto{position:absolute;top:-40px;animation:fall linear forwards;will-change:transform}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes dance{
+  0%{transform:rotate(0) scale(1)}
+  25%{transform:rotate(-12deg) scale(1.12) translateY(-14px)}
+  50%{transform:rotate(12deg) scale(1.18) translateY(-22px)}
+  75%{transform:rotate(-8deg) scale(1.08) translateY(-8px)}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes spinJump{
+  0%{transform:translateY(0) rotate(0) scale(1)}
+  45%{transform:translateY(-44px) rotate(200deg) scale(1.2)}
+  100%{transform:translateY(0) rotate(360deg) scale(1)}
+}
+@keyframes slip{
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(30px) rotate(-38deg) translateY(-12px)}
+  60%{transform:translateX(-12px) rotate(26deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}
+  20%,80%{transform:translateX(4px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+@keyframes glow{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 8px rgba(21,128,61,.35)}}
+@keyframes peel{
+  0%{transform:translateX(-30px) rotate(0);opacity:0}
+  15%{opacity:1}
+  100%{transform:translateX(150px) rotate(540deg);opacity:0}
+}
+@keyframes floatUp{
+  0%{opacity:0;transform:translateY(8px)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translateY(-28px)}
+}
+@keyframes fall{to{transform:translate3d(var(--dx),115vh,0) rotate(var(--rot));opacity:.9}}
+
+@media (max-width:819px){
+  .mascot-wrap{width:96px}
+  .hero .mascot-wrap,.end-card .mascot-wrap{width:150px}
+  .answers.tf{grid-template-columns:1fr}
+}
+@media (min-width:820px){
+  .quiz-grid{grid-template-columns:230px 1fr;align-items:start}
+  .mascot-col{flex-direction:column;position:sticky;top:12px}
+  .bubble{width:100%;text-align:center;justify-content:center;flex:none}
+  .bubble::before{
+    top:-12px;left:50%;margin:0 0 0 -10px;
+    border:10px solid transparent;border-top:0;border-bottom:12px solid var(--ink);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  #confetti{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><span aria-hidden="true">🏛️</span> Grieken en Romeinen-Quiz</h1>
+  <div class="top-actions">
+    <a class="btn small ghost home" href="../toetsen.html">← Alle toetsen</a>
+    <button type="button" id="btn-sound" class="btn small ghost" aria-pressed="true" aria-label="Geluid">🔊 Geluid aan</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="card">Zet JavaScript aan om de quiz te kunnen spelen.</p></noscript>
+
+  <!-- Startscherm -->
+  <section id="screen-start" class="screen" aria-labelledby="start-title">
+    <div class="card hero">
+      <div class="mascot-wrap happy"><div class="mascot-frame"><img src="image/mascot-blij.png" alt="Rufus, een vrolijke Romeinse soldaat met een glanzende helm en een rode mantel"></div></div>
+      <h2 id="start-title">Hoi! Ik ben Rufus!</h2>
+      <p>Ave! Rufus de Romeinse soldaat test je met <strong id="total-questions">200</strong> vragen in vier niveaus over het Romeinse rijk, de limes, handel, bouwwerken, eten en spelen en de goden.</p>
+      <div id="levels-box" hidden>
+        <p><strong>Welk niveau wil je doen?</strong></p>
+        <div id="levels" class="levels" role="group" aria-label="Kies het niveau"></div>
+      </div>
+      <p><strong>Hoeveel vragen wil je doen?</strong></p>
+      <div id="modes" class="modes" role="group" aria-label="Kies het aantal vragen"></div>
+      <p class="small-note">Goed antwoord = punten. Hoe meer je er achter elkaar goed hebt, hoe meer bonuspunten! Je score wordt niet bewaard.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="screen-quiz" class="screen" hidden aria-label="Quiz">
+    <div class="hud">
+      <div class="hud-progress">
+        <span>Vraag <b id="qnum">1</b> van <b id="qtotal">20</b></span>
+        <div class="bar" id="bar" role="progressbar" aria-label="Voortgang" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span id="barfill"></span></div>
+      </div>
+      <div class="hud-item score" id="scorebox"><span aria-hidden="true">⭐</span> Score: <b id="score">0</b><span class="pts" id="pts" aria-hidden="true"></span></div>
+      <div class="hud-item streak" id="streakbox"><span aria-hidden="true">🔥</span> <b id="streak">0</b> op een rij</div>
+      <button type="button" id="btn-stop" class="btn small ghost">Stoppen</button>
+    </div>
+
+    <div class="quiz-grid">
+      <div class="mascot-col">
+        <div class="mascot-wrap thinking" id="mascot-wrap"><div class="mascot-frame"><img id="mascot" src="image/mascot-denkt.png" alt="Rufus denkt na"></div></div>
+        <p class="bubble" id="bubble" aria-hidden="true"></p>
+      </div>
+
+      <div class="card" id="card">
+        <p id="qlevel" class="qlevel" hidden></p>
+        <img id="qimg" class="qimg" alt="Plaatje bij de vraag" hidden>
+        <h2 id="qtext" class="qtext" tabindex="-1"></h2>
+        <p id="qmulti" class="qmulti" hidden></p>
+        <div id="answers" class="answers" role="group" aria-labelledby="qtext"></div>
+        <button type="button" id="btn-check" class="btn primary check" hidden disabled>Controleren</button>
+        <p class="hint" id="hint">Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.</p>
+        <div id="feedback" class="feedback" hidden>
+          <p id="fb-title" class="fb-title"></p>
+          <p id="fb-info" class="fb-info"></p>
+          <button type="button" id="btn-next" class="btn primary">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eindscherm -->
+  <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+    <div class="card end-card">
+      <div class="mascot-wrap party" id="end-wrap"><div class="mascot-frame"><img id="end-mascot" src="image/mascot-feest.png" alt="Rufus viert feest met een beker"></div></div>
+      <h2 id="end-title" tabindex="-1">Klaar!</h2>
+      <p class="stars" id="end-stars" role="img" aria-label=""></p>
+      <dl class="stats">
+        <div class="stat"><dt>Score</dt><dd id="end-score">0</dd></div>
+        <div class="stat"><dt>Goed</dt><dd id="end-correct">0</dd></div>
+        <div class="stat"><dt>Beste reeks</dt><dd id="end-streak">0</dd></div>
+      </dl>
+      <div class="actions">
+        <button type="button" id="btn-again" class="btn primary">Nog een keer!</button>
+        <button type="button" id="btn-menu" class="btn">Andere lengte kiezen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="skyline" aria-hidden="true">🏛️⚔️🛡️🏺🍇🏟️🛁🐓🏺🏛️</div>
+<footer>Gebaseerd op Geschiedenis, groep 5, thema 5.2: Grieken en Romeinen.</footer>
+
+<div id="confetti" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+window.QUIZ = {
+  "questions": [
+    {"n":1,"q":"Wie waren de Romeinen?","a":"Een volk dat in Rome leefde en een enorm rijk stichtte","w":["Een volk dat in Egypte leefde","Een volk dat alleen op schepen woonde","Een volk uit de toekomst"],"i":"romeins-rijk","e":"De Romeinen leefden in Rome en stichtten het Romeinse rijk.","l":1},
+    {"n":2,"q":"Wat was het Romeinse rijk?","a":"Een groot gebied in Europa dat werd bestuurd vanuit Rome","w":["Een klein dorp in Nederland","Een groot kasteel","Een soort legerkamp"],"i":"romeins-rijk","e":"Het Romeinse rijk werd bestuurd vanuit Rome.","l":1},
+    {"n":3,"q":"Vanuit welke stad werd het Romeinse rijk bestuurd?","a":"Rome","w":["Parijs","Londen","Amsterdam"],"i":"romeins-rijk","e":"Vanuit Rome.","l":1},
+    {"n":4,"q":"Wat is de limes?","a":"De grens van het Romeinse rijk","w":["Een soort weg","Een soort geld","Een soort god"],"i":"limes","e":"De limes is de grens van het Romeinse rijk.","l":1},
+    {"n":5,"q":"Tot welke rivier bouwden de Romeinen in Nederland legerkampen?","a":"Tot de Rijn","w":["Tot de Maas","Tot de Schelde","Tot de Donau"],"i":"limes","e":"Tot aan de rivier de Rijn. Dat was de grens.","l":1},
+    {"n":6,"q":"Wat is een legerkamp?","a":"Een plek waar soldaten verblijven","w":["Een plek waar mensen eten kopen","Een plek waar goden wonen","Een badhuis"],"i":"legerkamp","e":"In een legerkamp verblijven soldaten.","l":1},
+    {"n":7,"q":"Wie woonden er in Nederland toen de Romeinen binnenkwamen?","a":"De Germanen","w":["De Egyptenaren","De ridders","De Grieken"],"i":"germanen","e":"In Nederland woonden de Germanen.","l":1},
+    {"n":8,"q":"Wat zijn Germanen?","a":"Verschillende volken die in Nederland woonden in de tijd van de Romeinen","w":["Romeinse soldaten","Griekse goden","Een soort dieren"],"i":"germanen","e":"Germanen zijn verschillende volken.","l":1},
+    {"n":9,"q":"Welk volk was een Germaans volk?","a":"De Friezen","w":["De Romeinen","De Grieken","De Perzen"],"i":"germanen","e":"De Friezen, Kaninefaten, Tubanten en Bataven waren Germanen.","l":1},
+    {"n":10,"q":"Wat deden Romeinse soldaten?","a":"Ze bewaakten de grenzen","w":["Ze bakten brood","Ze waren gladiator","Ze verfden tempels"],"i":"soldaat","e":"Soldaten bewaakten de grenzen van het Romeinse rijk.","l":1},
+    {"n":11,"q":"Hoe kwam een Romeinse soldaat naar Nederland?","a":"Lopend","w":["Met een vliegtuig","Met een trein","Met een auto"],"i":"soldaat","e":"Hij kwam lopend naar Nederland.","l":1},
+    {"n":12,"q":"Hoeveel kilometer kon Valerius op een dag lopen?","a":"Wel veertig kilometer","w":["Vier kilometer","Honderd kilometer","Tien kilometer"],"i":"soldaat","e":"Valerius kon wel veertig kilometer op een dag lopen.","l":1},
+    {"n":13,"q":"Hoeveel kilo bagage sjouwde Valerius mee?","a":"Wel dertig kilo","w":["Drie kilo","Honderd kilo","Eén kilo"],"i":"soldaat","e":"Hij sjouwde wel dertig kilo mee.","l":1},
+    {"n":14,"q":"Wie is Valerius?","a":"Een Romeinse voetsoldaat","w":["Een Germaanse boer","Een Griekse god","Een gladiator"],"i":"soldaat","e":"Valerius is een Romeinse voetsoldaat.","l":1},
+    {"n":15,"q":"Wat ontstond er bij Romeinse legerkampen?","a":"Dorpen en steden","w":["Bossen","Woestijnen","Pyramides"],"i":"legerkamp","e":"Bij legerkampen ontstonden dorpen en steden.","l":1},
+    {"n":16,"q":"Waaraan waren de Germanen gewend?","a":"Aan ruilhandel","w":["Aan euro's","Aan pinnen","Aan geld uit een bank"],"i":"ruilhandel","e":"Zij waren gewend aan ruilhandel.","l":1},
+    {"n":17,"q":"Wat is ruilhandel?","a":"Het ene voorwerp ruilen tegen een ander voorwerp","w":["Alles kopen met geld","Alles stelen","Alles weggeven"],"i":"ruilhandel","e":"Bij ruilhandel ruil je voorwerpen.","l":1},
+    {"n":18,"q":"Wat is handel?","a":"Kopen en verkopen van goederen met geld of voorwerpen","w":["Alleen weggeven","Alleen eten","Alleen bouwen"],"i":"ruilhandel","e":"Handel is kopen en verkopen.","l":1},
+    {"n":19,"q":"Wat is een betaalmiddel?","a":"Een manier om te betalen, zoals kralen, zout of geld","w":["Een soort gebouw","Een soort god","Een soort weg"],"i":"munten","e":"Een betaalmiddel gebruik je bij handel.","l":1},
+    {"n":20,"q":"Wat was nieuw voor de Germanen?","a":"Geld","w":["Ruilhandel","Vissen","Hutten"],"i":"munten","e":"Geld was een nieuw betaalmiddel voor de Germanen.","l":1},
+    {"n":21,"q":"Welke spullen kregen de Germanen van de Romeinen?","a":"Bijvoorbeeld olielampjes, dakpannen en spiegels","w":["Bijvoorbeeld computers","Bijvoorbeeld auto's","Bijvoorbeeld telefoons"],"i":"spullen","e":"De Romeinen brachten veel nieuwe spullen mee.","l":1},
+    {"n":22,"q":"Welke dieren brachten de Romeinen mee?","a":"Katten en kippen","w":["Draken en eenhoorns","Walvissen en haaien","Dinosauriërs en mammoeten"],"i":"spullen","e":"De Romeinen brachten onder andere katten en kippen mee.","l":1},
+    {"n":23,"q":"Welke bouwwerken bouwden de Romeinen?","a":"Theaters, badhuizen, wegen en tempels","w":["Wolkenkrabbers en vliegvelden","Treinstations en parkeergarages","Kerken en kastelen"],"i":"tempel","e":"De Romeinen bouwden theaters, stadions, badhuizen, wegen, fabrieken, tempels, toiletten en aquaducten.","l":1},
+    {"n":24,"q":"Wat is een aquaduct?","a":"Een bouwwerk waarmee water over een weg of dal wordt geleid","w":["Een soort badhuis","Een soort toilet","Een soort tempel"],"i":"aquaduct","e":"Een aquaduct leidt water over een weg of dal.","l":1},
+    {"n":25,"q":"Waarvoor bouwden de Romeinen aquaducten?","a":"Om water te vervoeren","w":["Om gladiatoren op te sluiten","Om soldaten te laten slapen","Om te handelen"],"i":"aquaduct","e":"Aquaducten vervoeren water.","l":1},
+    {"n":26,"q":"Wat is een arena of amfitheater?","a":"Een theater waar gevechten met wilde dieren werden gehouden","w":["Een badhuis","Een toilet","Een school"],"i":"arena","e":"In de arena zagen Romeinen gevechten.","l":1},
+    {"n":27,"q":"Wat is een gladiator?","a":"Iemand die een gevecht leverde als volksvermaak","w":["Een rijke Romein","Een Germaanse boer","Een Romeinse god"],"i":"gladiator","e":"Gladiatoren vochten in een amfitheater.","l":1},
+    {"n":28,"q":"Wat zijn thermen?","a":"Badhuizen met warm water","w":["Tempels","Legerkampen","Wegen"],"i":"thermen","e":"Thermen zijn badhuizen met warm water.","l":1},
+    {"n":29,"q":"Wat is een latrine?","a":"Een openbaar toilet","w":["Een badhuis","Een weg","Een school"],"i":"thermen","e":"Een latrine is een openbaar toilet.","l":1},
+    {"n":30,"q":"Wat is een via of strata?","a":"Een verharde weg","w":["Een soort toilet","Een soort schip","Een soort tempel"],"i":"via","e":"Een via is een verharde weg.","l":1},
+    {"n":31,"q":"Wat is een fabrica?","a":"Een fabriek of werkplaats","w":["Een soort weg","Een soort badhuis","Een soort god"],"i":"fabrica","e":"Een fabrica is een werkplaats.","l":1},
+    {"n":32,"q":"Wat is een slaaf?","a":"Iemand die niet vrij is en werkt voor een rijke Romein","w":["Een rijke Romein","Een soldaat","Een god"],"i":"tafelen","e":"Een slaaf is niet vrij.","l":1},
+    {"n":33,"q":"Waarin geloofden de Romeinen?","a":"In meerdere goden","w":["In één god","In geen enkele god","Alleen in de maan"],"i":"goden","e":"De Romeinen geloofden in meerdere goden.","l":1},
+    {"n":34,"q":"Waar of niet waar: de Romeinen hadden een groot rijk.","a":"Waar","w":["Niet waar"],"i":"romeins-rijk","e":"Een enorm rijk.","l":1},
+    {"n":35,"q":"Waar of niet waar: de limes was de grens van het Romeinse rijk.","a":"Waar","w":["Niet waar"],"i":"limes","e":"Dat klopt.","l":1},
+    {"n":36,"q":"Waar of niet waar: Germanen waren Romeinse soldaten.","a":"Niet waar","w":["Waar"],"i":"germanen","e":"Germanen waren volken die in Nederland woonden.","l":1},
+    {"n":37,"q":"Waar of niet waar: geld was nieuw voor de Germanen.","a":"Waar","w":["Niet waar"],"i":"munten","e":"Ze waren gewend aan ruilhandel.","l":1},
+    {"n":38,"q":"Waar of niet waar: een aquaduct vervoert water.","a":"Waar","w":["Niet waar"],"i":"aquaduct","e":"Dat klopt.","l":1},
+    {"n":39,"q":"Waar of niet waar: thermen zijn badhuizen met warm water.","a":"Waar","w":["Niet waar"],"i":"thermen","e":"Dat klopt.","l":1},
+    {"n":40,"q":"Waar of niet waar: een latrine is een openbaar toilet.","a":"Waar","w":["Niet waar"],"i":"thermen","e":"Dat klopt.","l":1},
+    {"n":41,"q":"Waar of niet waar: een gladiator was een Romeinse god.","a":"Niet waar","w":["Waar"],"i":"gladiator","e":"Een gladiator vocht als volksvermaak.","l":1},
+    {"n":42,"q":"Waar of niet waar: rijke Romeinen hadden slaven die voor hen werkten.","a":"Waar","w":["Niet waar"],"i":"tafelen","e":"Dat klopt.","l":1},
+    {"n":43,"q":"Waar of niet waar: de Romeinen aten liggend.","a":"Waar","w":["Niet waar"],"i":"tafelen","e":"Romeinen aten liggend.","l":1},
+    {"n":44,"q":"Waar of niet waar: de Romeinen adopteerden goden van volken die ze veroverden.","a":"Waar","w":["Niet waar"],"i":"goden","e":"Dat klopt.","l":1},
+    {"n":45,"q":"Waar of niet waar: de belangrijkste Romeinse goden komen bij de Grieken vandaan.","a":"Waar","w":["Niet waar"],"i":"grieken","e":"Ze kregen alleen andere namen.","l":1},
+    {"n":46,"q":"Rufus de Romeinse soldaat bewaakt de ... van het rijk.","a":"grenzen","w":["winkels","tempels","kookpotten"],"i":"mascot-blij","e":"Soldaten bewaakten de grenzen.","l":1},
+    {"n":47,"q":"Rufus de Romeinse soldaat gaat naar Nederland. Hoe reist hij?","a":"Lopend","w":["Met de trein","Met het vliegtuig","Met de auto"],"i":"soldaat","e":"Een Romeinse soldaat kwam lopend naar Nederland.","l":1},
+    {"n":48,"q":"Rufus draagt een helm met een rode kam. Wat is Rufus?","a":"Een soldaat","w":["Een Germaan","Een slaaf","Een god"],"i":"mascot-blij","e":"Rufus is een Romeinse soldaat.","l":1},
+    {"n":49,"q":"Rufus gaat naar de thermen. Wat is dat?","a":"Een badhuis met warm water","w":["Een legerkamp","Een toilet","Een arena"],"i":"thermen","e":"Thermen zijn badhuizen met warm water.","l":1},
+    {"n":50,"q":"Rufus bekijkt een maquette van Noviomagus. Wat staat daar op?","a":"Romeinse bouwwerken","w":["Alleen Germaanse huisjes","Alleen wilde dieren","Alleen goden"],"i":"maquette","e":"Op de maquette van Noviomagus staan Romeinse bouwwerken. Die heb je bestudeerd en vergeleken met bouwwerken van nu.","l":1},
+    {"n":51,"q":"Wat deden de Romeinen nadat ze een gebied hadden veroverd?","a":"Ze bouwden legerkampen","w":["Ze bouwden wolkenkrabbers","Ze lieten het land los","Ze gaven het land aan de Germanen"],"i":"legerkamp","e":"In Nederland bouwden ze legerkampen tot aan de Rijn.","l":2},
+    {"n":52,"q":"Waarom ontstonden er dorpen en steden bij legerkampen?","a":"Germanen bouwden hun huisjes vlakbij","w":["Soldaten bouwden steden","Er stonden al steden","Het regende veel"],"i":"germanen","e":"De Germanen bouwden hun huisjes vlakbij de legerkampen.","l":2},
+    {"n":53,"q":"Waarom waren de Germanen nieuwsgierig?","a":"Ze wilden weten wat de Romeinen meebrachten","w":["Ze wilden soldaat worden","Ze wilden slaaf worden","Ze wilden naar Rome lopen"],"i":"spullen","e":"De Germanen waren nieuwsgierig naar de spullen.","l":2},
+    {"n":54,"q":"Waarom moesten de Romeinen handelen met de Germanen?","a":"Ze moesten aan eten komen","w":["Ze wilden de Germanen verjagen","Ze wilden bouwen","Ze wilden gladiatoren trainen"],"i":"ruilhandel","e":"De Romeinen moesten ook aan eten komen.","l":2},
+    {"n":55,"q":"Hoe ontstond de handel?","a":"De Germanen waren nieuwsgierig en de Romeinen hadden eten nodig","w":["Er was te weinig geld","De Romeinen wilden geen eten","De Germanen wilden weg"],"i":"ruilhandel","e":"Zo ontstond er handel.","l":2},
+    {"n":56,"q":"Wat zijn voorbeelden van betaalmiddelen?","a":"Kralen, zout of geld","w":["Pannen, tafels of huizen","Kippen, katten of honden","Wegen, tempels of arena's"],"i":"munten","e":"Kralen, zout en geld zijn betaalmiddelen.","l":2},
+    {"n":57,"q":"Wat voor spullen kregen de Germanen?","a":"Olielampjes, dakpannen, sieraden en spiegels","w":["Treinen, auto's en fietsen","Kasteel, harnas en zwaard","Wolkenkrabbers, tv's en computers"],"i":"spullen","e":"Dat staat in het boek.","l":2},
+    {"n":58,"q":"Wat is de Rijn voor het Romeinse rijk?","a":"De grens","w":["Een weg naar Rome","Een badhuis","Een tempel"],"i":"limes","e":"De Rijn was de grens van het Romeinse rijk.","l":2},
+    {"n":59,"q":"Waarom was een Romeinse soldaat sterk en fit?","a":"Hij liep naar Nederland met zware bagage","w":["Hij at gladiatoren","Hij reed paard","Hij zat in een wagen"],"i":"soldaat","e":"Valerius liep veertig kilometer per dag met dertig kilo.","l":2},
+    {"n":60,"q":"Wat doet een aquaduct?","a":"Water over een dal of weg leiden","w":["Een toilet maken","Een arena vullen","Een via bouwen"],"i":"aquaduct","e":"Een aquaduct leidt water.","l":2},
+    {"n":61,"q":"Welke bouwwerken van de Romeinen kennen we nu nog?","a":"De meeste","w":["Geen enkele","Alleen tempels","Alleen wegen"],"i":"maquette","e":"De meeste bouwwerken kennen we nu nog.","l":2},
+    {"n":62,"q":"Waarom kenden de Germanen de Romeinse bouwwerken niet?","a":"Ze hadden ze nog nooit gezien","w":["Ze waren blind","Ze woonden bij de Grieken","Ze waren te klein"],"i":"germanen","e":"De Germanen hadden ze nog nooit gezien.","l":2},
+    {"n":63,"q":"Wat hebben wij volgens het boek van de Romeinen geleerd?","a":"Veel","w":["Niets","Alleen eten","Alleen vechten"],"i":"maquette","e":"Wij hebben veel van de Romeinen geleerd.","l":2},
+    {"n":64,"q":"Welk rijtje bestaat alleen uit Romeinse bouwwerken?","a":"Theater, badhuis, tempel en aquaduct","w":["Kasteel, windmolen, kerk en dijk","Station, vliegveld, parkeergarage en flat","Hut, tent, iglo en boot"],"i":"theater","e":"Dat zijn allemaal Romeinse bouwwerken.","l":2},
+    {"n":65,"q":"Wat aten soldaten en arme Romeinen?","a":"Peulvruchten en granen met vissaus","w":["Flamingotongetjes en relmuizen","Pizza en patat","Chocolade en ijs"],"i":"tafelen","e":"Soldaten en arme Romeinen aten peulvruchten en granen met vissaus.","l":2},
+    {"n":66,"q":"Wat aten rijke Romeinen soms?","a":"Flamingotongetjes en relmuizen","w":["Peulvruchten","Granen met vissaus","Aardappels"],"i":"tafelen","e":"Rijke Romeinen aten flamingotongetjes en relmuizen.","l":2},
+    {"n":67,"q":"Wie maakte en bracht het eten van rijke Romeinen?","a":"Slaven","w":["Gladiatoren","Soldaten","Germanen"],"i":"tafelen","e":"Het eten werd gemaakt en gebracht door slaven.","l":2},
+    {"n":68,"q":"Hoe aten de Romeinen?","a":"Liggend","w":["Staand","Rennend","Op één been"],"i":"tafelen","e":"Romeinen aten liggend.","l":2},
+    {"n":69,"q":"Waarom gingen Romeinen graag naar het badhuis?","a":"Ze lieten zich masseren en konden bijpraten","w":["Ze moesten er werken","Ze moesten er vechten","Ze moesten er slapen"],"i":"thermen","e":"In het badhuis konden ze masseren en bijpraten.","l":2},
+    {"n":70,"q":"Hoe vaak gingen rijke Romeinen naar het badhuis?","a":"Elke dag","w":["Nooit","Eén keer per jaar","Alleen in de winter"],"i":"thermen","e":"Rijke Romeinen gingen elke dag.","l":2},
+    {"n":71,"q":"Hoe vaak gingen arme Romeinen naar het badhuis?","a":"Minder vaak dan rijke Romeinen","w":["Elke dag","Elk uur","Nooit"],"i":"thermen","e":"Arme Romeinen gingen minder vaak.","l":2},
+    {"n":72,"q":"Wat deden gladiatoren in de arena?","a":"Vechten tegen wilde dieren","w":["Dansen op muziek","Brood bakken","Water vervoeren"],"i":"gladiator","e":"In de arena vochten gladiatoren tegen wilde dieren.","l":2},
+    {"n":73,"q":"Wat deden rijke Romeinen niet zelf?","a":"Hard werken, want ze hadden slaven","w":["Naar het badhuis gaan","Slapen","Praten"],"i":"tafelen","e":"Slaven werkten voor hen.","l":2},
+    {"n":74,"q":"Wat deden arme Romeinen?","a":"Zelf de hele dag hard werken","w":["Slaven bevelen","Elke dag naar de thermen","Nooit werken"],"i":"fabrica","e":"Arme Romeinen werkten zelf de hele dag.","l":2},
+    {"n":75,"q":"In welk Romeins gebouw werkten mensen aan producten?","a":"In een fabrica","w":["In een tempel","In een badhuis","In een arena"],"i":"fabrica","e":"Een fabrica is een fabriek of werkplaats.","l":2},
+    {"n":76,"q":"Waar of niet waar: de Romeinen bouwden legerkampen tot aan de Rijn.","a":"Waar","w":["Niet waar"],"i":"limes","e":"Dat klopt.","l":2},
+    {"n":77,"q":"Waar of niet waar: de Germanen waren gewend aan geld.","a":"Niet waar","w":["Waar"],"i":"ruilhandel","e":"Ze waren gewend aan ruilhandel.","l":2},
+    {"n":78,"q":"Waar of niet waar: soldaten bewaakten de grenzen van het Romeinse rijk.","a":"Waar","w":["Niet waar"],"i":"soldaat","e":"Dat klopt.","l":2},
+    {"n":79,"q":"Waar of niet waar: Valerius kon wel veertig kilometer per dag lopen.","a":"Waar","w":["Niet waar"],"i":"soldaat","e":"Dat klopt.","l":2},
+    {"n":80,"q":"Waar of niet waar: bij Romeinse legerkampen ontstonden dorpen en steden.","a":"Waar","w":["Niet waar"],"i":"legerkamp","e":"Dat klopt.","l":2},
+    {"n":81,"q":"Waar of niet waar: een fabrica is een tempel.","a":"Niet waar","w":["Waar"],"i":"fabrica","e":"Een fabrica is een werkplaats.","l":2},
+    {"n":82,"q":"Waar of niet waar: een slaaf is iemand die niet vrij is.","a":"Waar","w":["Niet waar"],"i":"tafelen","e":"Dat klopt.","l":2},
+    {"n":83,"q":"Waar of niet waar: arme Romeinen aten flamingotongetjes.","a":"Niet waar","w":["Waar"],"i":"tafelen","e":"Rijke Romeinen aten die.","l":2},
+    {"n":84,"q":"Waar of niet waar: arme Romeinen gingen elke dag naar het badhuis.","a":"Niet waar","w":["Waar"],"i":"thermen","e":"Arme Romeinen gingen minder vaak.","l":2},
+    {"n":85,"q":"Waar of niet waar: in de arena vochten gladiatoren tegen wilde dieren.","a":"Waar","w":["Niet waar"],"i":"arena","e":"Dat klopt.","l":2},
+    {"n":86,"q":"Waar of niet waar: Romeinse goden hadden elk een eigen taak.","a":"Waar","w":["Niet waar"],"i":"goden","e":"Alle goden hadden een eigen taak.","l":2},
+    {"n":87,"q":"Waar of niet waar: een attribuut is een voorwerp, dier of kledingstuk dat bij iemand past.","a":"Waar","w":["Niet waar"],"i":"goden","e":"Zo herken je goden.","l":2},
+    {"n":88,"q":"Wat is een attribuut?","a":"Een voorwerp, dier of kledingstuk dat bij iemand past","w":["Een soort weg","Een soort bouwwerk","Een soort geld"],"i":"goden","e":"Aan een attribuut herken je een god.","l":2},
+    {"n":89,"q":"Waaraan kon je Romeinse en Griekse goden herkennen?","a":"Aan hun attribuut","w":["Aan hun betaalmiddel","Aan hun aquaduct","Aan hun legerkamp"],"i":"goden","e":"Elke god had een attribuut.","l":2},
+    {"n":90,"q":"Waarom had een god een attribuut?","a":"Het paste bij zijn of haar taak","w":["Het was mooi","Het was zwaar","Het was van geld"],"i":"goden","e":"Zo kon je ze goed herkennen.","l":2},
+    {"n":91,"q":"Van wie namen de Romeinen hun belangrijkste goden over?","a":"Van de Grieken","w":["Van de Germanen","Van de Friezen","Van de Egyptenaren"],"i":"grieken","e":"De belangrijkste Romeinse goden komen bij de Grieken vandaan.","l":2},
+    {"n":92,"q":"Wat veranderden de Romeinen aan de Griekse goden?","a":"De namen","w":["De taken","De aantallen","De grootte"],"i":"grieken","e":"Ze kregen alleen andere namen.","l":2},
+    {"n":93,"q":"Wat deden de Romeinen met de goden van volken die ze veroverden?","a":"Ze adopteerden ze","w":["Ze verbrandden ze","Ze negeerden ze","Ze verkochten ze"],"i":"goden","e":"Ze namen die goden over.","l":2},
+    {"n":94,"q":"Van welke stad was de maquette die de kinderen bekeken?","a":"Noviomagus","w":["Rome","Athene","Amsterdam"],"i":"maquette","e":"Er was een maquette van Noviomagus.","l":2},
+    {"n":95,"q":"Welk woord past niet in het rijtje: ruilhandel, handel, betaalmiddel, gladiator?","a":"gladiator","w":["ruilhandel","handel","betaalmiddel"],"i":"ruilhandel","e":"Een gladiator hoort bij de arena.","l":2},
+    {"n":96,"q":"Welk woord past niet in het rijtje: arena, amfitheater, gladiator, aquaduct?","a":"aquaduct","w":["arena","amfitheater","gladiator"],"i":"aquaduct","e":"Een aquaduct leidt water.","l":2},
+    {"n":97,"q":"Welk woord past niet in het rijtje: soldaat, legerkamp, limes, thermen?","a":"thermen","w":["soldaat","legerkamp","limes"],"i":"thermen","e":"Thermen zijn badhuizen.","l":2},
+    {"n":98,"q":"Welk woord past niet in het rijtje: Friezen, Bataven, Tubanten, Romeinen?","a":"Romeinen","w":["Friezen","Bataven","Tubanten"],"i":"germanen","e":"De andere drie zijn Germaanse volken.","l":2},
+    {"n":99,"q":"Rufus wil iets kopen met zout. Wat is zout hier?","a":"Een betaalmiddel","w":["Een bouwwerk","Een god","Een weg"],"i":"munten","e":"Kralen, zout en geld zijn betaalmiddelen.","l":2},
+    {"n":100,"q":"Rufus krijgt een kip in ruil voor een spiegel. Wat is dit?","a":"Ruilhandel","w":["Betalen met geld","Een gevecht","Een bouwwerk"],"i":"ruilhandel","e":"Hij ruilt het ene voorwerp tegen het andere.","l":2},
+    {"n":101,"q":"Wat is het verschil tussen ruilhandel en handel met geld?","a":"Bij ruilhandel ruil je voorwerp tegen voorwerp, bij geld koop je met geld","w":["Bij ruilhandel koop je met geld, bij handel met geld ruil je voorwerpen","Bij ruilhandel gebruik je een aquaduct","Er is geen verschil"],"i":"ruilhandel","e":"Ruilen of kopen met geld.","l":3},
+    {"n":102,"q":"Wat is het verschil tussen een legerkamp en een stad?","a":"Een legerkamp is voor soldaten, een stad ontstond ernaast doordat Germanen er huisjes bouwden","w":["Een legerkamp is groter dan een stad","Een stad is voor soldaten","Er is geen verschil"],"i":"legerkamp","e":"De steden ontstonden bij de legerkampen, doordat de Germanen er huisjes bouwden.","l":3},
+    {"n":103,"q":"Welke zin over de Rijn klopt?","a":"De Rijn was de grens (limes) van het Romeinse rijk","w":["De Rijn was een Romeinse stad","De Rijn was een Romeinse god","De Rijn was een aquaduct"],"i":"limes","e":"De Rijn was de grens.","l":3},
+    {"n":104,"q":"Wat is het verschil tussen een aquaduct en een via?","a":"Een aquaduct leidt water, een via is een verharde weg","w":["Een aquaduct is een verharde weg, een via leidt water","Een aquaduct is een toilet, een via een badhuis","Er is geen verschil"],"i":"via","e":"Een aquaduct voor water, een via voor verkeer.","l":3},
+    {"n":105,"q":"Wat is het verschil tussen een arena en thermen?","a":"In een arena zie je gevechten, in thermen baad je","w":["In een arena baad je, in thermen zie je gevechten","In een arena slaap je, in thermen werk je","Er is geen verschil"],"i":"arena","e":"Gevechten tegenover baden.","l":3},
+    {"n":106,"q":"Wat is het verschil tussen een latrine en thermen?","a":"Een latrine is een toilet, thermen zijn badhuizen","w":["Een latrine is een badhuis, thermen zijn toiletten","Een latrine is een tempel, thermen een arena","Er is geen verschil"],"i":"thermen","e":"Toilet tegenover badhuis.","l":3},
+    {"n":107,"q":"Wat is het verschil tussen een slaaf en een gladiator?","a":"Een slaaf werkt voor een rijke Romein, een gladiator vecht als vermaak","w":["Een slaaf vecht als vermaak, een gladiator werkt voor een rijke Romein","Een slaaf is rijk, een gladiator arm","Er is geen verschil"],"i":"gladiator","e":"Slaaf: werken. Gladiator: vechten.","l":3},
+    {"n":108,"q":"Wat is het verschil tussen Germanen en Romeinen?","a":"Germanen woonden in Nederland, Romeinen kwamen uit Rome","w":["Germanen kwamen uit Rome, Romeinen woonden in Nederland","Germanen waren goden, Romeinen mensen","Er is geen verschil"],"i":"germanen","e":"Twee verschillende volken.","l":3},
+    {"n":109,"q":"Wat is het verschil tussen een attribuut en een betaalmiddel?","a":"Een attribuut herken je aan een god, een betaalmiddel gebruik je bij handel","w":["Een attribuut gebruik je bij handel, een betaalmiddel herken je aan een god","Een attribuut is een weg, een betaalmiddel een bouwwerk","Er is geen verschil"],"i":"goden","e":"Twee heel verschillende dingen.","l":3},
+    {"n":110,"q":"Wat is het verschil tussen Griekse en Romeinse goden?","a":"Het zijn dezelfde goden met andere namen","w":["Het zijn totaal andere goden","Griekse goden zijn kleiner","De Romeinen hadden geen goden"],"i":"grieken","e":"Ze kregen alleen andere namen.","l":3},
+    {"n":111,"q":"Wat is NIET waar over de Romeinen?","a":"Ze geloofden in één god","w":["Ze geloofden in meerdere goden","Ze hadden een groot rijk","Ze bouwden aquaducten"],"i":"goden","e":"De Romeinen geloofden in meerdere goden.","l":3},
+    {"n":112,"q":"Wat is NIET waar over de Germanen?","a":"Ze kenden al geld voordat de Romeinen kwamen","w":["Ze waren gewend aan ruilhandel","Ze woonden in Nederland","Ze waren nieuwsgierig"],"i":"germanen","e":"Geld was nieuw voor hen.","l":3},
+    {"n":113,"q":"Wat is NIET waar over Valerius?","a":"Hij reed op een paard naar Nederland","w":["Hij was een voetsoldaat","Hij liep wel veertig kilometer per dag","Hij sjouwde dertig kilo mee"],"i":"soldaat","e":"Hij kwam lopend.","l":3},
+    {"n":114,"q":"Wat is NIET waar over een aquaduct?","a":"Het is een Romeins toilet","w":["Het vervoert water","Het leidt water over een dal","De Romeinen bouwden het"],"i":"aquaduct","e":"Een aquaduct leidt water.","l":3},
+    {"n":115,"q":"Wat is NIET waar over thermen?","a":"Het zijn arena's","w":["Het zijn badhuizen","Er is warm water","Je liet je er masseren"],"i":"thermen","e":"Thermen zijn badhuizen.","l":3},
+    {"n":116,"q":"Wat is NIET waar over rijke Romeinen?","a":"Ze werkten de hele dag hard","w":["Ze hadden slaven","Ze gingen elke dag naar het badhuis","Ze aten soms flamingotongetjes"],"i":"tafelen","e":"Slaven werkten voor hen.","l":3},
+    {"n":117,"q":"Wat is NIET waar over arme Romeinen?","a":"Ze aten flamingotongetjes","w":["Ze aten peulvruchten","Ze werkten zelf hard","Ze gingen minder vaak naar het badhuis"],"i":"tafelen","e":"Rijke Romeinen aten die.","l":3},
+    {"n":118,"q":"Wat is NIET waar over Romeinse bouwwerken?","a":"De Germanen kenden ze al","w":["De Germanen hadden ze nog nooit gezien","We kennen de meeste nog","De Romeinen bouwden er veel"],"i":"tempel","e":"De Germanen zagen ze voor het eerst.","l":3},
+    {"n":119,"q":"Wat is NIET waar over goden?","a":"Alle goden hadden dezelfde taak","w":["Alle goden hadden een eigen taak","Elke god had een attribuut","De Romeinse goden komen van de Grieken"],"i":"goden","e":"Elke god had een eigen taak.","l":3},
+    {"n":120,"q":"Wat is NIET waar over de limes?","a":"Hij lag in Rome","w":["Hij is de grens van het Romeinse rijk","Hij lag langs de Rijn","Hij werd bewaakt door soldaten"],"i":"limes","e":"De limes is een grens.","l":3},
+    {"n":121,"q":"In een Romeins legerkamp wonen vooral ...","a":"soldaten","w":["gladiatoren","goden","boeren"],"i":"legerkamp","e":"Een legerkamp is een plek waar soldaten verblijven.","l":3},
+    {"n":122,"q":"Rufus ziet een tempel. Voor wie is die?","a":"Voor de goden","w":["Voor de soldaten","Voor de slaven","Voor de dieren"],"i":"tempel","e":"Tempels waren voor de goden.","l":3},
+    {"n":123,"q":"Waarom bouwden de Germanen hun huisjes vlakbij legerkampen?","a":"Ze waren nieuwsgierig naar wat de Romeinen meebrachten","w":["Ze waren bang voor de limes","Ze wilden soldaat worden","Er was geen andere plek"],"i":"germanen","e":"De Germanen waren nieuwsgierig naar wat de Romeinen meebrachten. Zo ontstond er handel.","l":3},
+    {"n":124,"q":"Wat gebeurde er bij de Romeinse legerkampen?","a":"Er ontstonden steden bij de legerkampen","w":["Er verdwenen steden","Er kwamen geen steden","Alle soldaten gingen weg"],"i":"legerkamp","e":"Dorpen en steden ontstonden bij legerkampen.","l":3},
+    {"n":125,"q":"Hoe kwamen de Germanen aan geld?","a":"Door handel met de Romeinen","w":["Door het te vinden in de grond","Door het te maken","Door soldaat te worden"],"i":"munten","e":"Via de handel met de Romeinen.","l":3},
+    {"n":126,"q":"Welke spullen werden tussen Germanen en Romeinen geruild?","a":"Bijvoorbeeld katten, kippen en spiegels","w":["Alleen gouden kronen","Alleen wapens","Alleen paarden"],"i":"spullen","e":"Dat staat in het boek.","l":3},
+    {"n":127,"q":"Welke volgorde klopt voor het ontstaan van een stad?","a":"Legerkamp, Germanen bouwen huisjes ernaast, dorpen en steden","w":["Dorpen en steden, legerkamp, huisjes","Huisjes, dorpen en steden, legerkamp","Dorpen en steden, huisjes, legerkamp"],"i":"legerkamp","e":"Eerst het legerkamp, dan de huisjes van de Germanen, dan de dorpen en steden.","l":3},
+    {"n":128,"q":"Welke volgorde klopt voor de reis van Valerius?","a":"Lopen met bagage, aankomen in Nederland, de grens bewaken","w":["De grens bewaken, lopen met bagage, aankomen in Nederland","Aankomen in Nederland, de grens bewaken, lopen met bagage","De grens bewaken, aankomen in Nederland, lopen met bagage"],"i":"soldaat","e":"Hij liep met bagage naar Nederland en bewaakte daar de grens.","l":3},
+    {"n":129,"q":"Welke volgorde klopt bij een maaltijd van een rijke Romein?","a":"Slaven maken en brengen het eten, de Romein eet liggend","w":["De Romein kookt zelf, de slaven eten","De slaven eten, de Romein bedient","De Romein eet staand zonder slaven"],"i":"tafelen","e":"Slaven maken en brengen het eten.","l":3},
+    {"n":130,"q":"Welke volgorde klopt bij het ontstaan van handel?","a":"Germanen nieuwsgierig, Romeinen hebben eten nodig, handel","w":["Handel, nieuwsgierig, eten nodig","Eten nodig, handel, nieuwsgierig","Handel, eten nodig, nieuwsgierig"],"i":"ruilhandel","e":"Zo ontstond er handel.","l":3},
+    {"n":131,"q":"Welke combinatie van rijk of arm en eten klopt?","a":"Rijk: flamingotongetjes, arm: peulvruchten","w":["Rijk: peulvruchten, arm: flamingotongetjes","Rijk: relmuizen, arm: flamingotongetjes","Rijk: peulvruchten, arm: relmuizen"],"i":"tafelen","e":"Rijke Romeinen aten flamingotongetjes en relmuizen.","l":3},
+    {"n":132,"q":"Welke combinatie van rijk of arm en badhuis klopt?","a":"Rijk: elke dag, arm: minder vaak","w":["Rijk: minder vaak, arm: elke dag","Rijk: nooit, arm: elke dag","Rijk: elke dag, arm: nooit"],"i":"thermen","e":"Rijken gingen elke dag.","l":3},
+    {"n":133,"q":"Welke combinatie van rijk of arm en werk klopt?","a":"Rijk: slaven werken voor hen, arm: werken zelf hard","w":["Rijk: werken zelf hard, arm: slaven werken voor hen","Rijk: geen werk, arm: geen werk","Rijk: werken zelf, arm: werken zelf"],"i":"fabrica","e":"Rijke Romeinen hadden slaven.","l":3},
+    {"n":134,"q":"Welke combinatie van bouwwerk en functie klopt?","a":"Aquaduct: water, thermen: baden, arena: gevechten","w":["Aquaduct: gevechten, thermen: water, arena: baden","Aquaduct: baden, thermen: gevechten, arena: water","Aquaduct: water, thermen: gevechten, arena: baden"],"i":"aquaduct","e":"Elk bouwwerk had zijn eigen functie.","l":3},
+    {"n":135,"q":"Welke combinatie van woord en betekenis klopt?","a":"Via: verharde weg, latrine: toilet, fabrica: werkplaats","w":["Via: toilet, latrine: werkplaats, fabrica: verharde weg","Via: werkplaats, latrine: verharde weg, fabrica: toilet","Via: verharde weg, latrine: werkplaats, fabrica: toilet"],"i":"via","e":"Dat zijn de goede betekenissen.","l":3},
+    {"n":136,"q":"Welk paar hoort bij het Romeinse leger?","a":"Soldaat en legerkamp","w":["Slaaf en tempel","Gladiator en thermen","Handel en kralen"],"i":"soldaat","e":"Soldaten verbleven in legerkampen.","l":3},
+    {"n":137,"q":"Welk paar hoort bij de handel?","a":"Betaalmiddel en ruilhandel","w":["Aquaduct en limes","Arena en gladiator","Attribuut en tempel"],"i":"ruilhandel","e":"Handel kan met betaalmiddelen of door te ruilen.","l":3},
+    {"n":138,"q":"Welk paar hoort bij het vermaak van de Romeinen?","a":"Arena en gladiator","w":["Aquaduct en via","Legerkamp en limes","Betaalmiddel en handel"],"i":"arena","e":"Romeinen gingen naar de arena om te kijken.","l":3},
+    {"n":139,"q":"Waar of niet waar: de Romeinen gebruikten alleen ruilhandel.","a":"Niet waar","w":["Waar"],"i":"munten","e":"De Romeinen hadden geld.","l":3},
+    {"n":140,"q":"Waar of niet waar: bij ruilhandel gebruik je geen geld.","a":"Waar","w":["Niet waar"],"i":"ruilhandel","e":"Je ruilt voorwerpen.","l":3},
+    {"n":141,"q":"Waar of niet waar: de Germanen zagen de Romeinse bouwwerken voor het eerst.","a":"Waar","w":["Niet waar"],"i":"tempel","e":"Dat klopt.","l":3},
+    {"n":142,"q":"Waar of niet waar: een aquaduct leidt water over een dal.","a":"Waar","w":["Niet waar"],"i":"aquaduct","e":"Dat klopt.","l":3},
+    {"n":143,"q":"Waar of niet waar: alleen rijke Romeinen gingen naar het badhuis.","a":"Niet waar","w":["Waar"],"i":"thermen","e":"Arme Romeinen gingen ook, maar minder vaak.","l":3},
+    {"n":144,"q":"Waar of niet waar: slaven maakten en brachten het eten van rijke Romeinen.","a":"Waar","w":["Niet waar"],"i":"tafelen","e":"Dat klopt.","l":3},
+    {"n":145,"q":"Waar of niet waar: de Romeinse goden hadden allemaal dezelfde namen als de Griekse.","a":"Niet waar","w":["Waar"],"i":"grieken","e":"Ze kregen andere namen.","l":3},
+    {"n":146,"q":"Waar of niet waar: een attribuut helpt je een god te herkennen.","a":"Waar","w":["Niet waar"],"i":"goden","e":"Dat klopt.","l":3},
+    {"n":147,"q":"Waar of niet waar: een legerkamp is een plek waar soldaten verblijven.","a":"Waar","w":["Niet waar"],"i":"legerkamp","e":"Dat klopt.","l":3},
+    {"n":148,"q":"Waar of niet waar: een gladiator vecht als volksvermaak.","a":"Waar","w":["Niet waar"],"i":"gladiator","e":"Dat klopt.","l":3},
+    {"n":149,"q":"Waar of niet waar: de Romeinen veroverden Nederland tot aan de Rijn.","a":"Waar","w":["Niet waar"],"i":"limes","e":"Tot aan de Rijn.","l":3},
+    {"n":150,"q":"Waar of niet waar: Valerius reed op zijn paard naar Nederland.","a":"Niet waar","w":["Waar"],"i":"soldaat","e":"Hij kwam lopend.","l":3},
+    {"n":151,"q":"Waarom waren soldaten belangrijk voor het Romeinse rijk?","a":"Ze bewaakten de grenzen","w":["Ze bouwden de aquaducten","Ze maakten het eten voor rijke Romeinen","Ze hielden gevechten in de arena"],"i":"soldaat","e":"Soldaten waren belangrijk, want zij bewaakten de grenzen van het Romeinse rijk.","l":4},
+    {"n":152,"q":"Wat was Rome voor het Romeinse rijk?","a":"De stad waarvanuit het rijk werd bestuurd","w":["Een rivier aan de grens","Een legerkamp in Nederland","Een Germaans volk"],"i":"romeins-rijk","e":"Het Romeinse rijk werd bestuurd vanuit Rome. Daar leefde het volk van de Romeinen.","l":4},
+    {"n":153,"q":"Wat bouwden de Romeinen langs de grens van hun rijk, tot aan de Rijn?","a":"Legerkampen","w":["Pyramides","Windmolens","Kastelen"],"i":"legerkamp","e":"In Nederland bouwden ze legerkampen tot aan de rivier de Rijn.","l":4},
+    {"n":154,"q":"Valerius is een voetsoldaat. Hoe kwam hij naar Nederland?","a":"Hij liep te voet","w":["Hij voer op een schip","Hij zat op een ezel","Hij werd gedragen door slaven"],"i":"soldaat","e":"Valerius is een Romeinse voetsoldaat. Hij kwam lopend naar Nederland.","l":4},
+    {"n":155,"q":"In welk Romeins gebouw gingen mensen kijken naar gevechten met wilde dieren?","a":"In de arena (amfitheater)","w":["In de thermen","In een fabrica","In een latrine"],"i":"arena","e":"In de arena vochten gladiatoren tegen wilde dieren. Daar gingen Romeinen naar kijken.","l":4},
+    {"n":156,"q":"Welk Romeins bouwwerk bracht water over een dal?","a":"Een aquaduct","w":["Een via","Een arena","Een tempel"],"i":"aquaduct","e":"Een aquaduct is een bouwwerk waarmee water over een weg of dal wordt geleid.","l":4},
+    {"n":157,"q":"Wat hadden de Germanen nog nooit gezien?","a":"De Romeinse bouwwerken","w":["Een rivier","Hun eigen huisjes","Gewone ruilhandel"],"i":"tempel","e":"De Germanen hadden de Romeinse bouwwerken nog nooit gezien.","l":4},
+    {"n":158,"q":"De Romeinen hadden veel goden. Hoe kwamen ze aan al die goden?","a":"Ze adopteerden ook goden van volken die ze veroverden","w":["Ze verzonnen ze allemaal in één nacht","Ze kochten ze van de Germanen","Ze kregen ze van de soldaten"],"i":"goden","e":"De Romeinen adopteerden goden van volken die ze veroverden. De belangrijkste kwamen van de Grieken.","l":4},
+    {"n":159,"q":"Een Griekse god en zijn Romeinse variant zijn bijna hetzelfde. Wat is anders?","a":"De naam","w":["De taak","De grootte","Het aantal tempels"],"i":"grieken","e":"De belangrijkste Romeinse goden komen van de Grieken. Ze kregen alleen andere namen.","l":4},
+    {"n":160,"q":"Elke god had een eigen taak. Waaraan herkende je een god?","a":"Aan zijn of haar attribuut","w":["Aan de grootte van zijn tempel","Aan het aantal slaven","Aan zijn of haar leeftijd"],"i":"goden","e":"Elke god had een attribuut dat bij zijn of haar taak paste. Zo kon je ze goed herkennen.","l":4},
+    {"n":161,"q":"Rufus bidt tot een van de belangrijkste Romeinse goden. Van welk volk komt die god oorspronkelijk?","a":"Van de Grieken","w":["Van de Germanen","Van de Bataven","Van de Kaninefaten"],"i":"grieken","e":"De belangrijkste Romeinse goden komen bij de Grieken vandaan.","l":4},
+    {"n":162,"q":"Rufus bewaakt de limes. Wat bewaakt hij?","a":"De grens van het Romeinse rijk","w":["Een groot badhuis","De tempel van een god","Een weg naar de arena"],"i":"limes","e":"De limes is de grens van het Romeinse rijk. Soldaten bewaakten die grens.","l":4},
+    {"n":163,"q":"Rufus wil lopen over een verharde weg. Welk Romeins woord past daarbij?","a":"Via","w":["Fabrica","Latrine","Thermen"],"i":"via","e":"Een via (strata) is een verharde weg.","l":4},
+    {"n":164,"q":"Rufus zoekt een fabriek of werkplaats. Welk Romeins woord past daarbij?","a":"Fabrica","w":["Aquaduct","Limes","Arena"],"i":"fabrica","e":"Een fabrica is een fabriek of werkplaats.","l":4},
+    {"n":165,"q":"Welk Romeins woord betekent openbaar toilet?","a":"Latrine","w":["Amfitheater","Attribuut","Limes"],"i":"thermen","e":"Een latrine is een (openbaar) toilet.","l":4},
+    {"n":166,"q":"Wat waren olielampjes, huidschrapers en dakpannen voor de Germanen?","a":"Spullen die de Romeinen meebrachten","w":["Goden van de Grieken","Volken in Nederland","Bouwwerken voor water"],"i":"spullen","e":"De Romeinen brachten veel nieuwe spullen mee, zoals olielampjes, huidschrapers en dakpannen.","l":4},
+    {"n":167,"q":"Wat deden Romeinen in het badhuis behalve baden?","a":"Ze lieten zich masseren en praatten bij","w":["Ze vochten tegen wilde dieren","Ze bakten brood","Ze bouwden aquaducten"],"i":"thermen","e":"Romeinen lieten zich graag masseren in het badhuis. Ze konden daar ook goed bijpraten.","l":4},
+    {"n":168,"q":"Rufus betaalt met kralen. Wat zijn kralen dan?","a":"Een betaalmiddel","w":["Een attribuut","Een bouwwerk","Een gladiator"],"i":"munten","e":"Een betaalmiddel is een manier om te betalen, bijvoorbeeld met kralen, zout of geld.","l":4},
+    {"n":169,"q":"Langs welke rivier liep de limes in Nederland?","a":"De Rijn","w":["De Seine","De Theems","De Elbe"],"i":"limes","e":"In Nederland bouwden de Romeinen legerkampen tot aan de rivier de Rijn. Dat was de limes.","l":4},
+    {"n":170,"q":"Waarmee handelden de Germanen, voordat ze geld kenden?","a":"Ze ruilden voorwerpen","w":["Met geld van de Romeinen","Door niets te betalen","Door te vechten"],"i":"ruilhandel","e":"De Germanen waren gewend aan ruilhandel. Geld was nieuw voor hen.","l":4},
+    {"n":171,"q":"Wie woonden er vlak bij een Romeins legerkamp?","a":"Romeinse soldaten en Germanen","w":["Slaven en goden","Gladiatoren en Grieken","Alleen Romeinse soldaten"],"i":"legerkamp","e":"In het legerkamp verbleven soldaten. De Germanen bouwden hun huisjes vlakbij.","l":4},
+    {"n":172,"q":"Welk woord past bij handel: kralen, zout of geld?","a":"Betaalmiddel","w":["Aquaduct","Limes","Latrine"],"i":"munten","e":"Kralen, zout en geld zijn betaalmiddelen bij handel.","l":4},
+    {"n":173,"q":"Waarom bouwden de Romeinen hun legerkampen langs de Rijn?","a":"De Rijn was de grens van hun rijk","w":["Daar lag goud","Daar woonden de Grieken","Daar lag Rome"],"i":"legerkamp","e":"De limes liep langs de Rijn.","l":4},
+    {"n":174,"q":"Hoe past een legerkamp bij het ontstaan van een stad?","a":"Germanen bouwden huisjes bij het kamp en zo groeide er een stad","w":["Soldaten bouwden de stad meteen","Het kamp verdween","De Germanen vertrokken"],"i":"legerkamp","e":"Dorpen en steden ontstonden bij legerkampen.","l":4},
+    {"n":175,"q":"Welke zin over de Germanen klopt het best?","a":"Het waren verschillende volken die in Nederland woonden","w":["Het was één volk dat in Rome woonde","Het waren Romeinse soldaten","Het waren Griekse goden"],"i":"germanen","e":"Germanen zijn verschillende volken.","l":4},
+    {"n":176,"q":"Welke volken noemt de woordenlijst als Germanen?","a":"Friezen, Kaninefaten, Tubanten en Bataven","w":["Friezen, ridders, Grieken en Romeinen","Bataven, Romeinen, ridders en monniken","Tubanten, Egyptenaren, Friezen en Grieken"],"i":"germanen","e":"Dat zijn de Germaanse volken uit de woordenlijst.","l":4},
+    {"n":177,"q":"Waarom moest een Romeinse soldaat sterk en fit zijn?","a":"Hij kwam lopend naar Nederland","w":["Hij moest slaven dragen","Hij moest elke dag in de arena vechten","Hij moest aquaducten bouwen"],"i":"soldaat","e":"Hij liep wel veertig kilometer per dag met dertig kilo.","l":4},
+    {"n":178,"q":"Hoeveel kilometer loop je in drie dagen als je net zo ver loopt als Valerius op één dag?","a":"120 kilometer","w":["40 kilometer","80 kilometer","360 kilometer"],"i":"soldaat","e":"3 keer 40 is 120.","l":4},
+    {"n":179,"q":"Valerius sjouwt 30 kilo. Hoeveel kilo is dat samen met één andere soldaat die evenveel draagt?","a":"60 kilo","w":["30 kilo","90 kilo","15 kilo"],"i":"soldaat","e":"30 plus 30 is 60.","l":4},
+    {"n":180,"q":"Wat brachten de Romeinen mee dat nieuw was voor de Germanen?","a":"Geld als betaalmiddel","w":["Ruilhandel","De Rijn","Het volk de Bataven"],"i":"munten","e":"Geld was een nieuw betaalmiddel.","l":4},
+    {"n":181,"q":"Waarom was geld een nieuw betaalmiddel voor de Germanen?","a":"Ze waren gewend aan ruilhandel","w":["Ze hadden al heel lang geld","De Germanen wilden niets kopen","De Romeinen wilden geen geld"],"i":"munten","e":"De Germanen waren gewend aan ruilhandel. De Romeinen brachten geld mee.","l":4},
+    {"n":182,"q":"Waarom hadden rijke Romeinen meer tijd voor het badhuis?","a":"Slaven deden het werk voor hen","w":["Ze waren sneller","Ze hadden geen familie","Ze woonden in het badhuis"],"i":"tafelen","e":"Rijke Romeinen hadden slaven die voor hen werkten.","l":4},
+    {"n":183,"q":"Welke zin over arena's klopt?","a":"Romeinen gingen er kijken naar gladiatoren tegen wilde dieren","w":["Romeinen gingen er masseren","Romeinen gingen er winkelen","Romeinen gingen er slapen"],"i":"arena","e":"In de arena vochten gladiatoren tegen wilde dieren.","l":4},
+    {"n":184,"q":"Een god heeft een voorwerp dat bij zijn of haar taak past. Hoe heet dat voorwerp?","a":"Een attribuut","w":["Een limes","Een latrine","Een fabrica"],"i":"goden","e":"Een attribuut is een voorwerp, dier of kledingstuk dat bij iemand past. Daaraan herken je goden.","l":4},
+    {"n":185,"q":"Waarom kon je Romeinse goden goed herkennen?","a":"Elke god had een attribuut dat bij zijn of haar taak paste","w":["Alle goden hadden dezelfde kleding","Alle goden hadden dezelfde taak","Ze stonden altijd in een legerkamp"],"i":"goden","e":"Alle goden hadden een eigen taak. Elke god had een attribuut dat daarbij paste.","l":4},
+    {"n":186,"q":"Wat betekent adopteren bij de Romeinse goden?","a":"Overnemen en erbij nemen","w":["Opeten","Verjagen","Verkopen"],"i":"goden","e":"De Romeinen namen de goden over.","l":4},
+    {"n":187,"q":"Welk rijtje bevat alleen woorden die met Romeinse bouwwerken te maken hebben?","a":"Thermen, latrine, aquaduct, arena","w":["Thermen, limes, aquaduct, Germanen","Latrine, arena, slaaf, Rijn","Via, Germanen, limes, arena"],"i":"tempel","e":"Thermen, latrine, aquaduct en arena zijn Romeinse bouwwerken.","l":4},
+    {"n":188,"q":"Welk rijtje bevat alleen woorden die met geld en handel te maken hebben?","a":"Handel, ruilhandel, betaalmiddel, kralen","w":["Handel, limes, kralen, via","Ruilhandel, arena, zout, geld","Betaalmiddel, aquaduct, kralen, geld"],"i":"ruilhandel","e":"Handel, ruilhandel, betaalmiddel en kralen horen bij elkaar.","l":4},
+    {"n":189,"q":"Waar of niet waar: een via is een verharde weg.","a":"Waar","w":["Niet waar"],"i":"via","e":"Een via (strata) is een verharde weg.","l":4},
+    {"n":190,"q":"Waar of niet waar: een fabrica is een fabriek of werkplaats.","a":"Waar","w":["Niet waar"],"i":"fabrica","e":"Dat klopt. Fabrica betekent fabriek of werkplaats.","l":4},
+    {"n":191,"q":"Waar of niet waar: de limes liep in Nederland langs de Rijn.","a":"Waar","w":["Niet waar"],"i":"limes","e":"De Romeinen bouwden legerkampen tot aan de Rijn. Dat was de limes.","l":4},
+    {"n":192,"q":"Waar of niet waar: elke Romeinse god had een attribuut dat bij zijn of haar taak paste.","a":"Waar","w":["Niet waar"],"i":"goden","e":"Zo kon je de goden goed herkennen.","l":4},
+    {"n":193,"q":"Waar of niet waar: arme Romeinen hadden slaven die voor hen werkten.","a":"Niet waar","w":["Waar"],"i":"tafelen","e":"Rijke Romeinen hadden slaven. Arme Romeinen werkten zelf de hele dag hard.","l":4},
+    {"n":194,"q":"Waar of niet waar: een slaaf is vrij en werkt voor zichzelf.","a":"Niet waar","w":["Waar"],"i":"tafelen","e":"Een slaaf is niet vrij en werkt voor een rijke Romein.","l":4},
+    {"n":195,"q":"Waar of niet waar: de Romeinen bouwden fabrieken.","a":"Waar","w":["Niet waar"],"i":"fabrica","e":"De Romeinen bouwden onder andere fabrieken, wegen en badhuizen.","l":4},
+    {"n":196,"q":"Waar of niet waar: soldaten en arme Romeinen aten peulvruchten en granen met vissaus.","a":"Waar","w":["Niet waar"],"i":"tafelen","e":"Dat klopt. Rijke Romeinen aten flamingotongetjes en relmuizen.","l":4},
+    {"n":197,"q":"Waar of niet waar: de Romeinen bouwden ook openbare toiletten.","a":"Waar","w":["Niet waar"],"i":"thermen","e":"De Romeinen bouwden ook openbare toiletten: latrines.","l":4},
+    {"n":198,"q":"Waar of niet waar: Rufus is een Romeinse soldaat en bewaakt de grenzen.","a":"Waar","w":["Niet waar"],"i":"mascot-blij","e":"Dat klopt.","l":4},
+    {"n":199,"q":"Waar of niet waar: een gladiator vecht in een arena.","a":"Waar","w":["Niet waar"],"i":"gladiator","e":"Dat klopt.","l":4},
+    {"n":200,"q":"Waar of niet waar: de Germanen waren nieuwsgierig naar wat de Romeinen meebrachten.","a":"Waar","w":["Niet waar"],"i":"spullen","e":"Dat klopt.","l":4}
+  ],
+  "mascot":{"name":"Rufus","poses":{"blij":"mascot-blij.png","oeps":"mascot-oeps.png","denkt":"mascot-denkt.png","feest":"mascot-feest.png"}},"phrases":{"think":["Hmm, welk antwoord is goed?","Denk goed na!","Ik weet het bijna...","Wat denk jij?","Kies maar!","Dit kun jij!","{mascot} zet zijn helm recht en denkt na...","{mascot} marcheert door de vraag!"],"right":["Hoera! Dat is goed!","Kei goed gedaan!","{mascot} danst van blijdschap!","Joepie! Helemaal goed!","Jij weet het wel!","Topper! {mascot} is super trots!","Boem! Raak!","Yes! Wat slim van jou!","{mascot} doet een vreugdedansje!","{mascot} slaat triomfantelijk op zijn schild!","Ave! {mascot} juicht voor jou.","Veni, vidi, gewonnen!"],"wrong":["Oeps! {mascot} gleed uit over een bananenschil!","Plof! Dat was het niet.","Hihi, bijna! De volgende lukt vast wel.","Oei, {mascot} viel om van schrik!","Boing! Dat was niet goed.","Ai, daar ging {mascot} onderuit!","Niet erg, van fouten leer je!","Oeps! Probeer de volgende maar!","Oeps! {mascot} struikelde over zijn mantel!","Plof! {mascot} liet zijn schild vallen.","Bijna! Op naar de volgende veldslag!"]},"endTitles":["Keizer van de quiz! Wat een topscore!","Legioensoldaat! Super gedaan!","Goed gemarcheerd, Romein!","Goed geprobeerd! Alle wegen leiden naar oefenen!"],"confetti":["🏛️","⭐","🏺","🎉","✨","🛡️","🌟"],"modeSizes":[10,20,50,"all"],"levelNames":["Makkelijk","Gewoon","Pittig","Expert"]};
+</script>
+<script>
+// Puntentelling en vraagvorm, los van de pagina zodat tools/test-scoring.js het kan testen.
+// build.js plakt dit bestand vóór quiz.js in elke quiz; in Node is het een gewone module.
+var QuizScoring = (function () {
+  'use strict';
+
+  // Goede antwoorden van een vraag als lijst. Bij een gewone vraag is q.a een tekst,
+  // bij een meerdere-antwoorden-vraag (kolom Goed met ' ; ') is q.a een lijst.
+  function answersOf(q) { return Array.isArray(q.a) ? q.a : [q.a]; }
+  function isMulti(q) { return Array.isArray(q.a) && q.a.length > 1; }
+  function isTF(q) { return q.a === 'Waar' || q.a === 'Niet waar'; }
+
+  // Punten voor een volledig goed antwoord, als de reeks daarna `streak` lang is.
+  function fullPoints(streak) { return 10 + Math.min(streak - 1, 5) * 2; }
+
+  // Beoordeelt gekozen antwoorden (lijst met teksten).
+  //   'full' : alle goede en geen foute gekozen
+  //   'half' : minstens 1 goede gekozen, maar niet alles goed (te veel, te weinig of ook fout)
+  //   'none' : niets goeds gekozen
+  function grade(q, chosen) {
+    var good = answersOf(q);
+    var hits = chosen.filter(function (c) { return good.indexOf(c) > -1; }).length;
+    var misses = chosen.length - hits;
+    if (hits === good.length && misses === 0) { return 'full'; }
+    if (hits > 0 && isMulti(q)) { return 'half'; }
+    return 'none';
+  }
+
+  // Past score, streak en teller toe. Geeft de nieuwe staat terug (state wordt niet aangepast).
+  //   full : streak +1, punten 10 + bonus (max +10), telt als 1 goed
+  //   half : de helft van de punten van een volledig goed antwoord op streak+1,
+  //          de streak blijft staan (niet +1, niet gebroken), telt als 0,5 goed
+  //   none : 0 punten, streak naar 0
+  function apply(state, q, chosen) {
+    var result = grade(q, chosen);
+    var s = { score: state.score, correct: state.correct, streak: state.streak, best: state.best };
+    var pts = 0;
+    if (result === 'full') {
+      s.streak++;
+      if (s.streak > s.best) { s.best = s.streak; }
+      pts = fullPoints(s.streak);
+      s.correct += 1;
+    } else if (result === 'half') {
+      pts = fullPoints(s.streak + 1) / 2;
+      s.correct += 0.5;
+    } else {
+      s.streak = 0;
+    }
+    s.score += pts;
+    return { result: result, pts: pts, state: s };
+  }
+
+  // 'X van Y goed' met komma voor halve punten (4,5).
+  function formatCorrect(n) { return String(n).replace('.', ','); }
+
+  return {
+    answersOf: answersOf, isMulti: isMulti, isTF: isTF, fullPoints: fullPoints,
+    grade: grade, apply: apply, formatCorrect: formatCorrect
+  };
+})();
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = QuizScoring; }
+
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------
+  // Alles wat per quiz verschilt komt uit window.QUIZ (zie build.js):
+  //   questions : [{ n, q, a, w, i, e }]  (n = nummer, q = vraag, a = goed antwoord
+  //               (tekst) of, bij meerdere goede antwoorden, een lijst teksten,
+  //               w = foute antwoorden, i = plaatje in image/, e = uitleg)
+  // De puntentelling staat in scoring.js (QuizScoring), dat vóór dit bestand komt.
+  //   mascot    : { name, poses: { blij, oeps, denkt, feest } }  (bestandsnamen in image/)
+  //   phrases   : { think, right, wrong }  ({mascot} wordt de naam van de mascotte)
+  //   endTitles : 4 teksten voor het eindscherm, van hoog naar laag
+  //   confetti  : emoji voor de confetti
+  //   modeSizes : aantal vragen per ronde; "all" = alle vragen
+  // ---------------------------------------------------------------
+  var QUIZ = window.QUIZ;
+  var QUESTIONS = QUIZ.questions;
+  var MASCOT = QUIZ.mascot.name;
+
+  function fill(text) { return text.split('{mascot}').join(MASCOT); }
+
+  var MODE_STYLE = {
+    10: { name: 'Snel', emoji: '🐇' },
+    20: { name: 'Normaal', emoji: '🚲' },
+    30: { name: 'Middel', emoji: '🚕' },
+    50: { name: 'Lang', emoji: '🚌' },
+    all: { name: 'Alle vragen', emoji: '🚀' }
+  };
+
+  // Niveaus (optioneel): alleen als de vragen een niveau hebben (QUIZ.levelNames).
+  var LEVELS = QUIZ.levelNames || null;
+  var LEVEL_STARS = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐'];
+
+  // De vragen die bij het gekozen niveau horen (0 = alle niveaus).
+  function poolFor(level) {
+    if (!LEVELS || !level) { return QUESTIONS; }
+    return QUESTIONS.filter(function (q) { return q.l === level; });
+  }
+
+  // De keuzes voor het aantal vragen, afhankelijk van hoeveel vragen er in de pool zitten.
+  function modesFor(count) {
+    var list = [];
+    QUIZ.modeSizes.forEach(function (size) {
+      if (size === 'all') { return; }
+      if (size < count) {
+        var s = MODE_STYLE[size] || { name: size + ' vragen', emoji: '🎯' };
+        list.push({ n: size, name: s.name, emoji: s.emoji });
+      }
+    });
+    list.push({ n: count, name: MODE_STYLE.all.name, emoji: MODE_STYLE.all.emoji });
+    return list;
+  }
+
+  var POSE = {
+    denkt: { src: 'image/' + QUIZ.mascot.poses.denkt, alt: MASCOT + ' denkt na' },
+    blij:  { src: 'image/' + QUIZ.mascot.poses.blij,  alt: MASCOT + ' is blij' },
+    oeps:  { src: 'image/' + QUIZ.mascot.poses.oeps,  alt: MASCOT + ' is uitgegleden over een bananenschil' },
+    feest: { src: 'image/' + QUIZ.mascot.poses.feest, alt: MASCOT + ' viert feest met een beker' }
+  };
+
+  var THINK = QUIZ.phrases.think.map(fill);
+  var RIGHT = QUIZ.phrases.right.map(fill);
+  var WRONG = QUIZ.phrases.wrong.map(fill);
+  var CONFETTI = QUIZ.confetti;
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  var isTF = QuizScoring.isTF;
+  var isMulti = QuizScoring.isMulti;
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  var state = {
+    screen: 'start', total: 0, list: [], i: 0, score: 0, correct: 0,
+    streak: 0, best: 0, answered: false, current: null, opts: [], picked: [], level: 0
+  };
+
+  // ---------------------------------------------------------------
+  // Geluid (kleine pieptoontjes met WebAudio, aan/uit te zetten)
+  // ---------------------------------------------------------------
+  var audioCtx = null;
+  var soundOn = true;
+
+  function ctx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { audioCtx = new AC(); }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, t0, dur, type, vol, freqEnd) {
+    var ac = ctx();
+    if (!ac) { return; }
+    var o = ac.createOscillator();
+    var g = ac.createGain();
+    var t = ac.currentTime + t0;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (freqEnd) { o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur); }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function sound(kind) {
+    if (!soundOn) { return; }
+    try {
+      if (kind === 'right') {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, k) { tone(f, k * 0.09, 0.22, 'triangle', 0.16); });
+      } else if (kind === 'streak') {
+        [659.25, 783.99, 987.77, 1318.5, 1567.98].forEach(function (f, k) { tone(f, k * 0.08, 0.25, 'triangle', 0.16); });
+      } else if (kind === 'wrong') {
+        tone(330, 0, 0.45, 'sawtooth', 0.09, 110);
+        tone(220, 0.05, 0.4, 'square', 0.05, 80);
+      } else if (kind === 'end') {
+        [523.25, 523.25, 523.25, 698.46, 659.25, 698.46, 880].forEach(function (f, k) { tone(f, k * 0.14, 0.3, 'triangle', 0.16); });
+      } else if (kind === 'click') {
+        tone(440, 0, 0.06, 'sine', 0.08);
+      }
+    } catch (err) { /* geluid is bijzaak */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Effecten
+  // ---------------------------------------------------------------
+  function confetti(count) {
+    if (reduceMotion) { return; }
+    var box = $('confetti');
+    for (var k = 0; k < count; k++) {
+      var s = document.createElement('span');
+      s.className = 'confetto';
+      s.textContent = pick(CONFETTI);
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (18 + Math.random() * 18) + 'px';
+      s.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 300 - 150) + 'px');
+      s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      s.addEventListener('animationend', function (ev) {
+        if (ev.target.parentNode) { ev.target.parentNode.removeChild(ev.target); }
+      });
+      box.appendChild(s);
+    }
+  }
+
+  function banana(wrap) {
+    if (reduceMotion) { return; }
+    var b = document.createElement('span');
+    b.className = 'banana';
+    b.textContent = '🍌';
+    b.addEventListener('animationend', function () {
+      if (b.parentNode) { b.parentNode.removeChild(b); }
+    });
+    wrap.appendChild(b);
+  }
+
+  function setMascot(pose, cls) {
+    var img = $('mascot');
+    img.src = POSE[pose].src;
+    img.alt = POSE[pose].alt;
+    var wrap = $('mascot-wrap');
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+    return wrap;
+  }
+
+  function say(text) {
+    var live = $('live');
+    live.textContent = '';
+    window.setTimeout(function () { live.textContent = text; }, 60);
+  }
+
+  function countUp(el, to) {
+    if (reduceMotion || to === 0) { el.textContent = to; return; }
+    var t0 = null;
+    window.setTimeout(function () { el.textContent = to; }, 1100);
+    function step(t) {
+      if (t0 === null) { t0 = t; }
+      var p = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * p);
+      if (p < 1) { window.requestAnimationFrame(step); }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  // ---------------------------------------------------------------
+  // Schermen
+  // ---------------------------------------------------------------
+  function show(name) {
+    ['start', 'quiz', 'end'].forEach(function (k) { $('screen-' + k).hidden = (k !== name); });
+    state.screen = name;
+    window.scrollTo(0, 0);
+  }
+
+  function updateHud() {
+    $('score').textContent = state.score;
+    $('streak').textContent = state.streak;
+    $('streakbox').classList.toggle('hot', state.streak >= 3);
+  }
+
+  function startGame(n) {
+    var pool = poolFor(state.level);
+    state.total = Math.min(n, pool.length);
+    state.list = shuffle(pool).slice(0, state.total);
+    state.i = 0; state.score = 0; state.correct = 0; state.streak = 0; state.best = 0;
+    $('qtotal').textContent = state.total;
+    $('bar').setAttribute('aria-valuemax', state.total);
+    updateHud();
+    show('quiz');
+    showQuestion();
+  }
+
+  function showQuestion() {
+    var q = state.list[state.i];
+    state.current = q;
+    state.answered = false;
+    state.picked = [];
+    state.opts = isTF(q) ? ['Waar', 'Niet waar'] : shuffle(QuizScoring.answersOf(q).concat(q.w));
+
+    $('qnum').textContent = state.i + 1;
+    $('barfill').style.width = (state.i / state.total * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', state.i);
+
+    var img = $('qimg');
+    if (q.i) {
+      img.src = 'image/' + q.i + '.png';
+      img.hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+    }
+
+    $('qtext').textContent = q.q;
+
+    var multi = isMulti(q);
+    var nGood = QuizScoring.answersOf(q).length;
+    var qm = $('qmulti');
+    qm.hidden = !multi;
+    qm.textContent = multi ? 'Kies ' + nGood + ' antwoorden' : '';
+    var chk = $('btn-check');
+    chk.hidden = !multi;
+    chk.disabled = true;
+    $('hint').textContent = multi
+      ? 'Tip: met de toets 1, 2, 3 of 4 kies je een antwoord, met Enter controleer je.'
+      : 'Tip: je kunt ook op de toets 1, 2, 3 of 4 drukken.';
+
+    var lv = $('qlevel');
+    if (LEVELS && q.l) {
+      lv.textContent = LEVEL_STARS[q.l - 1] + ' ' + LEVELS[q.l - 1];
+      lv.hidden = false;
+    } else {
+      lv.hidden = true;
+    }
+
+    var box = $('answers');
+    box.textContent = '';
+    box.className = 'answers' + (isTF(q) ? ' tf' : '');
+    state.opts.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ans';
+      var key = document.createElement('span');
+      key.className = 'key';
+      key.setAttribute('aria-hidden', 'true');
+      key.textContent = k + 1;
+      var label = document.createElement('span');
+      label.className = 'txt';
+      label.textContent = text;
+      var mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.setAttribute('aria-hidden', 'true');
+      if (multi) {
+        b.setAttribute('aria-pressed', 'false');
+        mark.textContent = '☐';
+      }
+      b.appendChild(key);
+      b.appendChild(label);
+      b.appendChild(mark);
+      b.addEventListener('click', function () { if (multi) { toggle(k); } else { answer(k); } });
+      box.appendChild(b);
+    });
+
+    $('feedback').hidden = true;
+    setMascot('denkt', 'thinking');
+    $('bubble').textContent = pick(THINK);
+    restart($('card'), 'enter');
+    $('qtext').focus({ preventScroll: true });
+    if (state.i > 0) { $('card').scrollIntoView({ block: 'start' }); }
+  }
+
+  // Meerdere-antwoorden-vraag: een antwoord aan- of uitzetten.
+  function toggle(k) {
+    if (state.answered) { return; }
+    var at = state.picked.indexOf(k);
+    if (at > -1) { state.picked.splice(at, 1); } else { state.picked.push(k); }
+    var b = $('answers').children[k];
+    var on = at === -1;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('picked', on);
+    b.querySelector('.mark').textContent = on ? '☑' : '☐';
+    $('btn-check').disabled = state.picked.length === 0;
+    sound('click');
+  }
+
+  function check() {
+    if (state.answered || state.picked.length === 0) { return; }
+    answer(state.picked.slice());
+  }
+
+  // idx: nummer van het gekozen antwoord, of een lijst nummers bij meerdere goede antwoorden.
+  function answer(idx) {
+    if (state.answered) { return; }
+    state.answered = true;
+    var q = state.current;
+    var multi = isMulti(q);
+    var picked = [].concat(idx);
+    var chosen = picked.map(function (k) { return state.opts[k]; });
+    var good = QuizScoring.answersOf(q);
+    var res = QuizScoring.apply(state, q, chosen);
+    var ok = res.result === 'full';
+    var half = res.result === 'half';
+    state.score = res.state.score; state.correct = res.state.correct;
+    state.streak = res.state.streak; state.best = res.state.best;
+    var pts = res.pts;
+    $('btn-check').hidden = true;
+
+    Array.prototype.forEach.call($('answers').children, function (b, k) {
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      var isGood = good.indexOf(state.opts[k]) > -1;
+      var isPicked = picked.indexOf(k) > -1;
+      b.classList.remove('picked');
+      if (isGood) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        if (multi && !isPicked) { b.classList.add('half'); b.classList.remove('correct'); mark.textContent = '✓ (gemist)'; }
+      } else if (isPicked) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    });
+
+    var fb = $('feedback');
+    var title = $('fb-title');
+    var info = $('fb-info');
+    title.textContent = '';
+    info.textContent = '';
+    var spoken;
+    var goodText = good.join(', ');
+
+    if (ok) {
+      var big = state.streak >= 3;
+      var phrase = big && (state.streak === 3 || state.streak % 5 === 0)
+        ? state.streak + ' goed op een rij! ' + MASCOT + ' gaat los!'
+        : pick(RIGHT);
+      setMascot(big ? 'feest' : 'blij', big ? 'party' : 'happy');
+      $('bubble').textContent = phrase;
+      confetti(big ? 60 : 24);
+      sound(big ? 'streak' : 'right');
+
+      title.textContent = phrase;
+      var badge = document.createElement('span');
+      badge.className = 'fb-pts';
+      badge.textContent = '+' + pts + ' punten';
+      title.appendChild(badge);
+      fb.className = 'feedback ok';
+      spoken = 'Goed! ' + phrase + ' Plus ' + pts + ' punten.';
+
+      var p = $('pts');
+      p.textContent = '+' + pts;
+      restart(p, 'show');
+      restart($('scorebox'), 'pop');
+    } else if (half) {
+      var partial = 'Bijna! Een deel is goed, dat is een halve score.';
+      setMascot('blij', 'happy');
+      $('bubble').textContent = partial;
+      sound('right');
+
+      title.textContent = partial;
+      var hb = document.createElement('span');
+      hb.className = 'fb-pts half';
+      hb.textContent = '+' + pts + ' punten (half)';
+      title.appendChild(hb);
+      fb.className = 'feedback ok';
+      spoken = partial + ' Plus ' + pts + ' punten. De goede antwoorden zijn: ' + goodText + '.';
+      info.appendChild(document.createTextNode('De goede antwoorden zijn: '));
+      var gs = document.createElement('strong');
+      gs.textContent = goodText;
+      info.appendChild(gs);
+      info.appendChild(document.createTextNode('. '));
+
+      var hp = $('pts');
+      hp.textContent = '+' + pts;
+      restart(hp, 'show');
+      restart($('scorebox'), 'pop');
+    } else {
+      var oops = pick(WRONG);
+      var wrap = setMascot('oeps', 'oops');
+      banana(wrap);
+      $('bubble').textContent = oops;
+      sound('wrong');
+
+      title.textContent = oops;
+      fb.className = 'feedback no';
+      var lead = good.length > 1 ? 'De goede antwoorden zijn: ' : 'Het goede antwoord is: ';
+      spoken = 'Helaas, dat is niet goed. ' + oops + ' ' + lead + goodText + '.';
+      info.appendChild(document.createTextNode(lead));
+      var strong = document.createElement('strong');
+      strong.textContent = goodText;
+      info.appendChild(strong);
+      info.appendChild(document.createTextNode('. '));
+    }
+
+    if (q.e) {
+      info.appendChild(document.createTextNode('Weetje: ' + q.e));
+      spoken += ' Weetje: ' + q.e;
+    }
+
+    updateHud();
+    var last = state.i + 1 >= state.total;
+    $('btn-next').textContent = last ? 'Bekijk je score 🏆' : 'Volgende vraag →';
+    fb.hidden = false;
+    say(spoken);
+    $('btn-next').focus({ preventScroll: true });
+    $('btn-next').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  function next() {
+    if (!state.answered) { return; }
+    state.i++;
+    if (state.i >= state.total) { endGame(); } else { showQuestion(); }
+  }
+
+  function endGame() {
+    var pct = Math.round(state.correct / state.total * 100);
+    var title, stars, pose, cls;
+    if (pct >= 90) { title = QUIZ.endTitles[0]; }
+    else if (pct >= 75) { title = QUIZ.endTitles[1]; }
+    else if (pct >= 50) { title = QUIZ.endTitles[2]; }
+    else { title = QUIZ.endTitles[3]; }
+    stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0;
+    pose = pct >= 50 ? 'feest' : 'blij';
+    cls = pct >= 50 ? 'party' : 'happy';
+
+    show('end');
+    var wrap = $('end-wrap');
+    $('end-mascot').src = POSE[pose].src;
+    $('end-mascot').alt = POSE[pose].alt;
+    wrap.className = 'mascot-wrap';
+    void wrap.offsetWidth;
+    wrap.className = 'mascot-wrap ' + cls;
+
+    $('end-title').textContent = title;
+    var s = $('end-stars');
+    s.textContent = new Array(stars + 1).join('⭐') + new Array(4 - stars).join('☆');
+    s.setAttribute('aria-label', stars + ' van 3 sterren');
+    countUp($('end-score'), state.score);
+    $('end-correct').textContent = QuizScoring.formatCorrect(state.correct) + ' van ' + state.total;
+    $('end-streak').textContent = state.best;
+
+    if (pct >= 50) { confetti(120); }
+    sound('end');
+    say('Klaar! ' + title + ' Je score is ' + state.score + ' punten. ' +
+        QuizScoring.formatCorrect(state.correct) + ' van ' + state.total + ' goed.');
+    $('end-title').focus({ preventScroll: true });
+  }
+
+  function goStart() {
+    show('start');
+  }
+
+  // ---------------------------------------------------------------
+  // Opstarten
+  // ---------------------------------------------------------------
+  Object.keys(POSE).forEach(function (k) { var im = new Image(); im.src = POSE[k].src; });
+
+  $('total-questions').textContent = QUESTIONS.length;
+  var modesBox = $('modes');
+  function renderModes() {
+    modesBox.textContent = '';
+    modesFor(poolFor(state.level).length).forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mode';
+      var e = document.createElement('span');
+      e.className = 'emoji';
+      e.setAttribute('aria-hidden', 'true');
+      e.textContent = m.emoji;
+      var nm = document.createElement('span');
+      nm.className = 'name';
+      nm.textContent = m.name;
+      var c = document.createElement('span');
+      c.className = 'count';
+      c.textContent = m.n + ' vragen';
+      b.appendChild(e); b.appendChild(nm); b.appendChild(c);
+      b.addEventListener('click', function () { sound('click'); startGame(m.n); });
+      modesBox.appendChild(b);
+    });
+  }
+
+  // Niveaukeuze (alleen als de vragen niveaus hebben)
+  function renderLevels() {
+    var box = $('levels');
+    box.textContent = '';
+    var options = [{ level: 0, label: '🎲 Alle niveaus' }];
+    LEVELS.forEach(function (name, k) { options.push({ level: k + 1, label: LEVEL_STARS[k] + ' ' + name }); });
+    options.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level';
+      b.textContent = o.label;
+      b.setAttribute('aria-pressed', String(state.level === o.level));
+      b.addEventListener('click', function () {
+        sound('click');
+        state.level = o.level;
+        renderLevels();
+        renderModes();
+      });
+      box.appendChild(b);
+    });
+  }
+  if (LEVELS) {
+    $('levels-box').hidden = false;
+    renderLevels();
+  }
+  renderModes();
+
+  $('btn-next').addEventListener('click', next);
+  $('btn-check').addEventListener('click', check);
+  $('btn-again').addEventListener('click', function () { sound('click'); startGame(state.total); });
+  $('btn-menu').addEventListener('click', function () { sound('click'); goStart(); });
+  $('btn-stop').addEventListener('click', function () {
+    if (window.confirm('Weet je zeker dat je wilt stoppen? Je score gaat dan verloren.')) { goStart(); }
+  });
+  $('btn-sound').addEventListener('click', function () {
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Geluid aan' : '🔇 Geluid uit';
+    if (soundOn) { sound('click'); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || state.screen !== 'quiz') { return; }
+    if (!state.answered && /^[1-9]$/.test(e.key)) {
+      var k = Number(e.key) - 1;
+      if (k < state.opts.length) {
+        e.preventDefault();
+        if (isMulti(state.current)) { toggle(k); } else { answer(k); }
+      }
+    } else if (!state.answered && e.key === 'Enter' && isMulti(state.current) &&
+               (document.activeElement === document.body || document.activeElement === $('qtext'))) {
+      e.preventDefault();
+      check();
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+      e.preventDefault();
+      next();
+    }
+  });
+})();
+</script>
+</body>
+</html>

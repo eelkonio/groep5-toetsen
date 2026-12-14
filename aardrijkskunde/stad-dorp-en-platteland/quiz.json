@@ -1,0 +1,48 @@
+{
+  "title": "Stad, Dorp en Platteland-Quiz",
+  "pageTitle": "Stad, Dorp en Platteland-Quiz met Bas",
+  "subject": "Aardrijkskunde",
+  "theme": "Thema 2: Stad, dorp en platteland",
+  "description": "Een quiz met 200 vragen over stad, dorp en platteland voor groep 5: luchtfoto's, vervoer, kaart, klimaat, grondsoorten en de windroos.",
+  "intro": "Ga mee met Bas de luchtballon! Test jezelf met {count} verschillende vragen over stad, dorp en platteland, luchtfoto's, vervoer, de kaart, het klimaat, grondsoorten en de windroos.",
+  "source": "Gebaseerd op Wereldzaken, groep 5, thema 2: Stad, dorp en platteland.",
+  "fullName": "Wereldzaken thema 2: Stad, dorp en platteland",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "🎈",
+  "skyline": "🏙️🏘️🌳🚆🐄🌾🚢🌳🏡🏙️",
+  "confetti": ["🎈", "⭐", "☁️", "🎉", "✨", "🎊", "🌟"],
+  "mascot": {
+    "name": "Bas",
+    "description": "een vrolijke luchtballon met rode, gele en turquoise strepen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Kapitein van de lucht! Wat een topscore!",
+    "Ballonexpert! Super gedaan!",
+    "Goed gevlogen, kaartlezer!",
+    "Goed geprobeerd! Oefenen laat je hoger vliegen!"
+  ],
+  "phrases": {
+    "think": [
+      "{mascot} kijkt vanuit de wolken met je mee!",
+      "{mascot} zweeft even boven de vraag..."
+    ],
+    "right": [
+      "{mascot} stijgt op van blijdschap!",
+      "Wat een luchtsprong van {mascot}!",
+      "Top! Jij vliegt door de quiz!"
+    ],
+    "wrong": [
+      "Oeps! {mascot} verloor wat lucht...",
+      "Pfffff... {mascot} zakt een beetje in.",
+      "Bijna! Op naar de volgende wolk!"
+    ]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}

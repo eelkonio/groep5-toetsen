@@ -1,0 +1,37 @@
+{
+  "title": "Steden en staten-Quiz",
+  "fullName": "Geschiedenis thema 5.4: Steden en staten",
+  "pageTitle": "Steden en staten-Quiz met Piet",
+  "subject": "Geschiedenis",
+  "theme": "Thema 5.4: Steden en staten",
+  "description": "Een quiz met 200 vragen in vier niveaus over steden en staten voor groep 5: edelmannen en kastelen, handel, middeleeuwse steden, de macht van de kerk, het leven in de stad en gilden.",
+  "intro": "Poort open! Piet de stadspoort test je met {count} vragen in vier niveaus over edelmannen en kastelen, handel, middeleeuwse steden, de macht van de kerk, het leven in de stad en gilden.",
+  "source": "Gebaseerd op Geschiedenis, groep 5, thema 5.4: Steden en staten.",
+  "homeHref": "../toetsen.html",
+  "headerEmoji": "🏰",
+  "skyline": "🏰⛪🧱🛒🍞🔨🐎🏘️🚪🏰",
+  "confetti": ["🏰", "⭐", "🔔", "🎉", "✨", "🍞", "🌟"],
+  "mascot": {
+    "name": "Piet",
+    "description": "een vrolijke stenen stadspoort met twee torentjes, armen en benen",
+    "poses": {
+      "blij": "mascot-blij.png",
+      "oeps": "mascot-oeps.png",
+      "denkt": "mascot-denkt.png",
+      "feest": "mascot-feest.png"
+    }
+  },
+  "endTitles": [
+    "Stadsmeester! Wat een topscore!",
+    "Gildemeester! Super gedaan!",
+    "Goed gehandeld, gezel!",
+    "Goed geprobeerd! Elke meester was eerst leerling!"
+  ],
+  "phrases": {
+    "think": ["{mascot} kijkt over de stadsmuur en denkt na...", "{mascot} laat de gedachten binnen door de poort!"],
+    "right": ["{mascot} zwaait de poort wijd open voor jou!", "Klokken luiden! Goed gedaan.", "{mascot} roept: een meesterlijk antwoord!"],
+    "wrong": ["Oeps! {mascot} klapte dicht!", "Boem! De valpoort van {mascot} viel te vroeg.", "Bijna! Op naar de volgende markt!"]
+  },
+  "questions": "vragen.md",
+  "expectedCount": 200
+}
